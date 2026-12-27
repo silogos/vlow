@@ -1,0 +1,22 @@
+{
+  "type": "promo",
+  "language": "en",
+  "title": "VLOW",
+  "theme": "pop",
+  "voice": {
+    "tool": "edge",
+    "pronounce": {
+      "VLOW": "Vlow"
+    }
+  },
+  "sfx": {
+    "tool": "synth",
+    "volume": 0.5
+  },
+  "music": {
+    "tool": "synth",
+    "prompt": "bright",
+    "volume": 0.2
+  },
+  "visual": "file"
+}

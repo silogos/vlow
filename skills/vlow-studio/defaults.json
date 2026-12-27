@@ -1,0 +1,22 @@
+{
+  "type": "explainer",
+  "language": "en",
+  "theme": "dark-tech",
+  "voice": {
+    "tool": "edge",
+    "pronounce": {}
+  },
+  "sfx": {
+    "tool": "synth",
+    "volume": 0.5,
+    "sounds": {}
+  },
+  "music": {
+    "tool": "file",
+    "volume": 0.2
+  },
+  "visual": {
+    "tool": "file",
+    "items": {}
+  }
+}

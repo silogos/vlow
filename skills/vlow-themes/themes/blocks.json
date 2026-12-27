@@ -1,0 +1,28 @@
+{
+  "about": "A toy block world: bright sky, bold round letters, bright yellow and green. For comedy.",
+  "format": "landscape",
+  "font": "Poppins",
+  "font_code": "Space Mono",
+  "radius": 22,
+  "pattern": "plain",
+  "pattern_strength": 0,
+  "shadow": 0.35,
+  "glow": 0,
+  "colors": {
+    "background": "#0E1C33",
+    "card": "#17294A",
+    "tile": "#1F3560",
+    "code": "#0B1729",
+    "line": "#3B5688",
+    "text": "#FFFFFF",
+    "text-2": "#C4D2EA",
+    "on-accent-1": "#1B1400",
+    "on-accent-2": "#04240F",
+    "accent-1": "#FFC91F",
+    "accent-1-text": "#FFD54A",
+    "accent-1-background": "#3F3614",
+    "accent-2": "#4BE08A",
+    "accent-2-text": "#6BEBA0",
+    "accent-2-background": "#143D33"
+  }
+}

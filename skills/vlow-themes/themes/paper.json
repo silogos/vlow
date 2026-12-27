@@ -1,0 +1,28 @@
+{
+  "about": "Light lined paper, like a notebook. Calm and friendly.",
+  "format": "vertical",
+  "font": "Outfit",
+  "font_code": "IBM Plex Mono",
+  "radius": 18,
+  "pattern": "lines",
+  "pattern_strength": 0.1,
+  "shadow": 0.14,
+  "glow": 0,
+  "colors": {
+    "background": "#F3EEE3",
+    "card": "#FFFDF8",
+    "tile": "#F6F1E7",
+    "code": "#F1EBDE",
+    "line": "#D8CFBD",
+    "text": "#26221C",
+    "text-2": "#645C4F",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#B8431B",
+    "accent-1-text": "#A83A14",
+    "accent-1-background": "#FBE6DB",
+    "accent-2": "#1F7350",
+    "accent-2-text": "#1A6646",
+    "accent-2-background": "#DDF0E5"
+  }
+}

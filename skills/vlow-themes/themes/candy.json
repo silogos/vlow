@@ -1,0 +1,28 @@
+{
+  "about": "Pastel pink with round corners. Sweet and light.",
+  "format": "vertical",
+  "font": "Nunito",
+  "font_code": "Space Mono",
+  "radius": 52,
+  "pattern": "dots",
+  "pattern_strength": 0.22,
+  "shadow": 0.12,
+  "glow": 0,
+  "colors": {
+    "background": "#FFE3EC",
+    "card": "#FFFFFF",
+    "tile": "#FFF2F6",
+    "code": "#FBEAF1",
+    "line": "#F3BFD2",
+    "text": "#4A1D3A",
+    "text-2": "#7D4A69",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#C62368",
+    "accent-1-text": "#B31C5C",
+    "accent-1-background": "#FFDCE8",
+    "accent-2": "#5B45C9",
+    "accent-2-text": "#5240B8",
+    "accent-2-background": "#E8E3FF"
+  }
+}

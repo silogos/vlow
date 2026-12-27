@@ -1,0 +1,10 @@
+{
+  "about": "Two people talk on a full vertical screen: one asks, one answers. Subtitles are coloured by speaker.",
+  "keys": [],
+  "parts": {"picture": [1080, 1920], "subtitle": null},
+  "visual": [1080, 1920],
+  "ask": {
+    "2": "At which lines did you laugh, and at which only smile or nothing? Why?",
+    "5": "Which joke did you see coming, and at which line?"
+  }
+}

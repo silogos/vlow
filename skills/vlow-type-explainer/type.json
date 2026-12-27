@@ -1,0 +1,6 @@
+{
+  "about": "Explains one thing: a card with a picture, a talking avatar and subtitles.",
+  "keys": ["toggle", "avatar"],
+  "parts": {"title": [768, 84], "card": [768, 820], "avatar": [440, 680], "subtitle": null},
+  "visual": [764, 816]
+}

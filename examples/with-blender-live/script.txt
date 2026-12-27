@@ -1,0 +1,6 @@
+// Example of a Blender model that is drawn live. Needs Blender once, to save the model: python3 studio.py media with-blender-live
+
+# engine
+This little engine was _modelled in Blender_,|but nobody rendered it.
+The scene draws it live.|So it leaves on *this* word,
+and its colour changes on *this* one.

@@ -1,0 +1,35 @@
+<template>
+  <style>
+    #root { %%THEME%% position: absolute; inset: 0; background: var(--background); overflow: hidden; font-family: var(--font); color: var(--text); }
+    #root * { box-sizing: border-box; }
+    #background-glow { position: absolute; inset: 0; background: radial-gradient(circle %%GLOW_R%%px at 50% 50%, rgba(255,255,255,%%GLOW%%), rgba(255,255,255,%%GLOW_MID%%) 45%, rgba(255,255,255,0) 75%); }
+    #background-warm { position: absolute; left: 0; bottom: 0; width: 100%; height: 32.3%; background: radial-gradient(ellipse 80% 60% at 70% 80%, rgba(%%WARM%%,%%WARM_A%%), rgba(%%WARM%%,0) 70%); }
+    #background-grid { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    #background-card { position: absolute; left: %%CARD_LEFT%%px; top: %%CARD_TOP%%px; width: 768px; height: 820px; transform: scale(%%CARD_SCALE%%); transform-origin: 0 0; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); box-shadow: 0 24px 60px rgba(0,0,0,%%SHADOW%%); }
+    #background-title { position: absolute; left: %%TITLE_LEFT%%px; top: %%TITLE_TOP%%px; width: 768px; height: 84px; transform: scale(%%TITLE_SCALE%%); transform-origin: 0 0; display: flex; align-items: center; justify-content: center; gap: 22px; white-space: nowrap; line-height: 1; font-weight: 900; font-size: 46px; letter-spacing: -1.2px; }
+    #background-toggle { position: relative; width: 396px; height: 80px; border-radius: 40px; background: var(--tile); border: 2px solid var(--line); }
+    #background-thumb { position: absolute; left: 6px; top: 6px; width: 190px; height: 64px; border-radius: 32px; opacity: 0; }
+    .side { position: absolute; top: 6px; width: 190px; height: 64px; display: flex; align-items: center; justify-content: center; font-size: 32px; letter-spacing: 0; color: var(--text-2); }
+    #background-s0 { left: 6px; }
+    #background-s1 { left: 196px; }
+  </style>
+  <div id="root" data-composition-id="background" data-width="%%W%%" data-height="%%H%%">
+    <div id="background-glow"></div>
+    <canvas id="background-grid" width="%%W%%" height="%%H%%"></canvas>
+    <div id="background-warm"></div>
+    <div id="background-card"></div>
+    %%TITLE%%
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true }), DUR = %%DUR%%;
+%%PATTERN_CODE%%
+      const clock = { t: 0 };
+      tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: 'none', onUpdate: () => draw(clock.t) }, 0);
+      draw(0);
+      %%TITLE_JS%%
+      window.__timelines = window.__timelines || {};
+      window.__timelines['background'] = tl;
+    })();
+  </script>
+</template>

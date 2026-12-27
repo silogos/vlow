@@ -1,0 +1,9 @@
+{
+  "about": "Instrumental music from a text description.",
+  "online": "ElevenLabs",
+  "paid": true,
+  "needs": { "env": ["ELEVENLABS_API_KEY"], "program": ["ffmpeg"] },
+  "setup": "Create an API key in your ElevenLabs account, then store it as the variable ELEVENLABS_API_KEY in your terminal. Do not write it in video.json.",
+  "options": { "prompt": "required, description of the music", "model": "music_v1 by default" },
+  "run": ["{python}", "../../_lib/elevenlabs.py"]
+}

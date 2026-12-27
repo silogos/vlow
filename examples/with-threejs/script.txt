@@ -1,0 +1,15 @@
+// Example using Three.js. It does not need Blender: the picture is there right after build.
+
+# hook
+Ben has a problem.
+His lamp is *dead*,|his wallet too.
+
+# panel
+At last he installs|a _solar panel_.
+The energy is free,|straight from *the sun*.
+The panel?|Not free.
+
+# ending
+Now the lamp is *on*!
+His wallet?
+Still *dead*.

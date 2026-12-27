@@ -1,0 +1,40 @@
+<part name="three">
+<part name="three-model">
+<part name="three-photo">
+
+<div id="engine-label" class="engine-tag"><span>not a video</span></div>
+
+<sfx name="whoosh" at="at('this', 2)" volume="0.4">
+<sfx name="ding" at="at('this', 3)">
+
+<style>
+  .engine-tag { position: absolute; left: 0; top: 0; padding: 10px 26px; border-radius: 40px; background: var(--card); color: var(--text); font-weight: 800; font-size: 40px; white-space: nowrap; }
+</style>
+
+<script>
+  const LIVE = at('live'), GO = at('this', 2), COLOUR = at('this', 3);
+
+  setup({ sky: '#E9DFCB', ambient: 0.35, sun: 4.2, tint: '#FFF4E2', direction: [44, 0, 38], range: 9 });
+  reflections(0.55);
+  const engine = loadModel('engine');
+  engine.copies('Sleeper', Array.from({ length: 80 }, (_, i) => [i * 0.5 - 14, 0, 0]));
+  /* SAMPLES: 6 while working, 32 for the final video */
+  const SAMPLES = 6;
+  photo({ samples: SAMPLES, cuts: [LIVE], opening: 0.03, sky: 1.1, contrast: 0.15, grain: 0.015, vignette: 0.25 });
+
+  animate((t) => {
+    engine.play(Math.max(0, t - GO));
+    engine.paint('Paint', blend(C.accent1, C.accent2, smooth(t, COLOUR, 0.35)));
+    if (t < LIVE) {
+      /* the camera animated in Blender, stretched over the first sentence */
+      engine.play(engine.length * t / LIVE); engine.set('Engine', { pos: [0, 0, 0.13] });
+      engine.view('Low', [0.9, 0, 1.1]);
+    } else {
+      const [x] = engine.where('Engine');
+      aim([x * 0.8 + 3.2 + 0.25 * (t - LIVE), -8.2, 2.7], [x * 0.9 + 0.3, 0, 1.12], 42);
+    }
+  });
+
+  follow('#engine-label', () => engine.where('Chimney', [0, 0, 0.4]), [-140, -100]);
+  pop('#engine-label', LIVE + 0.1); hide('#engine-label', COLOUR - 0.1);
+</script>

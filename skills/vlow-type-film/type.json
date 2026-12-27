@@ -1,0 +1,6 @@
+{
+  "about": "The picture fills the screen and tells the story, with only small subtitles below. No card, title or avatar.",
+  "keys": [],
+  "parts": {"picture": [1920, 1080], "subtitle": null},
+  "visual": [1920, 1080]
+}

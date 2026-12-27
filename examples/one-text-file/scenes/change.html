@@ -1,0 +1,29 @@
+<style>
+  .change-line { position: absolute; left: 20px; width: 728px; height: 160px; border-radius: var(--radius-inner); background: var(--tile); border: 2px solid var(--line); }
+  .change-text { position: absolute; left: 32px; top: 26px; font-weight: 800; font-size: 40px; letter-spacing: -0.8px; white-space: nowrap; }
+  .change-status { position: absolute; left: 32px; top: 92px; font-weight: 700; font-size: 36px; color: var(--text-2); opacity: 0; }
+  #change-s1 { color: var(--accent-2-text); }
+  #change-new { opacity: 0; color: var(--accent-1-text); }
+</style>
+
+<div class="change-line" id="change-0" style="top:52px"><div class="change-text">First sentence</div><div class="change-status" id="change-s0">voice kept</div></div>
+<div class="change-line" id="change-1" style="top:236px"><div class="change-text" id="change-old">Second sentence</div><div class="change-text" id="change-new" data-layout-allow-overlap>A new second sentence</div><div class="change-status" id="change-s1">voice made again</div></div>
+<div class="change-line" id="change-2" style="top:420px"><div class="change-text">Third sentence</div><div class="change-status" id="change-s2">voice kept</div></div>
+<div class="change-line" id="change-3" style="top:604px"><div class="change-text">Fourth sentence</div><div class="change-status" id="change-s3">voice kept</div></div>
+
+<sfx name="tap" at="at('one')">
+<sfx name="ding" at="at('new')">
+
+<script>
+  ['#change-0', '#change-1', '#change-2', '#change-3'].forEach((b, i) => enter(b, 0.05 + i * 0.08));
+  /* "Edit one line" */
+  hide('#change-old', at('Edit'));
+  tl.fromTo('#change-new', { opacity: 0 }, { opacity: 1, duration: 0.2 }, at('Edit') + 0.2);
+  tl.fromTo('#change-1', { borderColor: C.line }, { borderColor: C.accent1, duration: 0.2 }, at('one'));
+  /* "Only that line gets a new voice" */
+  tl.to('#change-1', { borderColor: C.accent2Text, duration: 0.2 }, at('new'));
+  tl.to('#change-new', { color: C.text, duration: 0.2 }, at('new'));
+  enter('#change-s1', at('new'));
+  /* "The rest stays" */
+  ['#change-s0', '#change-s2', '#change-s3'].forEach((s, i) => enter(s, at('rest') + i * 0.1));
+</script>

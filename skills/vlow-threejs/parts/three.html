@@ -1,0 +1,149 @@
+<!-- 3D engine with Three.js, drawn directly in the browser. x right, y away from the camera, z up. Usage is in the vlow-threejs skill. -->
+<library name="three">
+<style>
+  #@-three { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+</style>
+<canvas id="@-three" data-layout-allow-overflow></canvas>
+<script>
+  const { sin, cos, abs, exp, PI: pi } = Math, rad = (d) => d * pi / 180;
+  /* ---------- timing: every picture is computed from t, so it is the same when scrubbing forward or back ---------- */
+  const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
+  const linear = (t, t0, duration) => clamp((t - t0) / duration);
+  const smooth = (t, t0, duration) => { const n = linear(t, t0, duration); return n * n * (3 - 2 * n); };
+  /* 0 -> 1 with a slight overshoot, for objects that appear or land */
+  const spring = (t, t0, duration = 0.45) => { const n = linear(t, t0, duration); return n <= 0 ? 0 : n < 1 ? 1 - exp(-6 * n) * cos(11 * n) : 1; };
+  const hop = (t, t0, duration, height) => { const n = (t - t0) / duration; return n > 0 && n < 1 ? 4 * height * n * (1 - n) : 0; };
+  const mix = (a, b, n) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], n)) : a + (b - a) * n);
+  /* [[seconds, value], ...] -> a value moving smoothly between them; values may be numbers or lists of numbers */
+  const keys = (t, points) => {
+    const i = points.findIndex((k) => k[0] > t);
+    if (i < 0) return points[points.length - 1][1];
+    return i === 0 ? points[0][1] : mix(points[i - 1][1], points[i][1], smooth(t, points[i - 1][0], points[i][0] - points[i - 1][0]));
+  };
+  /* a random number that is always the same for the same index, 0..1 */
+  const rand = (i) => { const n = sin(i * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); };
+
+  /* ---------- stage ---------- */
+  const canvas = $('#@-three'), world = new THREE.Scene();
+  /* one renderer draws every 3D scene of the video, and each scene copies its picture to its own canvas. A browser allows only a few renderers at a time, and each would keep its own copy of all models */
+  const renderer = window.__studio3D || (window.__studio3D = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, alpha: true })), picture = canvas.getContext('2d');
+  [canvas.width, canvas.height] = AREA; renderer.setPixelRatio(1); renderer.shadowMap.enabled = true;
+  const camera = new THREE.PerspectiveCamera(40, AREA[0] / AREA[1], 0.1, 400);
+  camera.up.set(0, 0, 1);
+  const sunLight = new THREE.DirectionalLight('#fff2de', 3.2), ambientLight = new THREE.HemisphereLight('#ffffff', '#c9c4bd', 2.2);
+  let sunDirection = new THREE.Vector3(0, 0, 1);
+  sunLight.castShadow = true; sunLight.shadow.mapSize.set(2048, 2048); sunLight.shadow.radius = 5; sunLight.shadow.bias = -0.0004; sunLight.shadow.normalBias = 0.03;
+  world.add(sunLight, sunLight.target, ambientLight);
+  /* for parts built on this engine. wait: promises to finish before the first picture. before: runs before every pose. pose: puts everything where it is at second t. light: point the sun at. paint: draws one picture.
+     look: settings of the renderer for this scene only, such as toneMapping, because all scenes share it */
+  const stage = {
+    wait: [], before: [], posing: false, look: { toneMapping: THREE.NoToneMapping, toneMappingExposure: 1 },
+    use: () => {
+      const { width, height } = renderer.domElement; if (width !== AREA[0] || height !== AREA[1]) renderer.setSize(AREA[0], AREA[1], false);
+      Object.assign(renderer, stage.look); renderer.shadowMap.type = stage.look.shadows || THREE.PCFShadowMap; renderer.setRenderTarget(null); renderer.setClearColor(0, 0);
+    },
+    pose: (t) => { stage.posing = true; stage.before.forEach((f) => f()); steps.forEach((f) => f(t)); stage.posing = false; },
+    light: (p) => { sunLight.target.position.set(...p); sunLight.position.copy(sunDirection).multiplyScalar(45).add(sunLight.target.position); },
+    paint: () => renderer.render(world, camera),
+  };
+  /* degrees; same order as Blender (XYZ) */
+  const rotate = (o, x = 0, y = 0, z = 0) => { o.rotation.set(rad(x), rad(y), rad(z), 'ZYX'); return o; };
+  const place = (o, p) => { o.position.set(p[0], p[1], p[2]); return o; };
+  const resize = (o, s) => { const v = Array.isArray(s) ? s : [s, s, s]; o.scale.set(...v.map((n) => Math.max(1e-4, n))); return o; };
+  const show = (o, yes) => { o.visible = !!yes; return o; };
+  /* a colour between a and b; n 0..1. The result works in mood() */
+  const blend = (a, b, n) => new THREE.Color(COLORS[a] || a).lerp(new THREE.Color(COLORS[b] || b), clamp(n));
+  /* sky and light, may change every frame, such as day to night. tint: colour of the ambient light */
+  const mood = ({ sky, ambient, sun, tint } = {}) => {
+    if (sky !== undefined) world.background = sky ? new THREE.Color(COLORS[sky] || sky) : null;
+    if (ambient !== undefined) ambientLight.intensity = 2.2 * ambient;
+    if (sun !== undefined) sunLight.intensity = sun;
+    if (tint !== undefined) { ambientLight.color.set(COLORS[tint] || tint); ambientLight.groundColor.set('#c9c4bd').multiply(ambientLight.color); }
+  };
+  /* sky (sky): a colour, or null for transparent. direction: rotation of the sun in degrees. range: half the width of the area with shadows */
+  const setup = ({ sky = null, ambient = 1, sun = 3.2, tint = '#ffffff', direction = [48, 0, 32], range = 16 } = {}) => {
+    mood({ sky, ambient, sun, tint });
+    sunDirection = new THREE.Vector3(0, 0, 1).applyEuler(new THREE.Euler(rad(direction[0]), rad(direction[1]), rad(direction[2]), 'ZYX'));
+    Object.assign(sunLight.shadow.camera, { left: -range, right: range, top: range, bottom: -range, near: 1, far: 90 });
+    sunLight.shadow.camera.updateProjectionMatrix();
+  };
+  /* pos: camera position. target: point it looks at. lens: mm like a photo camera, larger is closer. shake: shake, in world units */
+  const aim = (pos, target, lens = 40, shake = 0, t = 0) => {
+    const r = AREA[0] / AREA[1];
+    camera.fov = 2 * Math.atan(18 / lens / Math.max(1, r)) * 180 / pi; camera.updateProjectionMatrix();
+    camera.position.set(pos[0] + shake * sin(t * 71), pos[1], pos[2] + shake * cos(t * 83));
+    camera.lookAt(camera.position.x + target[0] - pos[0], camera.position.y + target[1] - pos[1], camera.position.z + target[2] - pos[2]);
+    stage.light(target);
+    camera.updateMatrixWorld();
+  };
+  /* a 3D point [x, y, z], an object, or a function giving one -> [x, y] in the picture area, for placing HTML text */
+  const toScreen = (p) => {
+    if (typeof p === 'function') p = p();
+    const v = Array.isArray(p) ? new THREE.Vector3(...p) : (p.updateWorldMatrix(true, false), new THREE.Vector3().setFromMatrixPosition(p.matrixWorld));
+    v.project(camera); return [(v.x + 1) / 2 * AREA[0], (1 - v.y) / 2 * AREA[1]];
+  };
+  /* an HTML element follows an object; offset (offset) in pixels. Put the element at left: 0; top: 0 */
+  const followers = [], follow = (sel, target, offset = [0, 0]) => { followers.push([sel, target, offset]); };
+
+  /* ---------- drawing ---------- */
+  const clock = { t: 0 }, steps = [];
+  const render = () => {
+    if (stage.wait.length) return;
+    stage.use(); stage.pose(clock.t);
+    followers.forEach(([sel, target, offset]) => { const p = toScreen(target); gsap.set(sel, { x: Math.round(p[0] + offset[0]), y: Math.round(p[1] + offset[1]) }); });
+    stage.paint(clock.t);
+    picture.clearRect(0, 0, AREA[0], AREA[1]); picture.drawImage(renderer.domElement, 0, 0);
+  };
+  tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: 'none', onUpdate: render }, 0);
+  const animate = (f) => { steps.push(f); render(); };
+
+  /* ---------- materials and objects ---------- */
+  const COLORS = {}, materials = {};
+  /* a name in COLORS, a theme colour (C.accent1), or #RRGGBB. glow: how much it glows. materialKey: gives it its own material that can be changed */
+  const material = (name, glow = 0, materialKey) => {
+    const k = materialKey || name + '|' + glow;
+    if (!materials[k]) { const c = COLORS[name] || name; materials[k] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, emissive: c, emissiveIntensity: glow }); }
+    return materials[k];
+  };
+  const attach = (o, pos, parent) => { o.rotation.order = 'ZYX'; if (pos) place(o, pos); (parent || world).add(o); return o; };
+  const pivot = (pos, parent) => attach(new THREE.Group(), pos, parent);
+  const mesh = (geometry, mat, pos, parent) => { const o = new THREE.Mesh(geometry, typeof mat === 'string' ? material(mat) : mat); o.castShadow = o.receiveShadow = true; return attach(o, pos, parent); };
+  const geometries = {}, cached = (k, make) => geometries[k] || (geometries[k] = make());
+  /* studs: distance between studs on top, 0 for no studs */
+  const box = (size, pos, mat, parent, corner = 0.05, studs = 0) => {
+    const r = Math.min(corner, ...size.map((u) => u / 2)), o = mesh(cached('b' + size + '|' + r, () => (r ? new THREE.RoundedBoxGeometry(...size, 3, r) : new THREE.BoxGeometry(...size))), mat, pos, parent);
+    if (studs) {
+      const [n, m] = [0, 1].map((i) => Math.max(1, Math.floor(size[i] / studs + 1e-6))), h = studs * 0.18, matrix = new THREE.Matrix4();
+      const p = new THREE.InstancedMesh(cached('p' + studs, () => new THREE.CylinderGeometry(studs * 0.3, studs * 0.3, h, 16).rotateX(pi / 2)), o.material, n * m);
+      for (let i = 0; i < n * m; i++) p.setMatrixAt(i, matrix.makeTranslation((i % n - (n - 1) / 2) * studs, (Math.floor(i / n) - (m - 1) / 2) * studs, size[2] / 2 + h / 2));
+      p.castShadow = p.receiveShadow = true; o.add(p);
+    }
+    return o;
+  };
+  const ball = (r, pos, mat, parent, scale = 1) => resize(mesh(cached('o' + r, () => new THREE.SphereGeometry(r, 24, 16)), mat, pos, parent), scale);
+  const cylinder = (r, height, pos, mat, parent) => mesh(cached('t' + [r, height], () => new THREE.CylinderGeometry(r, r, height, 32).rotateX(pi / 2)), mat, pos, parent);
+  /* a thick line through the points, with round ends */
+  const line = (linePoints, thickness, mat, parent, pos) => {
+    const g = pivot(pos, parent), v = linePoints.map((p) => new THREE.Vector3(...p));
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v), Math.max(1, v.length * 3), thickness, 8), mat, null, g);
+    [linePoints[0], linePoints[linePoints.length - 1]].forEach((p) => ball(thickness, p, mat, g));
+    return g;
+  };
+  /* flat text facing the camera (-y), in the theme font. size: letter height in world units */
+  const text = (content, size, pos, color, parent, angles = [90, 0, 0]) => {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), font = '800 160px ' + getComputedStyle(canvas).fontFamily, texture = new THREE.CanvasTexture(c);
+    texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8;
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false }));
+    const redraw = () => {
+      g.font = font; c.width = Math.ceil(g.measureText(content).width) + 40; c.height = 220;
+      g.font = font; g.fillStyle = COLORS[color] || color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(content, c.width / 2, 114);
+      o.geometry.dispose(); o.geometry = new THREE.PlaneGeometry(c.width / 160 * size, 220 / 160 * size); texture.dispose(); texture.needsUpdate = true;
+    };
+    redraw(); waitingForFont.push([font, redraw]);
+    return rotate(attach(o, pos, parent), ...angles);
+  };
+  /* the font may arrive later: text is redrawn once it is ready, and rendering waits for it */
+  const waitingForFont = [];
+  window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {};
+  window.__hf.buildReady['@-three'] = Promise.resolve().then(() => Promise.all([...new Set(waitingForFont.map((x) => x[0]))].map((h) => document.fonts.load(h, 'Aa')))).catch(() => {}).then(() => Promise.all(stage.wait)).then(() => { stage.wait.length = 0; waitingForFont.forEach((x) => x[1]()); render(); });
+</script>

@@ -1,0 +1,22 @@
+{
+  "about": "A 3D model with its animation and cameras from a Blender Python script or a .blend file, saved as GLB and drawn live by a scene. Nothing is rendered.",
+  "needs": {
+    "program": [
+      "blender|/Applications/Blender.app/Contents/MacOS/Blender"
+    ]
+  },
+  "setup": "Install Blender from blender.org, or set the variable BLENDER to the program's location.",
+  "options": {
+    "source": "required, a .py or .blend file in the project folder",
+    "format": "glb",
+    "seconds": "length of the animation. A .blend file keeps its own frames",
+    "width": "width the cameras are framed for, the picture area's by default",
+    "height": "height the cameras are framed for, the picture area's by default",
+    "clips": "scene: one animation with everything (default). actions: every action by its own name, such as walk and wave"
+  },
+  "run": [
+    "{python}",
+    "./run.py"
+  ],
+  "theme": true
+}

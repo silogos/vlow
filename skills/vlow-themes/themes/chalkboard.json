@@ -1,0 +1,28 @@
+{
+  "about": "A green chalkboard with chalk colours. Good for lessons.",
+  "format": "vertical",
+  "font": "Nunito",
+  "font_code": "Source Code Pro",
+  "radius": 14,
+  "pattern": "water",
+  "pattern_strength": 0.07,
+  "shadow": 0.35,
+  "glow": 0.07,
+  "colors": {
+    "background": "#16302A",
+    "card": "#1E3F37",
+    "tile": "#264C43",
+    "code": "#142B26",
+    "line": "#4B7368",
+    "text": "#F6F4E8",
+    "text-2": "#BFD0C6",
+    "on-accent-1": "#14261F",
+    "on-accent-2": "#14261F",
+    "accent-1": "#FFD35C",
+    "accent-1-text": "#FFDB78",
+    "accent-1-background": "#4A4A2C",
+    "accent-2": "#9BE8F0",
+    "accent-2-text": "#9BE8F0",
+    "accent-2-background": "#23555A"
+  }
+}

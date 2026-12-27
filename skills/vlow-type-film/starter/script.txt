@@ -1,0 +1,8 @@
+// One line = one sentence. The | mark splits the subtitle, *word* uses accent 1, _word_ uses accent 2.
+// One sentence, one event on screen.
+
+# opening
+Why does this|*happen*?
+
+# how
+Here is|_how it works_.

@@ -1,0 +1,151 @@
+<!-- Draws GLB models inside the engine of vlow-threejs. Include it after the part "three". Usage is in the vlow-blender-live skill. -->
+<library name="three-extras">
+<script>
+  /* every file is read once, however many scenes use it. Each scene gets its own copy of the parts and materials; only the shapes are shared. A file with bones or animation is read again, because its movement belongs to one copy */
+  const readModel = (file) => {
+    const files = window.__studioModels || (window.__studioModels = {}), first = !files[file], read = () => new THREE_EXTRAS.GLTFLoader().loadAsync(file);
+    if (first) files[file] = read();
+    return files[file].then((g) => {
+      let moves = g.animations.length > 0; g.scene.traverse((n) => { moves = moves || n.isSkinnedMesh; }); if (moves) return first ? g : read();
+      const scene = g.scene.clone(true), mine = new Map(), own = (m) => { if (!mine.has(m)) mine.set(m, m.clone()); return mine.get(m); };
+      scene.traverse((n) => { if (n.material) n.material = Array.isArray(n.material) ? n.material.map(own) : own(n.material); });
+      return { scene, animations: [] };
+    });
+  };
+  /* light from all around, needed by metal, glass and paint. Without a file: a neutral studio room. file: assets/<name>.hdr */
+  const reflections = (strength = 0.4, file = null) => {
+    const maker = new THREE.PMREMGenerator(renderer), use = (t) => { world.environment = t; };
+    world.environmentIntensity = strength; world.environmentRotation.set(pi / 2, 0, 0);
+    if (!file) return use(maker.fromScene(new THREE_EXTRAS.RoomEnvironment(), 0.04).texture);
+    use(null); stage.wait.push(new THREE_EXTRAS.HDRLoader().loadAsync(file).then((t) => { t.mapping = THREE.EquirectangularReflectionMapping; use(maker.fromEquirectangular(t).texture); }).catch((e) => { throw new Error(`reflections: cannot read ${file} (${e.message})`); }));
+  };
+  /* a floor that shows nothing but shadows, for a transparent background or a floor with baked light */
+  const shadowFloor = (size = 40, z = 0, strength = 0.35) => {
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.ShadowMaterial({ opacity: strength }));
+    o.receiveShadow = true; return attach(o, [0, 0, z]);
+  };
+
+  /* fine bumps on a material, such as clay, cloth or plaster, calculated instead of read from a picture. strength 0..1; size: how many bumps fit in one unit.
+     rest: the geometry has an attribute "rest" with a fixed place for every point, for shapes that are calculated anew in every picture */
+  const grain = (m, strength = 0.15, size = 150, rest = false) => {
+    m.onBeforeCompile = (s) => {
+      s.uniforms.grainLook = { value: new THREE.Vector2(strength, size) };
+      s.vertexShader = `varying vec3 grainPlace;\n${rest ? 'attribute vec3 rest;\n' : ''}` + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ngrainPlace = ${rest ? 'rest' : 'position'};`);
+      s.fragmentShader = `varying vec3 grainPlace; uniform vec2 grainLook; uniform mat3 normalMatrix;
+        vec3 grainRandom(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx) * 2. - 1.; }
+        /* slope of smooth noise */
+        vec3 grainSlope(vec3 p) {
+          vec3 i = floor(p), f = p - i, u = f * f * (3. - 2. * f), d = 6. * f * (1. - f);
+          #define G(a, b, c) dot(grainRandom(i + vec3(a, b, c)), f - vec3(a, b, c))
+          float a = G(0,0,0), b = G(1,0,0), c = G(0,1,0), e = G(1,1,0), g = G(0,0,1), h = G(1,0,1), j = G(0,1,1), k = G(1,1,1);
+          return d * vec3(mix(mix(b - a, e - c, u.y), mix(h - g, k - j, u.y), u.z), mix(mix(c - a, e - b, u.x), mix(j - g, k - h, u.x), u.z), mix(mix(g - a, h - b, u.x), mix(j - c, k - e, u.x), u.y));
+        }\n` + s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        {
+          vec3 p = grainPlace * grainLook.y; float far = 1. - smoothstep(.45, 1.3, length(fwidth(p)));  /* bumps smaller than a pixel would only flicker */
+          if (far > 0.) { vec3 g = normalMatrix * (grainSlope(p) + grainSlope(p * 2.03 + 7.7)) / length(normalMatrix[0]); normal = normalize(normal - grainLook.x * far * 0.7 * (g - normal * dot(g, normal))); }
+        }`);
+    };
+    m.customProgramCacheKey = () => 'grain' + rest; m.needsUpdate = true; return m;
+  };
+
+  /* name: as in assets/visual/<name>.glb or visual.items in video.json. lights: strength of the lamps from Blender, 0 leaves them out.
+     The model arrives before the first picture, so inside animate() everything is there. All positions and angles are Blender's own numbers. */
+  const loadModel = (name, { lights = 0 } = {}) => {
+    /* a GLB has y up. turned: Blender (x, y, z) becomes (x, z, -y) */
+    const o = pivot(), inside = new THREE.Group(), turned = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -pi / 2), back = turned.clone().invert();
+    const nodes = {}, materials = {}, actions = {}, waiting = [], undo = [], vector = (p) => new THREE.Vector3(p[0], p[2], -p[1]);
+    inside.quaternion.copy(back); o.add(inside);
+    /* what set() and paint() change inside animate() holds for one picture only, so scrubbing back is always right */
+    stage.before.push(() => { while (undo.length) undo.pop()(); });
+    const need = (list, key, what) => { if (list[key]) return list[key]; throw new Error(`model "${name}" has no ${what} "${key}". It has: ${Object.keys(list).join(', ') || 'none'}`); };
+    let mixer = null, loaded = false;
+    const model = {
+      o, info: {}, length: 0,
+      /* a part by its Blender name: the Three.js object itself */
+      part: (key) => need(nodes, key, 'object'),
+      /* the middle of a part now, moved by [x, y, z] along the part's own axes -> [x, y, z] in the scene */
+      where: (key, offset = [0, 0, 0]) => { const n = model.part(key); n.updateWorldMatrix(true, false); return vector(offset).applyMatrix4(n.matrixWorld).toArray(); },
+      /* t: second of the animation. For several animations in one file: play({ walk: [t, 1 - k], wave: [t - 2, k] }), each with its second and its share */
+      play: (t) => {
+        const wanted = typeof t === 'object' ? t : Object.fromEntries(Object.keys(actions).map((k) => [k, [t, 1]]));
+        Object.keys(wanted).forEach((k) => need(actions, k, 'animation'));
+        Object.entries(actions).forEach(([k, a]) => { const [time, share = 1] = [].concat(wanted[k] || [0, 0]); a.time = clamp(time, 0, a.getClip().duration); a.setEffectiveWeight(share); });
+        mixer.update(0);
+      },
+      /* pos, turn (degrees) and scale replace the part's own values, as in Blender's side panel. show: visible or not */
+      set: (key, { pos, turn, scale, show: seen } = {}) => {
+        const n = model.part(key), old = [n.position.clone(), n.quaternion.clone(), n.scale.clone(), n.visible];
+        if (stage.posing) undo.push(() => { n.position.copy(old[0]); n.quaternion.copy(old[1]); n.scale.copy(old[2]); n.visible = old[3]; });
+        if (pos) n.position.copy(vector(pos));
+        if (turn) n.quaternion.setFromEuler(new THREE.Euler(...turn.map(rad), 'ZYX')).premultiply(turned).multiply(back);
+        if (scale !== undefined) { const s = Array.isArray(scale) ? scale : [scale, scale, scale]; n.scale.set(...[s[0], s[2], s[1]].map((x) => Math.max(1e-4, x))); }
+        if (seen !== undefined) n.visible = !!seen;
+      },
+      /* a Blender material by name. color: C.accent1, '#RRGGBB' or blend(...); glow: how much it shines; opacity: 0..1 */
+      paint: (key, color, { glow, rough, metal, opacity } = {}) => {
+        const work = () => {
+          need(materials, key, 'material').forEach((m) => {
+          const old = [m.color.clone(), m.emissive && m.emissive.clone(), m.emissiveIntensity, m.roughness, m.metalness, m.opacity, m.transparent];
+          if (stage.posing) undo.push(() => { m.color.copy(old[0]); if (old[1]) m.emissive.copy(old[1]); [m.emissiveIntensity, m.roughness, m.metalness, m.opacity, m.transparent] = old.slice(2); });
+          if (color) m.color.set(COLORS[color] || color);
+          if (glow !== undefined && m.emissive) { m.emissive.copy(m.color); m.emissiveIntensity = glow; }
+          if (rough !== undefined) m.roughness = rough;
+          if (metal !== undefined) m.metalness = metal;
+          if (opacity !== undefined) { m.opacity = opacity; m.transparent = opacity < 1; }
+          });
+        };
+        if (loaded) work(); else waiting.push(work);
+      },
+      /* the camera from Blender, with its animation. focus: the point light and sharpness follow, [x, y, z]; without it 8 units ahead */
+      view: (key, focus) => {
+        const holder = key ? model.part(key) : Object.values(nodes).find((n) => n.isCamera || n.children.some((c) => c.isCamera)); let lens = null;
+        if (holder) holder.traverse((n) => { if (n.isCamera && !lens) lens = n; });
+        if (!lens) throw new Error(`model "${name}" has no camera${key ? ` "${key}"` : ''}`);
+        lens.updateWorldMatrix(true, false); lens.matrixWorld.decompose(camera.position, camera.quaternion, new THREE.Vector3());
+        camera.fov = lens.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+        stage.light(focus || new THREE.Vector3(0, 0, -8).applyMatrix4(camera.matrixWorld).toArray());
+      },
+      /* many copies of one part at almost no cost, and the part itself disappears. list: [x, y, z, turn in degrees, scale] each */
+      copies: (key, list) => {
+        const work = () => {
+          const n = model.part(key), step = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
+          inside.updateWorldMatrix(true, true);
+          const start = inside.matrixWorld.clone().invert().multiply(n.matrixWorld).setPosition(0, 0, 0);
+          const inverse = n.matrixWorld.clone().invert(), found = []; n.traverse((c) => { if (c.isMesh) found.push(c); });
+          found.forEach((c) => {
+            const many = new THREE.InstancedMesh(c.geometry, c.material, list.length), rest = start.clone().multiply(inverse).multiply(c.matrixWorld);
+            list.forEach(([x, y, z = 0, turn = 0, scale = 1], i) => many.setMatrixAt(i, step.compose(vector([x, y, z]), new THREE.Quaternion().setFromAxisAngle(up, rad(turn)), new THREE.Vector3(scale, scale, scale)).multiply(rest)));
+            many.castShadow = c.castShadow; many.receiveShadow = c.receiveShadow; many.frustumCulled = false; inside.add(many);
+          });
+          n.visible = false;
+        };
+        if (loaded) work(); else waiting.push(work);
+      },
+    };
+    const arrive = (gltf) => {
+      inside.add(gltf.scene); model.info = gltf.scene.userData;
+      gltf.scene.traverse((n) => {
+        const own = n.userData.name || n.name; if (own && !nodes[own]) nodes[own] = n;
+        if (n.isMesh) {
+          const flat = n.material.isMeshBasicMaterial;  /* light already baked in */
+          n.castShadow = !flat; n.receiveShadow = true; if (n.isSkinnedMesh || n.morphTargetInfluences) n.frustumCulled = false;
+          const same = materials[n.material.name] = materials[n.material.name] || []; if (!same.includes(n.material)) { same.push(n.material); if (n.material.userData.grain) grain(n.material, ...n.material.userData.grain); }
+        } else if (n.isLight) {
+          n.visible = lights > 0; n.intensity *= lights;
+          if (lights && !n.isPointLight) { n.castShadow = true; n.shadow.mapSize.set(2048, 2048); n.shadow.bias = -0.0004; n.shadow.normalBias = 0.02; n.shadow.radius = 5; }
+        }
+      });
+      mixer = new THREE.AnimationMixer(gltf.scene);
+      gltf.animations.forEach((c) => { actions[c.name] = mixer.clipAction(c); actions[c.name].play(); model.length = Math.max(model.length, c.duration); });
+      loaded = true; waiting.forEach((f) => f()); waiting.length = 0;
+      stage.use(); return renderer.compileAsync(world, camera);
+    };
+    if (!world.environment && !stage.wait.length) reflections();
+    if (!MODELS[name]) {  /* not made yet, as `build` says: an empty box, so the rest of the scene can be seen */
+      box([2, 2, 2], [0, 0, 1], new THREE.MeshBasicMaterial({ color: C.accent1, wireframe: true }), o, 0);
+      return { ...model, part: () => o, where: () => [0, 0, 1], play() {}, set() {}, paint() {}, copies() {}, view: () => aim([0, -9, 3.5], [0, 0, 1], 40) };
+    }
+    stage.wait.push(readModel(MODELS[name]).catch((e) => { throw new Error(`model "${name}": cannot read ${MODELS[name]} (${e.message}). Look at it with skills/vlow-blender-live/glb.py`); }).then(arrive));
+    return model;
+  };
+</script>

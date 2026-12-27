@@ -1,0 +1,26 @@
+{
+  "vertical": {
+    "title": {"left": 134, "top": 290, "width": 748, "height": 56, "size": 40},
+    "subtitle": {"left": 134, "top": 390, "width": 748, "height": 320, "size": 108},
+    "subtitle-only": {"left": 134, "top": 370, "width": 748, "height": 470, "size": 168},
+    "picture": {"left": 134, "top": 720, "scale": 0.7}
+  },
+  "portrait": {
+    "title": {"left": 70, "top": 60, "width": 940, "height": 56, "size": 40},
+    "subtitle": {"left": 70, "top": 140, "width": 940, "height": 400, "size": 104},
+    "subtitle-only": {"left": 70, "top": 200, "width": 940, "height": 950, "size": 168},
+    "picture": {"left": 198, "top": 580, "scale": 0.76}
+  },
+  "square": {
+    "title": {"left": 60, "top": 50, "width": 960, "height": 52, "size": 36},
+    "subtitle": {"left": 60, "top": 120, "width": 960, "height": 310, "size": 88},
+    "subtitle-only": {"left": 60, "top": 140, "width": 960, "height": 820, "size": 156},
+    "picture": {"left": 270, "top": 480, "scale": 0.6}
+  },
+  "landscape": {
+    "title": {"left": 110, "top": 80, "width": 780, "height": 56, "size": 40},
+    "subtitle": {"left": 110, "top": 170, "width": 780, "height": 740, "size": 116},
+    "subtitle-only": {"left": 110, "top": 170, "width": 1700, "height": 740, "size": 200},
+    "picture": {"left": 960, "top": 145, "scale": 0.94}
+  }
+}

@@ -1,0 +1,5 @@
+// One line = one person speaking. *block* = the one asking, _block_ = the one answering. The | mark splits the subtitle.
+
+# question
+*Sir, why*|*so relaxed?*
+_You have to keep_|_a cool head._

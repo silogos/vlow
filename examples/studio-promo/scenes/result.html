@@ -1,0 +1,22 @@
+<style>
+  .result-part { position: absolute; left: 0; height: 150px; padding: 0 56px; border-radius: 75px; display: flex; align-items: center; font-weight: 900; font-size: 76px; letter-spacing: -2px; }
+  #result-voice { top: 20px; background: var(--accent-1); color: var(--on-accent-1); }
+  #result-pictures { top: 200px; left: 90px; background: var(--card); color: var(--text); }
+  #result-music { top: 380px; background: var(--accent-2); color: var(--on-accent-2); }
+  #result-motion { top: 560px; left: 90px; background: var(--card); color: var(--text); }
+</style>
+<div class="result-part" id="result-voice">Voice</div>
+<div class="result-part" id="result-pictures">Pictures</div>
+<div class="result-part" id="result-music">Music</div>
+<div class="result-part" id="result-motion">Motion</div>
+<sfx name="click" at="at('VLOW')">
+<sfx name="click" at="at('agent')">
+<sfx name="pop" at="at('video')">
+<script>
+  enter('#result-voice', at('VLOW'));
+  enter('#result-pictures', at('your'));
+  enter('#result-music', at('agent'));
+  enter('#result-motion', at('makes'));
+  pulse('#result-voice', at('video'));
+  pulse('#result-music', at('video') + 0.1);
+</script>

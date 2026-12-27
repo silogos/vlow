@@ -1,0 +1,26 @@
+{
+  "vertical": {
+    "title": {"left": 120, "top": 292, "scale": 1},
+    "card": {"left": 120, "top": 400, "scale": 1},
+    "subtitle": {"left": 100, "top": 1300, "width": 480, "height": 330, "size": 54},
+    "avatar": {"left": 600, "top": 1240, "scale": 1}
+  },
+  "portrait": {
+    "title": {"left": 90, "top": 44, "scale": 0.95},
+    "card": {"left": 90, "top": 140, "scale": 0.95},
+    "subtitle": {"left": 90, "top": 980, "width": 600, "height": 310, "size": 56},
+    "avatar": {"left": 746, "top": 930, "scale": 0.6}
+  },
+  "square": {
+    "title": {"left": 48, "top": 28, "scale": 0.9},
+    "card": {"left": 48, "top": 116, "scale": 0.8},
+    "subtitle": {"left": 60, "top": 800, "width": 580, "height": 230, "size": 54},
+    "avatar": {"left": 668, "top": 454, "scale": 0.92}
+  },
+  "landscape": {
+    "title": {"left": 120, "top": 60, "scale": 1},
+    "card": {"left": 120, "top": 170, "scale": 1},
+    "subtitle": {"left": 950, "top": 640, "width": 470, "height": 350, "size": 58},
+    "avatar": {"left": 1420, "top": 400, "scale": 1}
+  }
+}

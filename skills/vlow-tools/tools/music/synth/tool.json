@@ -1,0 +1,6 @@
+{
+  "about": "Background music from code, free and offline. Simple.",
+  "needs": { "program": ["ffmpeg"] },
+  "options": { "prompt": "calm, bright or playful" },
+  "run": ["{python}", "./run.py"]
+}

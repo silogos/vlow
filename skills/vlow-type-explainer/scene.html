@@ -1,0 +1,35 @@
+<template>
+  <style>
+    #root { %%THEME%% position: absolute; inset: 0; overflow: hidden; font-family: var(--font); color: var(--text); }
+    #root * { box-sizing: border-box; }
+    #%%ID%%-frame { position: absolute; left: %%CARD_LEFT%%px; top: %%CARD_TOP%%px; width: 768px; height: 820px; transform: scale(%%CARD_SCALE%%); transform-origin: 0 0; }
+    #%%ID%%-card { position: absolute; left: 0; top: 0; width: 768px; height: 820px; border: 2px solid transparent; border-radius: var(--radius); overflow: hidden; opacity: 0; }
+    #%%ID%%-subtitle { position: absolute; left: %%SUBTITLE_LEFT%%px; top: %%SUBTITLE_TOP%%px; width: %%SUBTITLE_WIDTH%%px; height: %%SUBTITLE_HEIGHT%%px; }
+    .kb { position: absolute; left: 0; bottom: 0; width: 100%; font-weight: 900; font-size: %%SUBTITLE_SIZE%%px; line-height: 1.08; letter-spacing: -1px; word-spacing: 0.06em; opacity: 0; }
+    .kb p { margin: 0; }
+    .kb .w { display: inline-block; opacity: 0; }
+    .kb .k { color: var(--accent-1-text); }
+    .kb .g { color: var(--accent-2-text); }
+    :where(.visual-fill) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 32px; color: var(--text-2); }
+%%CSS%%
+  </style>
+  <div id="root" data-composition-id="%%ID%%" data-width="%%W%%" data-height="%%H%%">
+    <div id="%%ID%%-frame"><div id="%%ID%%-card">
+%%BODY%%
+    </div></div>
+    <div id="%%ID%%-subtitle" data-layout-allow-safe-zone>
+      %%SUBTITLES%%
+    </div>
+  </div>
+  <script>
+    (function () {
+%%RUNTIME%%
+      tl.fromTo('#%%ID%%-card', { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power1.out' }, 0);
+%%SCRIPT%%
+
+      tl.to('#%%ID%%-card', { opacity: 0, duration: 0.2, ease: 'power1.in' }, DUR - 0.2);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['%%ID%%'] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,39 @@
+<part name="three">
+<part name="three-blocks">
+<part name="bubble">
+
+<div id="hook-huh" class="hook-bubble">huh?</div>
+<div id="hook-moths" class="hook-bubble">just moths…</div>
+
+<sfx name="click" at="at('dead')">
+<sfx name="crickets" at="at('dead') + 0.15" volume="0.3">
+<sfx name="pop" at="at('wallet') + 0.05">
+<sfx name="boing" at="at('too') - 0.1" volume="0.4">
+
+<script>
+  const LAMP = at('lamp'), DEAD = at('dead'), WALLET = at('wallet'), TOO = at('too');
+
+  setup({ sky: '#9DB8FF', tint: '#CFE4FF', direction: [40, 0, 25] });
+  const room = new Room(), ben = new Person({ hair: 'hair', pos: [0.6, -0.6, 0.09] }), wallet = new Wallet(ben.body, [0, -1.15, 0.62]);
+  /* brightness of the lamp, counted from the word "lamp" */
+  const flicker = (t) => { const f = [[-1.03, 1], [-0.93, 0.15], [-0.43, 1], [-0.31, 0.1], [-0.13, 0.9], [0.02, 0.2]].find(([d]) => t < LAMP + d); return f ? f[1] : t < DEAD ? 0.8 : 0; };
+
+  animate((t) => {
+    const k = flicker(t), off = Math.max(0, t - DEAD);
+    room.light(k); mood({ ambient: 0.48 + 0.21 * k, sun: 0.9 + 1.1 * k });
+    rotate(room.cord, 0, 5 * sin(t * 2.2) + 9 * exp(-3 * off) * sin(off * 14), 0);
+    /* Ben looks at the lamp, then takes out his wallet */
+    const up = smooth(t, LAMP - 0.15, 0.3) * (1 - smooth(t, WALLET - 0.15, 0.3)), take = smooth(t, WALLET - 0.1, 0.35), sad = smooth(t, TOO + 0.45, 0.35);
+    const lift = 38 * smooth(t, LAMP - 1.23, 0.25) * (1 - smooth(t, LAMP - 0.33, 0.25)), arm = 72 * take + lift * 1.3, spread = lift - 14 * take;
+    ben.pose({ body: [0, 0, 3 * sin(t * 2.4)], head: [-26 * up + 14 * take + 14 * sad, 0, 28 * up], arms: [arm, arm], spread: [spread, spread] });
+    const blink = (t > 0.55 && t < 0.65) || (t > TOO + 0.1 && t < TOO + 0.18);
+    ben.face.set(t > DEAD && t < WALLET + 0.1 ? 'o' : 'sad', blink ? 0.12 : up > 0.5 ? 1.15 : 1, 18, [0, -0.02 * take]);
+    resize(wallet.o, spring(t, WALLET - 0.05, 0.3)); wallet.open(smooth(t, TOO - 0.35, 0.2), t, t - TOO + 0.2, [0.6, -1.75, 1.9]);
+    aim(keys(t, [[0, [0.2, -11.5, 3.4]], [DEAD + 0.16, [0.2, -10.6, 3.2]], [WALLET + 0.27, [0.45, -8.2, 2.9]], [DUR, [0.5, -7.7, 2.85]]]),
+      keys(t, [[0, [-0.3, 0, 2.15]], [DEAD + 0.16, [-0.2, 0, 2.2]], [WALLET + 0.27, [0.45, 0, 1.8]], [DUR, [0.5, 0, 1.85]]]), 38);
+  });
+
+  follow('#hook-huh', ben.o, [150, -500]); follow('#hook-moths', ben.o, [230, -800]);
+  pop('#hook-huh', DEAD + 0.12); hide('#hook-huh', WALLET - 0.15);
+  pop('#hook-moths', TOO + 0.1);
+</script>

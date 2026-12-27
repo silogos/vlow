@@ -1,0 +1,25 @@
+{
+  "about": "3D images or animation from a Blender Python script or a .blend file, rendered on this computer.",
+  "needs": {
+    "program": [
+      "blender|/Applications/Blender.app/Contents/MacOS/Blender",
+      "ffmpeg"
+    ]
+  },
+  "setup": "Install Blender from blender.org, or set the variable BLENDER to the program's location.",
+  "options": {
+    "source": "required, a .py or .blend file in the project folder",
+    "format": "mp4 or png",
+    "seconds": "length of the animation",
+    "width": "width, the picture area's by default",
+    "height": "height, the picture area's by default",
+    "frame": "frame number for png",
+    "background": "mp4 background colour such as #FFFFFF, or scene for the background from Blender. Default: the theme's card colour",
+    "transparent": "true for a transparent png"
+  },
+  "run": [
+    "{python}",
+    "./run.py"
+  ],
+  "theme": true
+}

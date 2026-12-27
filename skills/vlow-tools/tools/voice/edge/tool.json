@@ -1,0 +1,9 @@
+{
+  "about": "Natural voices in many languages, free, through edge-tts. Word times come from the engine.",
+  "online": "Microsoft speech service",
+  "needs": {"python": {"edge_tts": "edge-tts"}, "program": ["ffmpeg"]},
+  "setup": "Install it in the studio folder: python3 -m venv .venv && .venv/bin/python -m pip install 'edge-tts>=7.2'. Then run the voice command again. (Windows: .venv\\Scripts\\python)",
+  "voices": {"en": "en-US-AndrewNeural", "id": "id-ID-ArdiNeural", "ms": "ms-MY-OsmanNeural", "es": "es-ES-AlvaroNeural", "fr": "fr-FR-YvesNeural", "de": "de-DE-ChristophNeural", "pt": "pt-BR-AntonioNeural", "hi": "hi-IN-MadhurNeural", "ja": "ja-JP-KeitaNeural", "ar": "ar-SA-HamedNeural"},
+  "options": {"name": "any edge-tts voice, such as en-US-AvaNeural or id-ID-GadisNeural; empty follows \"language\"", "rate": "such as +10%", "pitch": "such as -14Hz"},
+  "run": ["{python}", "./run.py"]
+}

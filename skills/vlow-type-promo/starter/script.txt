@@ -1,0 +1,11 @@
+// One line = one short sentence. The | mark splits the screen: each block appears big in turn.
+// *word* uses accent 1, _word_ uses accent 2.
+
+# opening
+The problem is *this*.
+
+# how
+Your product _solves it_.
+
+# cta
+Try it _today_.

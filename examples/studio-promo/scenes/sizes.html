@@ -1,0 +1,24 @@
+<style>
+  .sizes-screen { position: absolute; border: 8px solid var(--line); border-radius: var(--radius-inner); background: var(--card); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 60px; color: var(--text); }
+  #sizes-a { left: 0; top: 60px; width: 270px; height: 480px; }
+  #sizes-b { left: 310px; top: 60px; width: 270px; height: 338px; }
+  #sizes-c { left: 620px; top: 60px; width: 270px; height: 270px; }
+  #sizes-d { left: 310px; top: 438px; width: 580px; height: 326px; }
+</style>
+<div class="sizes-screen" id="sizes-a">9:16</div>
+<div class="sizes-screen" id="sizes-b">4:5</div>
+<div class="sizes-screen" id="sizes-c">1:1</div>
+<div class="sizes-screen" id="sizes-d">16:9</div>
+<sfx name="pop" at="at('Reels')">
+<sfx name="ding" at="at('YouTube')">
+<script>
+  pop('#sizes-a', at('For'));
+  pop('#sizes-b', at('For') + 0.12);
+  pop('#sizes-c', at('For') + 0.24);
+  pop('#sizes-d', at('For') + 0.36);
+  /* tall for Reels and Shorts, wide for YouTube */
+  tl.to('#sizes-a', { backgroundColor: C.accent1, borderColor: C.accent1, color: C.onAccent1, duration: 0.25 }, at('Shorts'));
+  pulse('#sizes-a', at('Shorts'));
+  tl.to('#sizes-d', { backgroundColor: C.accent2, borderColor: C.accent2, color: C.onAccent2, duration: 0.25 }, at('YouTube'));
+  pulse('#sizes-d', at('YouTube'));
+</script>

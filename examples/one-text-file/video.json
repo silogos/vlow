@@ -1,0 +1,43 @@
+{
+  "type": "explainer",
+  "language": "en",
+  "title": "Making a video",
+  "toggle": {
+    "labels": [
+      "MANUAL",
+      "SCRIPT"
+    ],
+    "moves": [
+      {
+        "scene": "hook",
+        "word": "dragged",
+        "side": 1
+      },
+      {
+        "scene": "hook",
+        "word": "text",
+        "side": 2
+      }
+    ]
+  },
+  "theme": "dark-tech",
+  "avatar": true,
+  "voice": {
+    "tool": "edge",
+    "pronounce": {}
+  },
+  "sfx": {
+    "tool": "synth",
+    "volume": 0.5,
+    "sounds": {}
+  },
+  "music": {
+    "tool": "synth",
+    "prompt": "calm",
+    "volume": 0.15
+  },
+  "visual": {
+    "tool": "file",
+    "items": {}
+  }
+}

@@ -1,0 +1,98 @@
+<!-- Makes every picture of the engine of vlow-threejs the average of several, as a camera does. Include it after the part "three". Usage is in the vlow-blender-live skill. -->
+<library name="three-extras">
+<script>
+  /* a lamp in a room, shining in all directions. power: watts, as in Blender. size: radius; a larger lamp gives softer shadows. shadow: false for small lamps far from people, which is much faster. Things closer than 0.3 to it cast none.
+     With photo(), one lamp with shadows is drawn in every sample, each time at another point of it, so give at least two samples per lamp */
+  const lamps = [], lamp = (pos, { power = 60, color = '#ffd9a0', size = 0.2, shadow = true } = {}) => {
+    const l = new THREE.PointLight(COLORS[color] || color, power / (4 * pi)); place(l, pos); world.add(l);
+    if (shadow) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.02; l.shadow.radius = 1 + size * 16; l.shadow.camera.near = 0.3; l.shadow.camera.far = 30; lamps.push({ l, pos: new THREE.Vector3(...pos), size, power: l.intensity }); }
+    return l;
+  };
+  /* Each of the `samples` pictures is taken at a slightly other moment (motion blur), place in the lens (blurred background), place of the sun (soft shadows) and place in the pixel (smooth edges). Few while working, many for the final video.
+     shutter: how long the picture is open, in frames; 0 = no motion blur. cuts: seconds where the camera jumps, so nothing blurs across them.
+     opening: radius of the lens in scene units, 0 = everything sharp; try the distance divided by 200. focus: [x, y, z] or a function giving it; without it the point the camera aims at.
+     softness: size of the sun in degrees. sky: strength of light from the whole sky, with its own soft shadows; lower `ambient` of setup() in return. skyColor: its colour.
+     tone: 'neutral' keeps theme colours, 'photo' is softer in bright places, 'none' changes nothing. exposure, contrast 0..1, saturation 1 = as is, bloom, grain, vignette: the finish */
+  const photo = ({ samples = 4, shutter = 0.5, cuts = [], opening = 0, focus = null, softness = 1.2, sky = 0, skyColor = '#dbe9ff', tone = 'neutral', exposure = 1, contrast = 0, saturation = 1, bloom = 0, grain = 0, vignette = 0 } = {}) => {
+    const [W, H] = AREA, N = Math.max(1, Math.round(samples)), V = () => new THREE.Vector3(), up = new THREE.Vector3(0, 0, 1);
+    const precise = renderer.extensions.has('EXT_float_blend') && renderer.extensions.has('EXT_color_buffer_float') ? THREE.FloatType : THREE.HalfFloatType;
+    /* large, and empty between two pictures, so all scenes of one size share them */
+    const kept = window.__studioPhoto || (window.__studioPhoto = {}), edges = N < 8 ? 4 : 0, target = (k, make) => kept[k] || (kept[k] = make());
+    const one = target(`one ${W} ${H} ${edges}`, () => new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: edges })), sum = target(`sum ${W} ${H}`, () => new THREE.WebGLRenderTarget(W, H, { type: precise, depthBuffer: false }));
+    const screen = 'varying vec2 u; void main() { u = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+    const add = new THREE_EXTRAS.FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms: { t: { value: one.texture }, w: { value: 1 / N } }, vertexShader: screen, depthTest: false, depthWrite: false, transparent: true, toneMapped: false,
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation,
+      fragmentShader: 'uniform sampler2D t; uniform float w; varying vec2 u; void main() { vec4 c = texture2D(t, u); gl_FragColor = vec4(min(c.rgb, vec3(60.)), c.a) * w; }',
+    }));
+    const finish = new THREE_EXTRAS.FullScreenQuad(new THREE.ShaderMaterial({
+      uniforms: { t: { value: sum.texture }, frame: { value: 0 }, look: { value: new THREE.Vector4(contrast, saturation, grain, vignette) } }, vertexShader: screen, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+      fragmentShader: `uniform sampler2D t; uniform float frame; uniform vec4 look; varying vec2 u;
+        float noise(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+        void main() {
+          vec4 s = texture2D(t, u); float a = clamp(s.a, 0., 1.);
+          gl_FragColor = vec4(s.rgb / max(a, 1e-4), 1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          vec3 c = gl_FragColor.rgb; c = mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, look.y); c = clamp(c, 0., 1.); c = mix(c, c * c * (3. - 2. * c), look.x);
+          vec2 p = u - .5; c *= 1. - look.w * dot(p, p) * 2.; c += (noise(gl_FragCoord.xy + frame * vec2(17.3, 9.1)) - .5) * look.z;
+          gl_FragColor = vec4(clamp(c, 0., 1.) * a, a);
+        }`,
+    }));
+    const glow = bloom > 0 && new THREE_EXTRAS.UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), bloom, 0.55, 3);
+    Object.assign(stage.look, { toneMapping: { neutral: THREE.NeutralToneMapping, photo: THREE.AgXToneMapping, none: THREE.NoToneMapping }[tone], toneMappingExposure: exposure });
+    /* light from the whole sky: one lamp that stands somewhere else in every sample. Its highlights would be seen as separate dots, so it lights without them;
+       shiny things mirror the sky through reflections(). The shader recognises the lamp by its shadow radius */
+    const DOME = 2.125, chunk = THREE.ShaderChunk, begin = 'getDirectionalLightInfo( directionalLight, directLight );', light = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
+    if (sky > 0 && !chunk.lights_pars_begin.includes('keptShine')) {
+      const code = chunk.lights_fragment_begin, a = code.indexOf(begin), b = code.indexOf(light, a), coat = (s) => `\n#ifdef USE_CLEARCOAT\n${s}\n#endif\n`;
+      if (a < 0 || b < 0) throw new Error('three-photo: this version of Three.js has another light shader. Leave out sky, or adapt this part');
+      chunk.lights_pars_begin = 'vec3 keptShine; vec3 keptCoat;\n' + chunk.lights_pars_begin;
+      chunk.lights_fragment_begin = code.slice(0, a) + 'keptShine = reflectedLight.directSpecular;' + coat('keptCoat = clearcoatSpecularDirect;') + code.slice(a, b + light.length)
+        + `\n#if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS )\nif ( directionalLightShadow.shadowRadius == ${DOME} ) { reflectedLight.directSpecular = keptShine;${coat('clearcoatSpecularDirect = keptCoat;')}}\n#endif\n` + code.slice(b + light.length);
+    }
+    const dome = sky > 0 && new THREE.DirectionalLight(COLORS[skyColor] || skyColor, sky);
+    if (dome) { dome.castShadow = true; dome.shadow.mapSize.set(1024, 1024); dome.shadow.bias = -0.0006; dome.shadow.normalBias = 0.04; dome.shadow.radius = DOME; world.add(dome, dome.target); }
+    if (N > 3) sunLight.shadow.radius = 1.5;
+    /* numbers spread evenly over 0..1, the same in every render */
+    const spread = (i, b) => { let f = 1, r = 0; for (i++; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r; };
+    const right = V(), high = V(), ahead = V(), point = V(), home = V(), aside = V(), over = V(), lens = new THREE.Matrix4();
+
+    stage.paint = (t) => {
+      const from = Math.max(0, ...cuts.filter((c) => c <= t + 1e-4)), to = Math.min(DUR, ...cuts.filter((c) => c > t + 1e-4));
+      renderer.setRenderTarget(sum); renderer.setClearColor(0, 0); renderer.clear();
+      for (let i = 0; i < N; i++) {
+        if (N > 1 && shutter > 0) stage.pose(clamp(t + ((i + 0.5) / N - 0.5) * shutter / 30, from, to - 1e-4));
+        home.copy(camera.position); lens.copy(camera.projectionMatrix); camera.updateMatrixWorld();
+        const e = camera.projectionMatrix.elements, middle = sunLight.target.position;
+        if (N > 1) {
+          camera.matrixWorld.extractBasis(right, high, ahead);
+          const f = typeof focus === 'function' ? focus() : focus, away = Math.max(0.05, (f ? point.set(...f) : point.copy(middle)).sub(camera.position).dot(ahead.negate()));
+          const r = Math.sqrt(spread(i, 2)) * opening, a = spread(i, 3) * 2 * pi, dx = r * cos(a), dy = r * sin(a);
+          camera.position.addScaledVector(right, dx).addScaledVector(high, dy);
+          e[8] += -dx * e[0] / away + (spread(i, 5) - 0.5) * 2 / W; e[9] += -dy * e[5] / away + (spread(i, 7) - 0.5) * 2 / H;
+          camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); camera.updateMatrixWorld();
+          aside.crossVectors(sunDirection, up).normalize(); if (!aside.lengthSq()) aside.set(1, 0, 0); over.crossVectors(aside, sunDirection);
+          const b = spread(i, 11) * 2 * pi, wide = Math.sqrt(spread(i, 13)) * Math.tan(rad(softness / 2)) * 45;
+          sunLight.position.copy(sunDirection).multiplyScalar(45).add(middle).addScaledVector(aside, wide * cos(b)).addScaledVector(over, wide * sin(b));
+        }
+        if (dome) {
+          const h = Math.sqrt(1 - (i + 0.5) / N * 0.86), g = i * 2.399963 + 0.7, flat = Math.sqrt(1 - h * h), s = dome.shadow.camera, like = sunLight.shadow.camera;
+          Object.assign(s, { left: like.left, right: like.right, top: like.top, bottom: like.bottom, near: like.near, far: like.far }); s.updateProjectionMatrix();
+          dome.target.position.copy(middle); dome.position.set(flat * cos(g), flat * sin(g), h).multiplyScalar(45).add(middle);
+        }
+        if (lamps.length) {
+          const mine = i % lamps.length, h = 1 - 2 * spread(i, 3), g = i * 2.399963 + 0.4, flat = Math.sqrt(1 - h * h), turns = Math.floor(N / lamps.length) + (mine < N % lamps.length ? 1 : 0);
+          lamps.forEach(({ l, pos, size, power }, j) => { l.visible = j === mine; l.intensity = power * N / turns; l.position.copy(pos).add(point.set(flat * cos(g), flat * sin(g), h).multiplyScalar(N > 1 ? size * 0.8 : 0)); });
+        }
+        renderer.setRenderTarget(one); renderer.clear(); renderer.render(world, camera);
+        renderer.autoClear = false; renderer.setRenderTarget(sum); add.render(renderer); renderer.autoClear = true;
+        camera.position.copy(home); camera.projectionMatrix.copy(lens); camera.projectionMatrixInverse.copy(lens).invert();
+      }
+      if (glow) glow.render(renderer, null, sum, 0, false);
+      finish.material.uniforms.frame.value = Math.round(t * 30) % 97;
+      renderer.setRenderTarget(null); finish.render(renderer);
+      camera.updateMatrixWorld(); stage.light(sunLight.target.position.toArray());
+    };
+  };
+</script>

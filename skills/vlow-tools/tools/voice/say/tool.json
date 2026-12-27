@@ -1,0 +1,7 @@
+{
+  "about": "Built-in macOS voices, offline. Basic quality.",
+  "needs": {"os": "darwin", "program": ["say", "ffmpeg"]},
+  "voices": {"en": "Samantha", "id": "Damayanti", "ms": "Amira", "es": "Mónica", "fr": "Thomas", "de": "Anna", "pt": "Luciana", "hi": "Lekha", "ja": "Kyoko"},
+  "options": {"name": "a voice from this list: say -v '?'; empty follows \"language\"", "rate": "words per minute, such as 180; empty means the voice's own speed"},
+  "run": ["{python}", "./run.py"]
+}

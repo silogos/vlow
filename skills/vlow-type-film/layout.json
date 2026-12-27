@@ -1,0 +1,18 @@
+{
+  "landscape": {
+    "picture": {"left": 0, "top": 0, "scale": 1},
+    "subtitle": {"left": 260, "top": 880, "width": 1400, "height": 160, "size": 62, "align": "center"}
+  },
+  "square": {
+    "picture": {"left": 0, "top": 150, "scale": 0.5625},
+    "subtitle": {"left": 80, "top": 790, "width": 920, "height": 170, "size": 62, "align": "center"}
+  },
+  "portrait": {
+    "picture": {"left": 0, "top": 270, "scale": 0.5625},
+    "subtitle": {"left": 80, "top": 930, "width": 920, "height": 180, "size": 66, "align": "center"}
+  },
+  "vertical": {
+    "picture": {"left": 0, "top": 400, "scale": 0.5625},
+    "subtitle": {"left": 134, "top": 1040, "width": 640, "height": 190, "size": 62}
+  }
+}

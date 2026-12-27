@@ -1,0 +1,40 @@
+<template>
+  <style>
+    #root { %%THEME%% position: absolute; inset: 0; overflow: hidden; font-family: var(--font); color: var(--text-color, var(--text)); }
+    #root * { box-sizing: border-box; }
+    #%%ID%%-full { position: absolute; inset: 0; overflow: hidden; }
+    #%%ID%%-frame { position: absolute; left: %%PICTURE_LEFT%%px; top: %%PICTURE_TOP%%px; width: 900px; height: 900px; transform: scale(%%PICTURE_SCALE%%); transform-origin: 0 0; }
+    #%%ID%%-picture { position: absolute; inset: 0; }
+    #%%ID%%-subtitle { position: absolute; left: %%SUBTITLE_LEFT%%px; top: %%SUBTITLE_TOP%%px; width: %%SUBTITLE_WIDTH%%px; height: %%SUBTITLE_HEIGHT%%px; }
+    .kb { position: absolute; inset: 0; display: flex; align-items: center; text-align: %%SUBTITLE_ALIGN%%; font-weight: 900; font-size: %%SUBTITLE_SIZE%%px; line-height: 1.1; letter-spacing: -0.03em; word-spacing: 0.04em; opacity: 0; }
+    .kb p { margin: 0; width: 100%; }
+    .kb .w { display: inline-block; opacity: 0; }
+    .kb .k { color: var(--highlight-color, var(--accent-1-text)); }
+    .kb .g { color: var(--highlight-color, var(--accent-2-text)); }
+    :where(.visual-fill) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 40px; color: var(--text-2); }
+%%CSS%%
+  </style>
+  <div id="root" data-composition-id="%%ID%%" data-width="%%W%%" data-height="%%H%%">
+    <div id="%%ID%%-full">%%FULL%%</div>
+    <div id="%%ID%%-frame"><div id="%%ID%%-picture">
+%%BODY%%
+    </div></div>
+    <div id="%%ID%%-subtitle">
+      %%SUBTITLES%%
+    </div>
+  </div>
+  <script>
+    (function () {
+%%RUNTIME%%
+      /* <full> sweeps up from below, the picture rises; both leave together at the end of the scene */
+      tl.fromTo('#%%ID%%-full', { y: %%H%% }, { y: 0, duration: 0.4, ease: 'power3.out' }, 0);
+      tl.fromTo('#%%ID%%-picture', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0);
+%%SCRIPT%%
+
+      tl.to('#%%ID%%-picture', { opacity: 0, y: -60, duration: 0.2, ease: 'power2.in' }, DUR - 0.2);
+      tl.to('#%%ID%%-full', { opacity: 0, duration: 0.15, ease: 'none' }, DUR - 0.15);
+      window.__timelines = window.__timelines || {};
+      window.__timelines['%%ID%%'] = tl;
+    })();
+  </script>
+</template>

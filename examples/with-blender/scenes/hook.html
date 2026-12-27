@@ -1,0 +1,13 @@
+<style>
+  #hook-cube { position: absolute; inset: 0; opacity: 0; }
+  #hook-video { position: absolute; left: 0; top: 0; width: 764px; height: 816px; }
+</style>
+
+<div id="hook-cube">
+  <video id="hook-video" class="clip" muted playsinline src="{{visual('cube')}}" data-start="0" data-duration="{{DUR}}" data-track-index="0"></video>
+</div>
+<sfx name="whoosh" at="at('rendered')">
+
+<script>
+  tl.fromTo('#hook-cube', { opacity: 0 }, { opacity: 1, duration: 0.3 }, at('picture'));
+</script>

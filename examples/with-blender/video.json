@@ -1,0 +1,30 @@
+{
+  "type": "explainer",
+  "language": "en",
+  "title": "3D visuals",
+  "theme": "blueprint",
+  "avatar": true,
+  "voice": {
+    "tool": "edge",
+    "pronounce": {}
+  },
+  "sfx": {
+    "tool": "synth",
+    "volume": 0.5,
+    "sounds": {}
+  },
+  "music": {
+    "tool": "file",
+    "volume": 0.2
+  },
+  "visual": {
+    "tool": "blender",
+    "items": {
+      "cube": {
+        "source": "blender/cube.py",
+        "format": "mp4",
+        "seconds": 7
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+<style>
+  #hook-timeline { position: absolute; left: 20px; top: 60px; width: 728px; height: 300px; }
+  .hook-track { position: absolute; left: 0; width: 728px; height: 84px; border-radius: var(--radius-inner); background: var(--tile); border: 2px solid var(--line); }
+  .hook-clip { position: absolute; top: 10px; height: 60px; border-radius: var(--radius-inner); background: var(--accent-1-background); border: 2px solid var(--accent-1); }
+  #hook-file { position: absolute; left: 20px; top: 230px; width: 728px; height: 400px; border-radius: var(--radius-inner); background: var(--code); border: 2px solid var(--accent-2); }
+  #hook-name { position: absolute; left: 32px; top: 28px; font-family: var(--font-code); font-weight: 700; font-size: 40px; color: var(--accent-2-text); }
+  .hook-line { position: absolute; left: 32px; font-family: var(--font-code); font-weight: 700; font-size: 36px; white-space: nowrap; color: var(--text); }
+</style>
+
+<div id="hook-timeline">
+  <div class="hook-track" style="top:0"><div class="hook-clip" id="hook-k0" style="left:14px;width:210px"></div><div class="hook-clip" id="hook-k1" style="left:330px;width:250px"></div></div>
+  <div class="hook-track" style="top:104px"><div class="hook-clip" id="hook-k2" style="left:120px;width:300px"></div></div>
+  <div class="hook-track" style="top:208px"><div class="hook-clip" id="hook-k3" style="left:40px;width:160px"></div><div class="hook-clip" id="hook-k4" style="left:380px;width:220px"></div></div>
+</div>
+<div id="hook-file">
+  <div id="hook-name">script.txt</div>
+  <div class="hook-line" id="hook-b0" style="top:120px"># hook</div>
+  <div class="hook-line" id="hook-b1" style="top:184px">Nobody dragged this video</div>
+  <div class="hook-line" id="hook-b2" style="top:248px">It all comes from one</div>
+  <div class="hook-line" id="hook-b3" style="top:312px"># timing</div>
+</div>
+
+<sfx name="whoosh" at="at('dragged')" volume="0.35">
+<sfx name="pop" at="at('one')">
+
+<script>
+  /* "nobody dragged": clips on a timeline are dragged back and forth */
+  tl.fromTo('#hook-timeline', { y: 200 }, { y: 220, duration: at('It'), ease: 'none' }, 0);
+  ['#hook-k0', '#hook-k1', '#hook-k2', '#hook-k3', '#hook-k4'].forEach((k, i) => {
+    tl.fromTo(k, { x: 0 }, { x: i % 2 ? 90 : 110, duration: 0.5, ease: 'power2.inOut' }, at('dragged') + i * 0.12);
+    tl.to(k, { x: 20, duration: 0.4, ease: 'power2.inOut' }, at('around') + i * 0.12);
+  });
+  /* "one text file": the timeline leaves, one file remains */
+  hide('#hook-timeline', at('It') - 0.1);
+  pop('#hook-file', at('one'));
+  ['#hook-b0', '#hook-b1', '#hook-b2', '#hook-b3'].forEach((b, i) => enter(b, at('one') + i * 0.08));
+</script>

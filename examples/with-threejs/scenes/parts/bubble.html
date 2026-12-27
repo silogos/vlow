@@ -1,0 +1,8 @@
+<style>
+  /* speech bubble that follows an object: <div class="@-bubble">, then follow('#id', object, [x, y]) */
+  .@-bubble { position: absolute; left: 0; top: 0; padding: 20px 34px 24px; border-radius: 26px; background: var(--text); color: var(--background); font-weight: 800; font-size: 52px; line-height: 1.1; white-space: nowrap; opacity: 0; }
+  .@-bubble::after { content: ""; position: absolute; left: -12px; bottom: 26px; width: 34px; height: 34px; background: inherit; transform: rotate(45deg); }
+  .@-loud { background: var(--accent-1); color: var(--on-accent-1); font-size: 76px; }
+  /* stronger shade behind the subtitle, because this world is bright */
+  div#@-shade { height: 360px; background: linear-gradient(to top, color-mix(in srgb, var(--background) 94%, transparent), color-mix(in srgb, var(--background) 78%, transparent) 50%, transparent); }
+</style>

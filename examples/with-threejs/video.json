@@ -1,0 +1,21 @@
+{
+  "type": "film",
+  "language": "en",
+  "title": "Ben and the solar panel",
+  "theme": "blocks",
+  "voice": {
+    "tool": "edge",
+    "pronounce": {}
+  },
+  "sfx": {
+    "tool": "synth",
+    "volume": 0.5,
+    "sounds": {}
+  },
+  "music": {
+    "tool": "synth",
+    "volume": 0.13,
+    "prompt": "playful"
+  },
+  "ending": 3.2
+}

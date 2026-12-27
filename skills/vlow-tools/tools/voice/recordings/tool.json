@@ -1,0 +1,1 @@
+{ "about": "Finished audio from any voice engine, or your own voice: one file per sentence in recordings/. `needs` lists the names.", "manual": true, "needs": { "program": ["ffmpeg"] } }

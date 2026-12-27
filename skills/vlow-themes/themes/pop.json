@@ -1,0 +1,28 @@
+{
+  "about": "Deep purple with bright colours and large corners. Lively and cheerful.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "Space Mono",
+  "radius": 44,
+  "pattern": "plain",
+  "pattern_strength": 0,
+  "shadow": 0.35,
+  "glow": 0.16,
+  "colors": {
+    "background": "#2A1052",
+    "card": "#3A1A6B",
+    "tile": "#47227F",
+    "code": "#220C44",
+    "line": "#6D45A8",
+    "text": "#FFFFFF",
+    "text-2": "#D9C8F5",
+    "on-accent-1": "#1D0A3A",
+    "on-accent-2": "#1D0A3A",
+    "accent-1": "#FF8A5C",
+    "accent-1-text": "#FFA37D",
+    "accent-1-background": "#5A2350",
+    "accent-2": "#C6F24E",
+    "accent-2-text": "#C6F24E",
+    "accent-2-background": "#3B3F63"
+  }
+}

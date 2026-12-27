@@ -1,0 +1,4 @@
+// Example using Blender. Needs Blender installed.
+
+# hook
+This picture was _rendered in Blender_.|Its script is in the project folder.

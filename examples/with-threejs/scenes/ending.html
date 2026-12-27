@@ -1,0 +1,56 @@
+<part name="three">
+<part name="three-blocks">
+<part name="bubble">
+
+<div id="ending-yay" class="ending-bubble ending-loud">YAY!</div>
+<div id="ending-aww" class="ending-bubble">aww…</div>
+
+<sfx name="click" at="at('on') - 0.02">
+<sfx name="ding" at="at('on') + 0.05">
+<sfx name="boing" at="at('on') + 0.3" volume="0.35">
+<sfx name="pop" at="at('wallet')">
+<sfx name="crickets" at="at('wallet') + 0.4" volume="0.35">
+<sfx name="crumble" at="at('dead') + 0.72">
+<sfx name="boing" at="at('dead') + 1.35" volume="0.35">
+
+<script>
+  const ON = at('on'), WALLET = at('wallet'), STILL = at('Still'), DEAD = at('dead'), COLLAPSE = DEAD + 0.42, FLOOR = 0.09;
+
+  setup({ sky: '#9DB8FF', tint: '#CFE4FF', direction: [40, 0, 25] });
+  const room = new Room(), ben = new Person({ hair: 'hair' }), wallet = new Wallet(ben.body, [0, -1.15, 0.62], 2);
+  const electrons = [-2.3, 2.9].map(() => new Person({ skin: 'electron', shirt: 'electron2', pants: 'electron2', scale: 0.85, sign: '–' }));
+  const color = ['pink', 'photon', 'electron', 'blue', 'orange', 'purple'], confetti = Array.from({ length: 36 }, (_, i) => box([0.2, 0.05, 0.2], [0, 0, 0], material(color[i % 6], 0.5), null, 0.01));
+
+  animate((t) => {
+    const k = smooth(t, ON, 0.08), party = t > ON && t < WALLET - 0.02 ? 1 : 0, u = t - COLLAPSE, s = sin((t - ON) * 11), between = (a, b) => u > a && u < b;
+    room.light(k); mood({ ambient: 0.48 + 0.24 * k, sun: 0.9 + 1.2 * k }); rotate(room.cord, 0, 4 * sin(t * 2.2), 0);
+    /* Ben: dances, opens his wallet, falls apart */
+    place(ben.o, [0.3, -0.6, FLOOR + 0.5 * abs(s) * party]);
+    if (u >= 0) {
+      ben.collapse(u); ben.face.set(u > 0.7 ? 'datar' : 'o', between(1.05, 1.13) || between(2.3, 2.38) || between(2.48, 2.56) ? 0.1 : 1, 20);
+    } else if (party) {
+      ben.pose({ arms: [165, 165], spread: [20 + 14 * s, 20 - 14 * s], legs: [18 * s, -18 * s], body: [0, 8 * s, 0] }); ben.face.set('senyum', 1.1);
+    } else {
+      const a = smooth(t, WALLET + 0.15, 0.35);
+      ben.pose({ arms: [72 * a, 72 * a], spread: [-14 * a, -14 * a], head: [16 * a * (1 - smooth(t, DEAD, 0.2)), 0, 0] });
+      ben.face.set(t > ON ? 'datar' : 'sedih', t > STILL - 0.29 && t < STILL - 0.21 ? 0.12 : t > STILL ? 1.2 : 1, 14);
+    }
+    electrons.forEach((e, i) => {
+      rotate(place(e.o, [[-2.3, 2.9][i] + 0.4 * s * party, 0.6, FLOOR + 0.35 * abs(s) * party]), 0, 0, party ? 0 : [32, -32][i] * smooth(t, WALLET, 0.3));
+      e.pose({ arms: [165 * party, 165 * party], spread: [24 * party, 24 * party], body: [0, -10 * s * party, 0], head: [26 * smooth(t, COLLAPSE + 0.4, 0.3), 0, 0] });
+      e.face.set(party || t < ON ? 'senyum' : u > 0 ? 'o' : 'datar', u > 0 ? 1.2 : 1, u > 0 ? 18 : 0);
+    });
+    resize(show(wallet.o, t > WALLET && u < 0), spring(t, WALLET + 0.1, 0.3)); wallet.open(smooth(t, STILL - 0.24, 0.2), t, t - STILL, [0.3, -1.75, 1.9]);
+    confetti.forEach((p, i) => {
+      const w = t - ON - 0.012 * i, z = Math.max(0.16, 6.2 - 2.4 * Math.max(0, w) - 1.5 * ((i * 0.77) % 1));
+      place(show(p, w > 0), [-5.2 + 10.8 * ((i * 0.381) % 1) + 0.3 * sin(w * 4 + i), -1.4 + 4 * ((i * 0.617) % 1), z]);
+      if (z > 0.17) p.rotation.set(w * 4 + i, w * 5, i); else p.rotation.set(pi / 2, 0, i);
+    });
+    aim(keys(t, [[0, [0.3, -12, 3.6]], [WALLET - 0.11, [0.3, -11.2, 3.4]], [WALLET + 0.49, [0.3, -8, 2.85]], [DEAD + 0.36, [0.3, -7.6, 2.8]], [DEAD + 0.86, [0.3, -9.2, 3.5]], [DEAD + 2.06, [0.35, -8, 3.05]], [DEAD + 3.66, [0.35, -7.4, 2.9]]]),
+      keys(t, [[0, [0.1, 0, 2.3]], [WALLET - 0.11, [0.2, 0, 2.2]], [WALLET + 0.49, [0.3, 0, 1.8]], [DEAD + 0.36, [0.3, 0, 1.85]], [DEAD + 0.86, [0.3, 0, 0.8]], [DEAD + 2.06, [0.4, -0.5, 0.3]], [DEAD + 3.66, [0.4, -0.5, 0.35]]]), 38, u > 0.3 ? 0.1 * exp(-6 * (u - 0.3)) : 0, t);
+  });
+
+  follow('#ending-yay', ben.o, [190, -640]); follow('#ending-aww', ben.head, [200, -240]);
+  pop('#ending-yay', ON + 0.12); hide('#ending-yay', WALLET - 0.05);
+  pop('#ending-aww', DEAD + 1.55);
+</script>

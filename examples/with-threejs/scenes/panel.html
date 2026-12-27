@@ -1,0 +1,73 @@
+<part name="three">
+<part name="three-blocks">
+<part name="bubble">
+
+<div id="panel-free" class="panel-bubble">free, bro!</div>
+<div id="panel-huh" class="panel-bubble">huh?</div>
+
+<sfx name="crash" at="at('panel')" volume="0.45">
+<sfx name="ding" at="at('free')" volume="0.4">
+<sfx name="fall" at="at('Not') - 0.1" volume="0.5">
+<sfx name="crash" at="at('free', 2)">
+<sfx name="crumble" at="at('free', 2) + 0.5" volume="0.5">
+
+<script>
+  const INSTALL = at('panel'), FREE = at('free'), ASK = at('panel', 2), NOT = at('Not'), PAY = at('free', 2), ROOF = 3.92;
+
+  setup({ sky: COLORS.sky });
+  box([60, 40, 0.4], [0, 8, -0.2], 'grass', null, 0.03, 1);
+  box([8, 5, 3.4], [1.2, 2, 1.7], 'cream');
+  box([8.8, 5.8, 0.45], [1.2, 2, 3.6], 'red', null, 0.06, 0.55);
+  box([1.3, 0.15, 2.3], [-0.6, -0.55, 1.15], 'brown2'); ball(0.09, [-0.2, -0.68, 1.15], 'photon');
+  [1.8, 4].forEach((x) => { box([1.5, 0.15, 1.3], [x, -0.55, 1.9], 'white'); box([1.25, 0.1, 1.05], [x, -0.62, 1.9], 'sky', null, 0.02); });
+  tree([-6.5, 4.5, 0], 1.2); tree([8.6, 6, 0], 1.4); tree([-10.5, 9, 0], 1.6);
+  const clouds = [[[-1, 16, 11], 1.5], [[9, 18, 10], 1.8], [[-13, 20, 9], 1.6]].map(([p, s]) => [cloud(p, s), p]);
+  const sunny = new Sun([-5, 3.5, 7]), ben = new Person({ hair: 'hair', pos: [0, 0.6, ROOF] }), panel = solarPanel(null, [0, 0, 0], 3.4, 2.1);
+  [2, 4.2].forEach((x) => box([0.2, 0.2, 0.9], [x, 2.3, ROOF + 0.4], 'gray2'));
+  const dust = Array.from({ length: 8 }, () => box([0.35, 0.35, 0.35], [3.1, 1.2, ROOF], 'white', null, 0.08));
+  const bill = pivot();
+  box([2.3, 0.07, 3], [0, 0, 0], 'white', bill, 0.02); box([2.3, 0.02, 0.62], [0, -0.045, 1.15], 'red', bill, 0);
+  text('BILL', 0.42, [0, -0.07, 1.15], 'white', bill); text('PAY!', 0.5, [0, -0.07, -1.05], 'red', bill);
+  [1.7, 1.4, 1.6, 1.1].forEach((w, i) => box([w, 0.02, 0.12], [-(1.8 - w) / 2, -0.045, 0.55 - 0.32 * i], 'gray', bill, 0));
+
+  animate((t) => {
+    clouds.forEach(([a, p], i) => { a.position.x = p[0] + 0.11 * (i + 1) * t; });
+    /* panel: carried, then slammed onto its mount */
+    const k = smooth(t, INSTALL - 0.42, 0.4), settle = linear(t, INSTALL, 0.5), u = t - PAY;
+    rotate(place(panel, [3.1 * k, 0.6 + 1.3 * k, ROOF + 2.95 + hop(t, INSTALL - 0.42, 0.42, 1.6) - 1.9 * k]), -90 + 52 * k + 7 * sin(settle * 9) * (1 - settle), 0, 0);
+    dust.forEach((d, i) => { const n = t - INSTALL; show(d, n > 0 && n < 0.55); resize(d, 1 - n / 0.55); place(d, [3.1 + 5.8 * cos(i * 0.8 + 0.3) * n, 1 - 0.8 * n, ROOF + 0.2 + 1.7 * n * abs(sin(i * 1.7))]); });
+    /* the sun shows off */
+    const boast = smooth(t, FREE - 0.5, 0.3) * (1 - smooth(t, ASK - 0.4, 0.3));
+    rotate(sunny.rays, 0, t * 40, 0); rotate(place(sunny.body, [0, 0, abs(sin((t - FREE) * 5.5)) * 0.45 * boast]), 0, 9 * sin(t * 5.5) * boast, 20);
+    /* Ben: carries, throws, cheers, wonders, gets hit by the bill */
+    const x = keys(t, [[0, -0.6], [0.9, 0]]), cheer = INSTALL + 0.95; let z = ROOF;
+    if (t < INSTALL - 0.4) {
+      const a = 28 * sin(t * 10) * (t < 0.9);
+      ben.pose({ arms: [172, 172], legs: [a, -a] }); ben.face.set('datar', 1, -14);
+    } else if (t < cheer) {
+      const a = 172 - 120 * k - 52 * smooth(t, INSTALL + 0.28, 0.4);
+      ben.pose({ body: [14 * (1 - smooth(t, INSTALL + 0.18, 0.4)), 0, 0], arms: [a, a] }); ben.face.set('senyum', 1, 0, [0.03, 0]);
+    } else if (t < ASK) {
+      const a = sin(t * 12); z += abs(sin((t - cheer) * 6)) * 0.55;
+      ben.pose({ arms: [165, 165], spread: [18 + 12 * a, 18 - 12 * a], legs: [16 * a, -16 * a], body: [0, 0, -14 * sin(t * 3)] }); ben.face.set('senyum', 1.1);
+    } else if (u < 0) {
+      const a = 165 * (1 - smooth(t, ASK + 0.1, 0.4)), shock = t > NOT - 0.05;
+      ben.pose({ arms: [a, a], head: [-34 * smooth(t, NOT - 0.1, 0.25), 0, 0] }); ben.face.set(shock ? 'o' : 'datar', shock ? 1.2 : 1, 20);
+    } else {
+      const v = Math.min(u, 0.62); z = Math.max(0.09, ROOF + 2.2 * v - 11 * v * v);
+      ben.pose({ body: [-95 * linear(t, PAY, 0.5), 0, 0], arms: [150, 150], spread: [35, 35], legs: [-20, 25], hips: 1 - 0.7 * linear(t, PAY + 0.3, 0.25) }); ben.face.set('o', 1.3, 24);
+    }
+    place(ben.o, [x, 0.6 - 2.9 * linear(t, PAY, 0.45), z]);
+    show(bill, t > NOT - 0.1);
+    if (u < 0) rotate(place(bill, [x, 0.1, ROOF + 11 - 8.2 * linear(t, NOT - 0.05, PAY - NOT + 0.05) ** 2]), -12, 8 * sin(t * 13), 0);
+    else { const n = linear(t, PAY, 0.5); rotate(place(bill, [x + 0.1, ben.o.position.y - 0.75 + 0.5 * linear(t, PAY + 0.3, 0.25), Math.max(1.75, z + 2.8)]), -12 - 8 * n, 6 * n, 0); }
+    const g = (t >= INSTALL) * 0.12 * exp(-9 * abs(t - INSTALL)) + (u > 0.45) * 0.22 * exp(-7 * abs(u - 0.5));
+    aim(keys(t, [[0, [0.3, -14, 6.4]], [2.2, [0.4, -13.5, 6.6]], [FREE, [-1.2, -14.5, 6.3]], [ASK - 0.1, [-1, -14.2, 6.2]], [ASK + 0.4, [0, -11.5, 6.2]], [PAY, [0.1, -12.5, 5.2]], [PAY + 0.55, [0.1, -12, 4]]]),
+      keys(t, [[0, [0.5, 0, 5.2]], [2.2, [0.6, 0, 5]], [FREE, [-1, 0, 5.3]], [ASK - 0.1, [-0.9, 0, 5.3]], [ASK + 0.4, [0.1, 0, 5.4]], [PAY, [0.1, 0, 3.8]], [PAY + 0.55, [0.1, 0, 1.9]]]), 36, g, t);
+  });
+
+  /* the bubbles follow whoever is talking */
+  follow('#panel-free', sunny.o, [150, -190]); follow('#panel-huh', ben.o, [110, -520]);
+  pop('#panel-free', at('free')); hide('#panel-free', at('sun') + 0.6);
+  pop('#panel-huh', at('panel', 2) + 0.35); hide('#panel-huh', at('Not') + 0.2);
+</script>

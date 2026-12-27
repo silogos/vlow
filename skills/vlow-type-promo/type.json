@@ -1,0 +1,12 @@
+{
+  "about": "Introduces a product, feature or event: full screen, big words, no card or avatar.",
+  "keys": [],
+  "parts": {"title": null, "subtitle": null, "subtitle-only": null, "picture": [900, 900]},
+  "visual": [900, 900],
+  "logo": true,
+  "full": true,
+  "ask": {
+    "2": "What is offered, who is it for, and what would you do now?",
+    "5": "What would you want to know before you say yes?"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "about": "Sounds from code, free and offline: click, tap, pop, whoosh, ding, chime, wrong, boing, fall, crash, crumble, chew, crickets.",
+  "needs": { "program": ["ffmpeg"] },
+  "options": { "prompt": "one of the names above" },
+  "run": ["{python}", "./run.py"]
+}

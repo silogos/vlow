@@ -1,0 +1,20 @@
+<style>
+  #script-page { position: absolute; left: 0; top: 40px; width: 890px; height: 560px; border-radius: var(--radius-inner); background: var(--card); }
+  .script-line { position: absolute; left: 70px; font-weight: 900; font-size: 88px; letter-spacing: -2px; color: var(--text); }
+  #script-name { top: 60px; font-size: 60px; color: var(--accent-1-text); }
+  #script-first { top: 210px; }
+  #script-second { top: 340px; }
+</style>
+<div id="script-page">
+  <div class="script-line" id="script-name"># hook</div>
+  <div class="script-line" id="script-first">Coffee gives you</div>
+  <div class="script-line" id="script-second">no energy.</div>
+</div>
+<sfx name="click" at="at('write')">
+<sfx name="click" at="at('say')">
+<script>
+  pop('#script-page', at('Just'));
+  enter('#script-name', at('write'));
+  enter('#script-first', at('want'));
+  enter('#script-second', at('say'));
+</script>

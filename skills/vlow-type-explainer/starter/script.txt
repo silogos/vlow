@@ -1,0 +1,11 @@
+// One line = one sentence. The | mark splits the subtitle. An empty line = a pause.
+// *word* uses accent 1 (problem), _word_ uses accent 2 (solution).
+
+# hook
+Write *the problem* here.|Make people curious.
+
+# how
+Then explain _the solution_.|One big picture per sentence.
+
+# closing
+End with one _call to action_.

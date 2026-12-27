@@ -1,0 +1,24 @@
+{
+  "about": "ElevenLabs AI voices, including voice clones in your account. Word times come from the engine.",
+  "online": "ElevenLabs",
+  "paid": true,
+  "needs": {
+    "env": [
+      "ELEVENLABS_API_KEY"
+    ],
+    "program": [
+      "ffmpeg"
+    ]
+  },
+  "setup": "Create an API key in your ElevenLabs account, then store it as the variable ELEVENLABS_API_KEY in your terminal. Do not write it in video.json.",
+  "options": {
+    "voice_id": "required, from the ElevenLabs account",
+    "model": "eleven_multilingual_v2 by default",
+    "settings": "voice_settings, optional",
+    "language": "language code, such as id, optional"
+  },
+  "run": [
+    "{python}",
+    "../../_lib/elevenlabs.py"
+  ]
+}

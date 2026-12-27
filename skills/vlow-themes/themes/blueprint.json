@@ -1,0 +1,28 @@
+{
+  "about": "An engineering blueprint: thin lines on dark blue drawing paper, sharp corners. Serious and technical.",
+  "format": "vertical",
+  "font": "Montserrat",
+  "font_code": "Space Mono",
+  "radius": 4,
+  "pattern": "grid",
+  "pattern_strength": 0.13,
+  "shadow": 0.3,
+  "glow": 0.08,
+  "colors": {
+    "background": "#0B2545",
+    "card": "#0F2F57",
+    "tile": "#143864",
+    "code": "#0A2140",
+    "line": "#3C6394",
+    "text": "#F2F7FF",
+    "text-2": "#B4C9E6",
+    "on-accent-1": "#071A33",
+    "on-accent-2": "#071A33",
+    "accent-1": "#FFC145",
+    "accent-1-text": "#FFCB61",
+    "accent-1-background": "#3A3420",
+    "accent-2": "#7DE2F5",
+    "accent-2-text": "#7DE2F5",
+    "accent-2-background": "#12445E"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "about": "A newspaper page: serif letters, black and white, red accent. Firm and serious.",
+  "format": "vertical",
+  "font": "Playfair Display",
+  "font_code": "IBM Plex Mono",
+  "radius": 0,
+  "pattern": "plain",
+  "pattern_strength": 0,
+  "shadow": 0.1,
+  "glow": 0,
+  "colors": {
+    "background": "#EDEBE6",
+    "card": "#FAF9F6",
+    "tile": "#F1EFEA",
+    "code": "#E8E5DE",
+    "line": "#1A1A1A",
+    "text": "#141414",
+    "text-2": "#55524C",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#B3161B",
+    "accent-1-text": "#A31217",
+    "accent-1-background": "#F6DEDD",
+    "accent-2": "#1D4E89",
+    "accent-2-text": "#1A477D",
+    "accent-2-background": "#DCE6F2"
+  }
+}

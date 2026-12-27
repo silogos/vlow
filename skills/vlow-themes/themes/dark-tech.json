@@ -1,0 +1,28 @@
+{
+  "about": "A dark technical desk, orange and green accents. The default theme.",
+  "format": "vertical",
+  "font": "Inter",
+  "font_code": "JetBrains Mono",
+  "radius": 26,
+  "pattern": "water",
+  "pattern_strength": 0.16,
+  "shadow": 0.5,
+  "glow": 0.13,
+  "colors": {
+    "background": "#0A0A0C",
+    "card": "#121316",
+    "tile": "#16171B",
+    "code": "#0F1013",
+    "line": "#2A2B31",
+    "text": "#F4F2EC",
+    "text-2": "#A9ABB3",
+    "on-accent-1": "#0C0D10",
+    "on-accent-2": "#0C0D10",
+    "accent-1": "#EB5A2C",
+    "accent-1-text": "#FF7A45",
+    "accent-1-background": "#2B1A13",
+    "accent-2": "#7BE0A4",
+    "accent-2-text": "#7BE0A4",
+    "accent-2-background": "#14261F"
+  }
+}

@@ -1,0 +1,22 @@
+// Example of the promo type: about this studio, made with this studio.
+// For: people who already use an AI agent and want to make videos, but cannot edit.
+// Answer: VLOW is a folder that lets your AI agent make a video from a text you write. Open it and type your idea.
+
+# opening
+Can't *edit videos*?
+
+# script
+Just write what you want *to say*.
+// Picture: a page on which two short lines of text appear.
+(pause 0.5)
+
+# result
+With VLOW, your AI agent makes _the video_.
+// Picture: four labels appear one by one: Voice, Pictures, Music, Motion.
+
+# sizes
+For Reels, Shorts or _YouTube_.
+// Picture: four screens, from tall to wide. The tall one lights up, then the wide one.
+
+# start
+Open the VLOW folder in your agent|and type your idea.

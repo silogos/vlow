@@ -1,0 +1,24 @@
+<style>
+  .closing-step { position: absolute; left: 20px; width: 728px; height: 170px; border-radius: var(--radius-inner); background: var(--tile); border: 2px solid var(--line); }
+  .closing-step b { position: absolute; left: 36px; top: 0; height: 166px; display: flex; align-items: center; font-weight: 900; font-size: 84px; letter-spacing: -3px; }
+  #closing-button { position: absolute; left: 134px; top: 650px; width: 500px; height: 100px; border-radius: 50px; background: var(--accent-1); color: var(--on-accent-1); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 42px; letter-spacing: -1px; }
+</style>
+
+<div class="closing-step" id="closing-0" style="top:44px"><b>Write</b></div>
+<div class="closing-step" id="closing-1" style="top:234px"><b>Build</b></div>
+<div class="closing-step" id="closing-2" style="top:424px"><b>Watch</b></div>
+<div id="closing-button">Start with your script</div>
+
+<sfx name="click" at="at('Write')">
+<sfx name="click" at="at('build')">
+<sfx name="click" at="at('watch')">
+<sfx name="chime" at="at('script')">
+
+<script>
+  enter('#closing-0', at('Write'));
+  enter('#closing-1', at('build'));
+  enter('#closing-2', at('watch'));
+  tl.fromTo('#closing-2', { borderColor: C.line }, { borderColor: C.accent2Text, duration: 0.2 }, end('watch'));
+  pop('#closing-button', at('script'));
+  pulse('#closing-button', at('script') + 0.7, 1.05);
+</script>
