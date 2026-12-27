@@ -67,7 +67,8 @@ Another episode, or the same characters, place or voices as an earlier video? St
 
 0. **Choices.** For a new video, ask once: type, theme with its size, voice, SFX and music, visuals. Show what is ready from `tools` and `themes`
    and what you can do yourself (your own tools or connectors), and recommend something. Save the answers with `config` (skill `vlow-config`).
-   Skip what the user already said. If they leave it to you, use what is ready and free.
+   Skip what the user already said, and what follows from it: where they will post it gives the size. Put all questions in one message, each with your suggestion, so that "as you suggest" is a full answer.
+   If they leave it to you, use what is ready, free and allowed in a published video. The `say` voice is only for tests: suggest `edge` instead, and ask for its small install.
 1. **Script.** Write `script.txt` with the user. Check every claim and name the simplifications you made.
    Then let a fresh reader go through it once, with the skill `vlow-first-viewer`: a sentence costs nothing to change now.
    Wait for the user to approve the script before animating.

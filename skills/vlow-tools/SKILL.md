@@ -10,7 +10,7 @@ description: "Make the voice, SFX, music and visuals of a video with any tool: y
 The studio takes files, not tools. Any program, service, connector or person can make them.
 
 1. If the user names a tool, use it, whether the studio knows it or not. Never replace it silently.
-2. If they leave it to you, pick something **ready and free** and say which in one sentence: a tool of your own, or one from `python3 studio.py tools --json`.
+2. If they leave it to you, pick something **ready, free and allowed in a published video** and say which in one sentence: a tool of your own, or one from `python3 studio.py tools --json`. Nothing like that for the voice? Suggest `edge` and ask for its install; `say` is only for tests.
 3. Tool in that list → save it with `config <p> voice=say`, then run `voice` or `media`. If it is not ready, pass on its `setup`.
 4. Any other tool → the three ways below.
 

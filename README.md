@@ -1,185 +1,97 @@
 # VLOW
 
-Make videos from a text file, with any AI agent, any voice engine and any picture tool.
+**Tell your AI agent what your video is about. It writes, speaks, draws and animates it.**
+
+VLOW is a video studio that an AI agent works in for you. You talk, the agent does the work, you watch and say what to change.
+Pictures move exactly when their word is spoken. Change a sentence, and the video follows.
+
+It makes videos from words: drawings, animation, 3D, and your own photos or clips where you want them. It does not cut or edit the videos you filmed.
+
+![Two kinds of video made with VLOW](docs/types.jpg)
+*Left: a video that explains something. Right: a video that shows a product.*
+
+## Start
+
+You need an AI agent that can work with files on your computer, such as Claude Code, Codex, Cursor or Gemini CLI. An ordinary chat on a website or phone is not enough.
+Change the last line to your own subject, and send it this:
 
 ```
-# hook
-This video was not *dragged* by hand|on a timeline.
-Its only source is|_one text file_.
+Download https://github.com/silogos/vlow to my computer, read its AGENTS.md, and check what is still missing.
+Tell me where the folder is, so I can open it again next time.
+Then help me make a 30 second video about why coffee wakes you up.
 ```
 
-You write a script. The studio takes care of layout, text, background, voice and the time of every word. Pictures
-are made per scene, and their motion is tied to words: `pop('#number', at('slow'))`. When the script or the voice changes,
-the motion follows.
+The agent asks before it installs anything. Next time, open that folder in your agent and just say what you want.
 
-You choose the video type, the theme with its size, and the tools. The studio fixes only where files go and how words set the timing.
-The tools inside are examples: use them, or bring your own.
+## What to say
 
-## Requirements
-- Python 3.10 or newer. The studio itself needs no packages.
-- Node.js 22 or newer, for [HyperFrames](https://hyperframes.heygen.com).
-- FFmpeg, for voice and rendering.
-- Internet, because GSAP and HyperFrames are loaded from the network.
-- A voice engine, any you like. `python3 studio.py tools` shows which built-in ones are ready and how to install the default one; for your own, see [Any tool](#any-tool).
+Use your own words, in your own language. Some examples:
 
-## Get it
-```bash
-git clone https://github.com/silogos/vlow.git
-cd vlow
-```
-Run every command from this folder. Your videos go into `videos/`, which git leaves out, so they stay on your computer.
-
-## Try an example
-```bash
-python3 studio.py media one-text-file
-python3 studio.py preview one-text-file
-```
-It has music and SFX, but no narration until you run `voice`.
-The other folders in `examples/` show other video types and picture tools. Some need the program they are named after.
-
-## Make your own video
-```bash
-python3 studio.py new first-video type=explainer theme=paper
-```
-Then open this folder in your AI agent and say, for example:
-
-> Help me write a script about how a cache works for the project first-video.
-
-It works without an agent too: edit `script.txt` and `scenes/`, then run `build`. `python3 studio.py` shows how to start, and `--help` lists every command.
-
-## Skills Included
-
-| Skill | Covers |
+| You want | Say |
 | --- | --- |
-| **vlow-studio** | the workflow, commands, script format, writing scenes, changing the code |
-| **vlow-type-...** | one skill per video type: layout, script and motion. `python3 studio.py types` lists them |
-| **vlow-ideas** | finding what to make a video about |
-| **vlow-series** | the same characters, place, voices and look in every episode |
-| **vlow-first-viewer** | a reader who knows nothing tells you if the script is clear, before voice and animation |
-| **vlow-visuals** | what a scene shows, and which skill to use for 3D |
-| **vlow-tools** | voice, sounds, music and visuals with any tool |
-| **vlow-themes** | size, colours, fonts and background |
-| **vlow-config** | every setting in one command, and video sizes |
-| **vlow-thumbnail** | the thumbnail or cover |
-| **vlow-posting** | uploading: title, description, caption, hashtags, sources, subtitle file, AI label |
-| **vlow-results** | reads your channel: the newest video, which videos worked, what to make next |
+| An idea | "I make videos for new parents. Give me three ideas." |
+| A video | "Explain in 45 seconds how a rainbow is made, for children." |
+| A video from your text | "Turn this text into a video: ..." |
+| An honest opinion | "Read my script like somebody who knows nothing about it. Is it clear?" |
+| Another look | "Use my brand colours, #FACC15 and #1D4ED8." or "Make it look like a newspaper." |
+| Another size | "Make a wide copy for YouTube, and keep the tall one." |
+| Your own photos | "Use these photos of our bread, and put our logo at the end." |
+| Your voice | "I will record the voice myself. Tell me what to say." |
+| Another voice | "Use another voice, calm and a bit lower." |
+| 3D | "Show the engine in 3D and open it up." |
+| A change | "At second 12 the text is too small, and the ending is too fast." |
+| The next episode | "Make another one with the same characters." |
+| A thumbnail | "Give me three ideas for the thumbnail." |
+| To upload it | "Write the caption and hashtags for Instagram, and a title and description for YouTube." |
+| To know what works | "My channel is @name. What should I make next?" |
+| The finished file | "It is good. Make the MP4." |
 
-There are more in `skills/`, such as those for a single 3D tool.
+A good first message says **what it is about, who it is for, how long it is and where you will post it**. Leave something out, and the agent asks or suggests it.
 
-![Explainer and promo](docs/types.jpg)
+## What you can choose
 
-A new video type is one skill folder: [how to add a type](skills/vlow-studio/ADDING-TYPES.md).
-The studio makes videos from scripts. It does not cut camera footage.
+- **The kind of video.** Explain one thing, show a product, tell a story with pictures that fill the screen, or let two people talk. Need something else? "Make a new kind of video for quotes."
+- **The look.** Pick a theme, or ask for your own colours and fonts.
 
-## How It Works
+  ![Eight themes: the same video in eight looks](docs/themes.jpg)
+- **The size.** Say where you will post it, and the agent picks the size.
 
-Your agent loads a skill when your request matches its description:
+  ![Four sizes, from tall to wide](docs/formats.jpg)
+  *From left to right: 9:16 for Reels, Shorts and TikTok, 4:5 for the Instagram feed, 1:1 square, 16:9 for YouTube.*
+- **The voice, sounds, music and pictures.** Use what is included, a tool you already have, or your own files.
 
-- I don't know what to make a video about → `vlow-ideas`
-- make a video about something → `vlow-studio` and the skill of its type
-- make another episode with the same characters → `vlow-series`
-- is this script clear, or boring? → `vlow-first-viewer`
-- make a thumbnail for it → `vlow-thumbnail`
-- write the title and description, or get it ready to upload → `vlow-posting`
-- this is my channel, what should I make next? Or: why do my videos stay stuck? → `vlow-results`
-- change the size for YouTube, or another setting → `vlow-config`
-- use my brand colours → `vlow-themes`
-- use another TTS, another tool, or my own recordings → `vlow-tools`
-- show it as a diagram, a clip or in 3D → `vlow-visuals`
+## What happens
 
-The skills live only in `skills/`. Each agent looks in its own folder, which holds small pointers to `skills/`:
+1. The agent asks a few short questions and suggests an answer to each.
+2. It writes the script and checks the facts. **You approve it.**
+3. It animates the scenes one by one and shows them to you.
+4. When you like them, it adds the voice, sounds and music.
+5. You watch in your browser and say what to change, as often as you like.
+6. When you say so, it makes the video file and tells you where it is. You upload it yourself.
 
-| Agent | Folder it reads |
-| --- | --- |
-| Codex, Gemini CLI, Cursor, OpenCode | `.agents/skills` |
-| Claude Code | `.claude/skills` |
-| GitHub Copilot | `.github/skills` |
-| Others | `AGENTS.md`, which points straight to `skills/` |
+Something goes wrong or looks odd? Tell the agent what you see, in your own words. Finding out why is its job.
 
-The pointers come with the repo and are not meant to be edited. After adding a skill, refresh them with `python3 studio.py agents`.
-If your agent does not read `AGENTS.md` by itself, start with: "Read AGENTS.md, then help me make a video."
+## Good to know
 
-To use the studio in another repo, copy `skills/`, `studio.py` and `AGENTS.md` there, then run `python3 studio.py agents`.
+- **Money:** VLOW is free. It has free sounds and music, and a free voice that needs one small install. Your AI agent may cost money. Paid tools are used only after you say yes.
+- **Your computer:** made and tested on a Mac. Not tried on Windows yet.
+- **Privacy:** your videos stay on your computer. Online tools, such as most AI voices, do receive the text they work on.
+- **Using it for your business?** Ask the agent to check that the voice, music and pictures may be used for that.
+- **Copying a voice:** only your own, or that of somebody who agreed.
+- **Passwords and secret keys:** never paste them into the chat. If a tool needs one, ask the agent where to put it.
 
-## Settings
-```bash
-python3 studio.py config first-video
-python3 studio.py config first-video theme=newspaper voice=say language=id
-```
-The first shows the current settings and their choices, the second changes them. With an agent, just say
-"make it YouTube size" or "use the Mac voice". `config defaults ...` changes the defaults for new projects.
-`language` is the language of your script (`en` by default). It picks a matching voice and reading pace.
+## For AI agents
 
-### Video size
-Size is written in the theme, together with its colours and fonts. Pick one or write your own, such as `format=1200x1500`:
+*People can stop reading here.* This part tells your agent what kind of place this is.
 
-```bash
-python3 studio.py theme newspaper-youtube --theme newspaper format=landscape
-python3 studio.py config first-video theme=newspaper-youtube
-```
+You are the one who works here. The person you help may never have used a terminal.
 
-| `format` | Size | For |
-| --- | --- | --- |
-| `vertical` | 1080×1920 | Reels, Shorts, TikTok |
-| `portrait` | 1080×1350 | Instagram feed |
-| `square` | 1080×1080 | feeds, presentations |
-| `landscape` | 1920×1080 | YouTube, presentations |
-
-![Available sizes](docs/formats.jpg)
-
-When the size changes, the layout adapts and scenes need no rewrite.
-
-## Any tool
-```bash
-python3 studio.py needs first-video
-```
-This lists every voice, sound, music and picture file the video needs: its path, the text to speak, its size and length. Make them with anything
-(an app, an API, a connector of your agent, a microphone), save them there, and run the command it prints. Nothing has to be programmed.
-For a voice engine the studio does not know, first set `voice=recordings`. With an agent, just say "use my TTS for the voice".
-
-## Built-in tools
-```bash
-python3 studio.py tools
-```
-This shows which tools are ready and what is missing. Choose one with `config`, then run `python3 studio.py voice <project>` for narration
-and `python3 studio.py media <project>` for sounds, music and visuals. The same result is never made twice.
-Every tool with its options is in the skill [vlow-tools](skills/vlow-tools/SKILL.md).
-
-- **Cost:** paid tools do not run until you agree with `--yes`.
-- **Data:** online tools send your script or sound description to their service.
-- **API keys** are environment variables, never in `video.json`.
-- **Voice clones:** only your own voice, or that of someone who gave permission.
-
-Using the same program often, such as a local TTS? Describe it once in a `tool.json`: [how to add a tool](skills/vlow-tools/tools/README.md).
-
-## Themes
-```bash
-python3 studio.py themes
-python3 studio.py theme my-brand --theme paper
-```
-![Built-in themes](docs/themes.jpg)
-
-The first lists the themes, the second makes your own from one of them. A theme is one JSON file, and its text contrast is checked automatically.
-
-## Change the studio
-Every script, tool, theme and format is inside `skills/`, so an agent can read the guide and change it in one go:
-
-> Add a clapping sound to the generated sounds.
-> Make a theme from `newspaper`, but with a green accent.
-> Make a new video type for quotes: one sentence in the middle and a name below it.
-> Give the background larger dots.
-
-## Inside a project
-```
-script.txt    the script
-video.json    title, theme and tools
-scenes/       the picture of each scene
-recordings/   voice files, one per sentence, if you bring your own
-assets/       music, sfx/, visual/ and other files, from any tool
-<tool>/       sources of a visual tool, if used
-```
-`index.html`, `compositions/`, `data/` and `assets/gen/` are generated. Do not edit them.
+- **What this is:** a workspace for making videos. A plain text script decides what is said and when, each scene is a small web page animated by the words, and HyperFrames turns it into a video.
+- **Start with [AGENTS.md](AGENTS.md).** It has the setup, the rules, the structure and the commands. Then read [skills/vlow-studio/SKILL.md](skills/vlow-studio/SKILL.md), and the skill in `skills/` that fits the request.
+- **You do:** run every command, write and edit every file, check facts, look at the pictures yourself, and report in the user's own language and words.
+- **The user decides:** the idea, the script, the look, what may cost money, what gets installed, and when the video file is made.
+- **Tools are free to choose.** Those included are examples. Your own voice, image, video or 3D tools are just as welcome.
 
 ## License
-[MIT](LICENSE). Three.js, included in `skills/vlow-threejs/lib/` and `skills/vlow-blender-live/lib/`, is MIT too: [its license](skills/vlow-threejs/lib/LICENSE).
-HyperFrames, voice engines and other tools have licenses of their own.
+
+[MIT](LICENSE). The included Three.js is MIT too ([its license](skills/vlow-threejs/lib/LICENSE)). HyperFrames, voices and other tools have licenses of their own.

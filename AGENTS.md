@@ -9,6 +9,18 @@ If your agent does not support skills, open those files directly.
 
 Reply in the language the user writes in. The script can be in any language.
 
+**You run the commands and edit the files, not the user.** They talk, watch and decide. `README.md` tells them only what they can say, so do not send them there for commands,
+and do not answer with a command unless they ask for one. Say what you did in plain words, and show pictures or the Studio URL.
+
+## Setup
+Check this once, before the first video:
+- Python 3.10 or newer. The studio itself needs no packages.
+- Node.js 22 or newer, for [HyperFrames](https://hyperframes.heygen.com), and FFmpeg, for voice and rendering. Writing and building work without them; looking at a video does not.
+- `python3 studio.py tools` tells whether Node.js and FFmpeg are there, and which voices, sounds and picture tools are ready. Check the versions yourself.
+- Internet, because HyperFrames is downloaded by itself the first time, and GSAP is loaded from the network. Mention it, no need to ask.
+
+Something missing? Say what it is for and ask before installing it. Optional, to see that everything works: `python3 studio.py media one-text-file`, then `snap one-text-file 5`.
+
 ## Skills
 
 | Skill | For |
@@ -47,7 +59,7 @@ Commands that show, draw or render pictures start a browser and use the network,
 ```
 studio.py                     the commands; a shortcut into skills/vlow-studio/
 skills/<name>/                one skill each: SKILL.md, with the scripts, tools, layouts or themes it explains
-.agents/ .claude/ .github/    pointers to skills/ for each agent, generated
+.agents/ .claude/ .github/    pointers to skills/, generated: Codex, Gemini CLI, Cursor and OpenCode read the first, Claude Code the second, GitHub Copilot the third
 examples/                     examples ready to build
 videos/<name>/                the user's projects
   script.txt                  the script, source of truth
@@ -70,11 +82,11 @@ Files that are no longer needed at all go to the system trash, not to `tmp/`.
 1. In a project, edit only the sources above. `index.html`, `compositions/`, `data/` and `assets/gen/` are generated.
 2. Improvements that apply to every video go into the skill, not copied into a project. What one series shares goes into `videos/series/`.
 3. Respect the tools the user chose, also when the studio does not know them. Do not use paid tools (`--yes`, or your own paid connectors) without their approval.
-4. Do not make an MP4 (`render`) unless the user asks. They review in Studio.
+4. Do not make an MP4 (`render`) unless the user asks. They review in Studio, the page `preview` opens in a normal browser.
 5. Do not invent facts or numbers. Every number on screen needs a source.
 6. Ask before installing packages or downloading files. Exception: HyperFrames, which `npx` downloads the first time a command runs.
 7. Change skills in `skills/`, not in the pointer folders. After adding a skill or changing a `description`, run `python3 studio.py agents`.
-   Keep this file and `README.md` general: whatever belongs to one type, tool, theme or scene goes into its skill.
+   Keep this file and `README.md` general: whatever belongs to one type, tool, theme or scene goes into its skill. `README.md` is for people: what they can say, no commands.
 8. API keys come only from environment variables. Do not write them to files or show them.
 9. Use a cloned voice only if it is the user's own or its owner agreed. Never share voice recordings.
 10. Run `check` after a large change; small ones do not need it. Take a `snap` only at the moments that changed, and look at the images.
@@ -89,7 +101,7 @@ What the skills say about ideas, openings, style and motion is **advice**: what 
 ## Workflow
 No topic yet, or only a broad subject? Start with `vlow-ideas`. Another episode, or the same characters, place or voices as before? Start with `vlow-series`.
 
-1. **Choices.** Settle type, theme with its size, language, voice, sound and visuals. Ask once, recommend something, skip what was already said.
+1. **Choices.** Settle who it is for and where it will be posted, then type, theme with its size, language, voice, sound and visuals. Ask once, in one message, with a suggestion for each; skip what was already said.
 2. **Script.** Write it with the user, check every claim, and let a fresh reader go through it. Wait for the user's approval before animating.
 3. **Motion.** One scene per turn, starting with the first. Timing is estimated from the text, so no voice is needed yet.
 4. **Voice, sounds and pictures.** Once the motion is approved. Every scene follows the new word times.
