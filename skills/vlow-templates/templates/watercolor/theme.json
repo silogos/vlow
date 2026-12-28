@@ -1,0 +1,28 @@
+{
+  "about": "Rough white paper and thin colours.",
+  "format": "vertical",
+  "font": "Playfair Display",
+  "font_code": "JetBrains Mono",
+  "radius": 8,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FAF7EF",
+    "card": "#FEFDFA",
+    "tile": "#F4F3F1",
+    "code": "#EFEFED",
+    "line": "#CDCDC8",
+    "text": "#2C3840",
+    "text-2": "#60686C",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#23705A",
+    "accent-1-text": "#23705A",
+    "accent-1-background": "#DFE9E4",
+    "accent-2": "#A33C55",
+    "accent-2-text": "#A33C55",
+    "accent-2-background": "#F1E2E3"
+  }
+}

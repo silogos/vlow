@@ -1,0 +1,14 @@
+<!-- A pop-up book. book(k): 0 closed, 1 open. stand(thing, [x to the right, y away], size, k): a thing folds up from the page while k goes from 0 to 1. -->
+<part name="look-cartoon">
+<part name="surface">
+<script>
+  /* everything is paper */
+  Object.assign(STYLE, { name: 'paper3d', eyes: 'bead', whiskers: false, stuff: (name, hex) => surface(new THREE.MeshStandardMaterial({ color: hex, roughness: 0.95 }), 'plaster', { size: 0.25, bump: 0.006 }),
+    floor: (name, hex) => (name === 'wall' ? new THREE.MeshStandardMaterial({ color: '#C9B490', roughness: 1 }) : surface(new THREE.MeshPhysicalMaterial({ color: '#8A5733', roughness: 0.45, clearcoat: 0.2 }), 'planks', { size: 2.2, bump: 0.01, world: true })) });
+  const table = () => { sky('#C9B490', '#E6D6B8'); ground(1150, 'floor'); };
+  THINGS.hills = () => [S.plate([[-4.6, 0], [-4.4, 1.6], [-3.2, 2.9], [-1.9, 2.2], [-0.8, 3.1], [0.6, 3.9], [2.0, 2.8], [3.2, 3.2], [4.5, 1.8], [4.6, 0]], 0.5, 'leaf', { corner: 0.05 }), S.plate([[-4.6, 0], [-4.5, 1.0], [-2.6, 1.7], [-0.4, 1.1], [1.6, 1.8], [3.6, 1.2], [4.6, 1.5], [4.6, 0]], 0.5, 'grass', { at: [0, -0.7, 0], corner: 0.05 })];
+  const PAGE = [2.55, 3.7], spine = pivot(), sheetOf = (side) => { const g = pivot(null, spine), w = PAGE[0], cover = box([w + 0.12, PAGE[1] + 0.2, 0.06], [side * (w + 0.12) / 2, 0, -0.03], stuffOf('accent-1'), g, 0.02), p = box([w, PAGE[1], 0.14], [side * w / 2, 0, 0.07], stuffOf('cream'), g, 0.03); [cover, p].forEach((o) => { o.castShadow = o.receiveShadow = true; }); for (let i = 0; i < 6; i++) box([w * 0.62, 0.035, 0.004], [side * w * 0.52, -1.0 - i * 0.13, 0.143], stuffOf('gray'), g, 0); return g; };
+  const right3 = sheetOf(1), left3 = sheetOf(-1);
+  const book = (k) => { place(spine, [-(1 - smooth(k, 0, 1)) * PAGE[0] / 2, MIDDLE[1] + 0.25, 0.07]); left3.rotation.y = pi * (1 - smooth(k, 0, 1)) * 0.995; place(left3, [0, 0, 0.16 * (1 - smooth(k, 0, 1))]); };
+  const stand = (name, [x, y], size, k, o = {}) => { if (k <= 0) return null; const m = put(name, [x, y + 0.25, 0.21], size, o), up3 = k < 1 ? 1 - exp(-5 * k) * cos(9 * k) : 1; m.o.scale.y *= ALIVE[name] ? 0.3 : 0.16; m.o.rotation.x = -rad(88) * (1 - up3); return m; };
+</script>

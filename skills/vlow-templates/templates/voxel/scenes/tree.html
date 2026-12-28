@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="pop" at="at('tree')">
+<script>
+  animate((t) => { orbit(-8 + 3 * t); field(t); thing('tree', [620, 1480], 1.35, { k: linear(t, at('tree'), 0.6) }); builder.at = [270, 1540]; builder.act(t, [[0, 'stand'], [at('tree'), 'present left']]); });
+</script>

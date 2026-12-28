@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="pop" at="at('whole')"><sfx name="ding" at="at('town')">
+<script>
+  animate((t) => { const k = (i) => linear(t, at('whole') + i * 0.12, 0.5); orbit(-12 + 5 * t, 5, -0.12); field(t); thing('building', [180, 1360], 0.9, { k: k(0) }); thing('building', [900, 1360], 1.05, { k: k(1), color: 'red' }); thing('house', [540, 1420], 1); thing('shop', [250, 1520], 0.75, { k: k(2) }); thing('car', [560 + 60 * t, 1680], 0.7, { k: k(3), flip: true }); builder.at = [880, 1660]; builder.act(t, [[0, 'cheer']]); });
+</script>

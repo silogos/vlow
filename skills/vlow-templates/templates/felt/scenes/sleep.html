@@ -1,0 +1,4 @@
+<part name="cast">
+<script>
+  animate((t) => { night(); thing('house', [250, 1500], 0.8, { roof: 'pink' }); thing('cat', [780, 1560], 1); thing('cloud', [540, 1170 + 8 * sin(t)], 1.7); moon(540, 960 + 8 * sin(t), 1.1, true, 8); [[180, 760, 0.8], [900, 800, 0.8]].forEach(([x, y, s], i) => singer(x, y, s, t, false, i)); [0, 1, 2].forEach((i) => { const n = (t * 0.45 + i / 3) % 1; object([740 + 90 * n, 880 - 220 * n], 0.6 + 0.6 * n, t > at('asleep') - 0.2 ? 1 : 0, () => words('z', 0, 0, 110, 'cream')); }); });
+</script>

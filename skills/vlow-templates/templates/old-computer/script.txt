@@ -1,0 +1,8 @@
+// The windows are invented: no real system, no logo.
+# ask
+My laptop|has *one question.*
+# no
+No.|_No._|*No.*
+(pause 0.5)
+# anyway
+It updated|*anyway.*

@@ -1,0 +1,5 @@
+<part name="space">
+<sfx name="crash" at="0.12" volume="0.5"><sfx name="wrong" at="0.25" volume="0.6">
+<script>
+  tl.fromTo('#stamp-stamp', { opacity: 0, scale: 2.6, rotation: 8 }, { opacity: 1, scale: 1, rotation: -9, duration: 0.18, ease: 'power4.in' }, 0); animate((t) => { view(540 + (t > 0.18 && t < 0.4 ? 16 * sin(t * 90) : 0), 960); moon(t + 3, [[0, 'surprised'], [0.9, 'sad']]); });
+</script>

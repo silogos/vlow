@@ -1,0 +1,13 @@
+<part name="look">
+<style>
+  /* the words stand low and small, like the subtitles of a film. Not lower than 1246: below that the apps put their own texts, and right of 888 their buttons */
+  #@-subtitle { left: 192px; width: 696px; top: 1050px; height: 196px; } #@-subtitle .kb { font-size: 70px; line-height: 1.22; letter-spacing: 0; -webkit-text-stroke: 0; }
+</style>
+<script>
+  const nan = new Portrait({ size: 0.98, cut: 'bun', hair: '#B0A99B', shirt: 'brown', cloth: 'flowers', age: 1 }), boy = new Portrait({ size: 0.98, cut: 'curly', skin: 'skin2', shirt: '#3C5B48', cloth: 'plaid' });
+  /* the table: its far edge at y. A plate on it */
+  const table = (y, depth = 130) => object([540, y], 1, 1, () => { rect(-700, 0, 1400, depth, '#5E3C24', 0, { plain: true }); rect(-700, depth, 1400, 900, '#26170E', 0, { plain: true }); });
+  const plate = (x, y, k, size = 1) => object([x, y - 40 * (1 - k)], size, k > 0 ? 1 : 0, () => { oval(0, 10, 74, 21, '#1A100A'); oval(0, 0, 74, 21, '#CFC5AE'); oval(0, 2, 50, 12, '#A79C84'); });
+  /* the shadow of nobody, on the wall */
+  const ghost = (x, y, k) => shadowOf(() => { ink.fillStyle = '#000'; ink.beginPath(); ink.ellipse(x, y - 90, 96, 124, 0, 0, 7); ink.ellipse(x, y + 330, 210, 300, 0, 0, 7); ink.fill(); }, 22, k);
+</script>

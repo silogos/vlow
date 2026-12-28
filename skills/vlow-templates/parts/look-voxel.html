@@ -1,0 +1,11 @@
+<!-- Little cubes: the round models filled with hundreds of tiny blocks. -->
+<part name="solid">
+<script>
+  Object.assign(STYLE, {
+    name: 'voxel', make: 'cubes', cell: 0.075, blend: 0.05, eyes: 'cube', whiskers: false,
+    stuff: (name, hex) => new THREE.MeshStandardMaterial({ color: hex, roughness: name === 'glass' ? 0.2 : 0.75 }),
+    light: (dark) => mood({ ambient: dark ? 0.25 : 0.4, sun: dark ? 1.4 : 3 }),
+  });
+  setup({ direction: [46, 0, 38], range: 8 }); reflections(0.25);
+  photo({ samples: 5, sky: 0.95, opening: 0.03, focus: () => focus3 || MIDDLE, softness: 3, contrast: 0.15, saturation: 1.1 });
+</script>

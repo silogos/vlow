@@ -1,0 +1,28 @@
+<!-- Letters: the whole picture is made of typed characters, like an old terminal. -->
+<part name="drawing">
+<script>
+  const COLUMNS = 108, ROWS = 110, tiny = canvas2(COLUMNS, ROWS), tinyInk = tiny.getContext('2d', { willReadFrequently: true }), fullInk = ink, SIGNS = ' .:-=+*o%#@', codeFont = getComputedStyle(page).getPropertyValue('--font-code'), typed = [];
+  Object.assign(look, {
+    steps: 15, paint: { ink: '#0A0F0A' },
+    begin: () => { typed.length = 0; ink = tinyInk; ink.setTransform(COLUMNS / 1080, 0, 0, ROWS / 1920, 0, 0); ink.clearRect(0, 0, 1080, 1920); },
+    sky: () => {},
+    object: (list) => list.forEach((op) => {
+      if (op.kind === 'words' && op.width < 200) return typed.push([op, ink.getTransform()]); // too small to be made of signs: typed as it is, in end()
+      if (op.kind !== 'shape') return detail({ ...op, width: op.kind === 'words' ? op.width : Math.max(op.kind === 'dot' ? 13 : 13, op.width) });
+      trace(op.points, true, op.soft); stroke('#000000', 26); trace(op.points, true, op.soft); fill(op.plain ? shade(op.color, -0.62) : color(op.color)); if (op.plain) return;
+      const [x, , w] = bounds(op.points); ink.save(); ink.clip(); ink.fillStyle = 'rgba(0,0,0,0.3)'; ink.fillRect(x + w * 0.6, 0, w, 1920); ink.restore();
+    }),
+    end: () => {
+      const p = tinyInk.getImageData(0, 0, COLUMNS, ROWS).data, w = 1080 / COLUMNS, h = 1920 / ROWS; ink = fullInk; ink.clearRect(0, 0, 1080, 1920); ink.font = `700 ${h * 1.06}px ${codeFont}`; ink.textAlign = 'center'; ink.textBaseline = 'middle';
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLUMNS; x++) {
+        const i = (y * COLUMNS + x) * 4, a = p[i + 3] / 255, v = a * (p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11) / 255; if (v < 0.07) continue;
+        const up = 255 / Math.max(p[i], p[i + 1], p[i + 2], 90); ink.fillStyle = `rgb(${p[i] * up | 0},${p[i + 1] * up | 0},${p[i + 2] * up | 0})`; ink.fillText(SIGNS[Math.min(10, 1 + Math.floor(v * 10))], (x + 0.5) * w, (y + 0.5) * h);
+      }
+      typed.forEach(([op, m]) => {
+        ink.setTransform(w * m.a, h * m.b, w * m.c, h * m.d, w * m.e, h * m.f); ink.translate(...op.points[0]); ink.rotate(op.turn || 0); ink.font = `700 ${op.width}px ${codeFont}`;
+        const lines = op.text.split('\n'), wide = Math.max(...lines.map((line) => ink.measureText(line).width)) + op.width * 0.7, high = op.width * (0.32 + 1.12 * lines.length);
+        ink.fillStyle = '#0A0F0A'; ink.fillRect(-wide / 2, -high / 2, wide, high); ink.fillStyle = '#E8FFE8'; lines.forEach((line, i) => ink.fillText(line, 0, (i - (lines.length - 1) / 2) * op.width * 1.12));
+      }); ink.setTransform(1, 0, 0, 1, 0, 0);
+    },
+  });
+</script>

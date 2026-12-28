@@ -1,0 +1,6 @@
+// The answer must be hard at first and clear at the end.
+# guess
+Can you guess|*what this is?*
+(pause 3.6)
+# answer
+_A piggy bank._|Did you|*see it?*

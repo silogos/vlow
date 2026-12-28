@@ -1,0 +1,5 @@
+// Slow and soft. Read it in a low voice.
+# moon
+Only the moon|*is awake.*
+# asleep
+Everybody else|_is asleep._

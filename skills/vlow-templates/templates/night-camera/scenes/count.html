@@ -1,0 +1,6 @@
+<part name="camera">
+<sfx name="click" at="0"><sfx name="crash" at="at('them') + 0.75" volume="0.7">
+<script>
+  const near = new Actor({ at: [600, 1330], size: 0.92, shirt: 'purple', cut: 'long' });
+  since(2, 16, 2); animate((t) => { shop(); const z = at('them') + 0.75; [0, 2].forEach((i) => dolls[i].act(0.5, [[0, poses[i]]])); if (t > z) { near.at = [560, 1700]; near.size = 2.3; near.act(0.5, [[0, 'stand']]); } static2(t, 0, 0.14); static2(t, z - 0.05, 0.18); static2(t, z + 0.9, 9); });
+</script>

@@ -1,0 +1,7 @@
+// One question from school, answered with one drawing that changes.
+# turn
+The Earth|*never stops turning.*
+# day
+Facing the Sun,|it is _day._
+# night
+Turned away,|it is *night.*

@@ -1,0 +1,18 @@
+<!-- Felt and thread: pieces of cloth sewn on with visible stitches. -->
+<part name="drawing">
+<script>
+  Object.assign(look, {
+    steps: 10, paint: { ink: '#26233A' },
+    sky: (top) => { ink.fillStyle = color(top); ink.fillRect(0, 0, 1080, 1920); },
+    object: (list) => list.forEach((op) => {
+      const c = color(op.color);
+      if (op.kind === 'words') return detail(op);
+      if (op.kind === 'dot') { detail(op); const [[x, y]] = op.points; ink.beginPath(); ink.arc(x, y, op.width * 0.35, 0, 2 * pi); return fill('rgba(255,255,255,0.35)'); }
+      if (op.kind === 'mark') { trace(op.points, false, true); return stroke(c, Math.max(6, op.width), [16, 12]); }
+      const [x, y, w, h] = bounds(op.points), m = [x + w / 2, y + h / 2], thin = Math.min(w, h), inset = Math.min(11, thin * 0.2), inner = op.points.map((p) => { const d = Math.hypot(p[0] - m[0], p[1] - m[1]) || 1; return mix(p, m, Math.min(0.5, inset / d)); });
+      ink.save(); ink.shadowColor = 'rgba(20,20,40,0.35)'; ink.shadowBlur = 7; ink.shadowOffsetY = 6; trace(op.points, true, op.soft); fill(c); ink.restore();
+      const dark = channels(op.color).reduce((a, b) => a + b) < 330; trace(inner, true, op.soft); if (thin > 24 && !op.plain) stroke(shade(c, dark ? 0.45 : -0.32), 4, [15, 11]);
+    }),
+    end: () => { grain(0.34, 'multiply'); ink.save(); ink.globalAlpha = 0.09; ink.strokeStyle = '#FFFFFF'; ink.lineWidth = 2; ink.beginPath(); for (let i = 0; i < 1900; i++) { const x = 1080 * rand(i), y = 1920 * rand(i + 0.5), a = rand(i + 0.2) * pi; ink.moveTo(x, y); ink.lineTo(x + 16 * cos(a), y + 16 * sin(a)); } ink.stroke(); ink.restore(); },
+  });
+</script>

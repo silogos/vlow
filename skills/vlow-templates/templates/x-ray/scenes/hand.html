@@ -1,0 +1,4 @@
+<part name="cast">
+<script>
+  animate((t) => { const n = Math.floor(27 * linear(t, at('hand'), at('bones') - at('hand') + 0.2)); object([560, 1290], 1.45, 1, () => hand(n), 2 * sin(t * 1.5)); object([210, 1540], 1, 1, () => words(n, 0, 0, 200, 'accent-2')); });
+</script>

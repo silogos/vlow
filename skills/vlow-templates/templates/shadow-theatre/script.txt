@@ -1,0 +1,7 @@
+// A tiny legend, made up. Change the king, what he loses and who takes it.
+# king
+Long ago,|a king *lost his crown.*
+# bird
+A bird|_carried it away._
+# secret
+And nobody|*ever told him.*

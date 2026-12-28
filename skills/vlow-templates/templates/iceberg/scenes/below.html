@@ -1,0 +1,6 @@
+<part name="ice">
+<sfx name="pop" at="at('practice')"><sfx name="pop" at="at('mistakes')"><sfx name="pop" at="at('boring')">
+<div class="below-tag" id="below-one" style="top: 780px; color: #0E3E58">practice</div><div class="below-tag" id="below-two" style="top: 960px; color: #0E3E58">mistakes</div><div class="below-tag" id="below-three" style="top: 1140px; color: #0E3E58">boring days</div>
+<script>
+  pop('#below-one', at('practice')); pop('#below-two', at('mistakes')); pop('#below-three', at('boring')); animate((t) => berg(t + 2, smooth(t, 0, 0.8)));
+</script>

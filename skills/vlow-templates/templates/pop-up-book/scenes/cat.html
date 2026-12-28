@@ -1,0 +1,6 @@
+<part name="cast">
+<sfx name="pop" at="at('lived')">
+<script>
+  animate((t) => { orbit(10 - 3 * t, 14, -0.12 + 0.03 * t); table(); book(1); const k = (s) => linear(t, s, 0.7);
+    stand('hills', [0, 1.35], 1, 1); stand('pine', [-1.6, 0.75], 0.75, 1); stand('house', [0.55, 0.5], 1.15, 1); stand('flower', [-1.35, -0.55], 0.8, k(0.3)); stand('flower', [1.6, -0.6], 0.7, k(0.5), { color: 'yellow' }); stand('cat', [-0.45, -0.45], 1.05, k(at('lived') - 0.1), { t }); });
+</script>

@@ -1,0 +1,6 @@
+<part name="phone">
+<sfx name="click" at="at('tap')"><sfx name="ding" at="at('tap') + 0.15">
+<script>
+  tl.fromTo('#tap-phone', { y: 900, rotation: 5 }, { y: 0, rotation: 0, duration: 0.55, ease: 'power3.out' }, 0); columns.forEach((el, i) => tl.set(el, { scaleY: i < 2 ? 1 : 0.06, transformOrigin: '50% 100%' }, 0));
+  tapAt(315, 812, at('tap')); pop('#tap-k1', at('tap') + 0.05);
+</script>

@@ -1,0 +1,14 @@
+<style>
+  .@-tag { position: absolute; left: 140px; width: 800px; text-align: center; font-weight: 900; font-size: 84px; line-height: 1; opacity: 0; z-index: 3; }
+</style>
+<part name="look-paper">
+<script>
+  /* depth: 0 above the water, 1 below it. The water line is at 1240 of the world */
+  const berg = (t, depth) => {
+    sky('#CFEAF5', '#F1FAFD'); view(540, 960 + 720 * depth); thing('sun', [860, 720], 0.7, { spin: t * 6 }); thing('cloud', [230 + 12 * t, 720], 0.8);
+    object([540, 1250 + 8 * sin(t * 1.4)], 1, 1, () => { shape([[-240, 0], [-180, -190], [-70, -260], [-10, -400], [90, -330], [150, -170], [250, 0]], '#FFFFFF'); shape([[-240, 0], [-180, -190], [-120, -120], [-60, 0]], '#DDEFF7'); });
+    object([540, 1240], 1, 1, () => rect(-700, 0, 1400, 2200, '#1D6A92')); object([540, 1240], 1, 1, () => rect(-700, 700, 1400, 1600, '#124C70'));
+    object([540, 1250 + 8 * sin(t * 1.4)], 1, 1, () => { shape([[-250, 0], [250, 0], [430, 230], [380, 560], [210, 830], [30, 1010], [-150, 860], [-360, 600], [-440, 260]], '#8CCBE4'); shape([[-250, 0], [-440, 260], [-360, 600], [-150, 860], [-200, 400]], '#6DB6D6'); });
+    [0, 1, 2].forEach((i) => thing('fish', [(1300 - (t * 120 + i * 500) % 1600), [2380, 2460, 2540][i]], 0.42, { color: ['orange', 'yellow', 'pink'][i] })); view();
+  };
+</script>

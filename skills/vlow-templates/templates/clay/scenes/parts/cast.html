@@ -1,0 +1,5 @@
+<part name="look">
+<script>
+  const hill = (t) => { sky('#FFD9B8', '#FFEBD3'); thing('sun', [860, 800], 0.85, { spin: t * 10 }); ground(1400, 'grass', 60); };
+  const robot = (t, x, joy = 0) => thing('robot', [x, 1470 - 40 * joy * abs(sin(t * 7))], 1.25, { wave: joy ? 0.6 + 0.4 * sin(t * 12) : 0, color: 'blue' });
+</script>

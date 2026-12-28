@@ -1,0 +1,28 @@
+{
+  "about": "A quiet assistant window.",
+  "format": "vertical",
+  "font": "Inter",
+  "font_code": "JetBrains Mono",
+  "radius": 36,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#F4F2FB",
+    "card": "#FFFFFF",
+    "tile": "#F4F4F5",
+    "code": "#EFEFF0",
+    "line": "#C5C2CE",
+    "text": "#1D1A2F",
+    "text-2": "#535062",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#6D28D9",
+    "accent-1-text": "#6D28D9",
+    "accent-1-background": "#EBE1FA",
+    "accent-2": "#0F766E",
+    "accent-2-text": "#0F726B",
+    "accent-2-background": "#DDECEB"
+  }
+}

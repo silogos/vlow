@@ -1,0 +1,4 @@
+<part name="list">
+<script>
+  tl.fromTo('#title-sheet', { y: 1300 }, { y: 0, duration: 0.45, ease: 'power3.out' }, 0); items.forEach((el, i) => (i < 3 ? enter(el, 0.4 + i * 0.12) : tl.set(el, { opacity: 0 }, 0)));
+</script>

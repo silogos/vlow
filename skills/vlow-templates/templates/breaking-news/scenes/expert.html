@@ -1,0 +1,5 @@
+<part name="studio">
+<script>
+  const expert = new Actor({ at: [540, 1500], size: 1.1, shirt: 'white', cut: 'bald', extra: ['glasses', 'beard'], hair: 'gray' });
+  headline('A SOFA EXPERT', 0.1); animate((t) => { studio(t + 3); thing('shelf', [240, 1130], 0.9); thing('board', [820, 1180], 0.55, { text: 'FRI\n+1', letters: 170, ink: 'red' }); expert.act(t, [[0, 'talk'], [at('weekend'), 'present']]); });
+</script>

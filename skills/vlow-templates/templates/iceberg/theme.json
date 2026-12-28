@@ -1,0 +1,28 @@
+{
+  "about": "Cold light above, deep blue below.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 16,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#D9EFF8",
+    "card": "#F4FAFD",
+    "tile": "#E9F0F4",
+    "code": "#E4ECF0",
+    "line": "#ADC5D1",
+    "text": "#123247",
+    "text-2": "#446173",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#B4381C",
+    "accent-1-text": "#AF361B",
+    "accent-1-background": "#EBDFDE",
+    "accent-2": "#0F5C8A",
+    "accent-2-text": "#0F5C8A",
+    "accent-2-background": "#D4E4ED"
+  }
+}

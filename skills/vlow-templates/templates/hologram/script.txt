@@ -1,0 +1,5 @@
+// Dry facts about something ordinary. The last one is the joke.
+# found
+Object found:|*one cat.*
+# facts
+Age: unknown.|Danger:|_very high._

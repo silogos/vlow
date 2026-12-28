@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="ding" at="at('once')">
+<script>
+  animate((t) => { sky('#FFE8CC'); ground(1330, '#E9B98A'); thing('board', [540, 1140], 1.35, { text: 'HOW IT\nWORKS', letters: 110, ink: 'accent-2', k: linear(t, at('write'), 0.4) }); lea.at = [230, 1560]; [lea, tom, ida].forEach((one) => { one.size = 0.78; }); lea.act(t, [[0, 'stand'], [at('write'), 'point right'], [at('once'), 'cheer']]); tom.at = [560, 1600]; ida.at = [860, 1560]; tom.act(t, [[0, 'read'], [at('once') + 0.1, 'yes']]); ida.act(t, [[0, 'stand'], [at('once') + 0.2, 'cheer']]); });
+</script>

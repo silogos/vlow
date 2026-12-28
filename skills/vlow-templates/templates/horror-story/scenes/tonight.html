@@ -1,0 +1,6 @@
+<part name="cast">
+<sfx name="fall" at="at('five') - 0.3" volume="0.5">
+<script>
+  const it = new Portrait({ size: 0.86, cut: 'bald', skin: '#7E7A6C', shirt: '#121010' });
+  animate((t) => { const k = smooth(t, at('five') - 0.1, 0.8); view(540, 1100, 1 + 0.05 * t); chamber({ y: 1240 }); light([300, 330], 900, 1.1 * mix(1, flicker(t, 0.6), linear(t, at('she'), 0.4)) * (1 - 0.5 * k)); it.draw(t, { at: [800, 560 - 20 * k], mouth: 'grin', eyes: 'white', brows: -0.8, turn: -0.5, k, lit: 0.5, tilt: -9 }); boy.draw(t, { at: [400, 780], look: [mix(0, 0.9, k), 0], open: 1.35, brows: 1, mouth: 'o', tears: linear(t, at('laid'), 0.9) }); sink(1110); });
+</script>

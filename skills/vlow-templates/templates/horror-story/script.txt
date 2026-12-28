@@ -1,0 +1,12 @@
+// A ghost story in four sentences, made up. Change the custom, the family and the last line: that one carries the fright, so say as little as possible.
+# plates
+Every night Grandma|lays *six plates.*
+(pause 0.3)
+# five
+There are only|_five_ of us.
+(pause 0.3)
+# empty
+In the morning|the sixth is *empty.*
+(pause 0.4)
+# tonight
+Tonight|she laid *five.*

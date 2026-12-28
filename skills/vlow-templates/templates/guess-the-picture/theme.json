@@ -1,0 +1,28 @@
+{
+  "about": "Warm game show colours.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 28,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFE3B8",
+    "card": "#FFF7EA",
+    "tile": "#F4ECDF",
+    "code": "#F0E8DB",
+    "line": "#D0B793",
+    "text": "#2B1A10",
+    "text-2": "#604C3A",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#B4381C",
+    "accent-1-text": "#AF361B",
+    "accent-1-background": "#F4DCCD",
+    "accent-2": "#1D5C8F",
+    "accent-2-text": "#1D5C8F",
+    "accent-2-background": "#DFE1DD"
+  }
+}

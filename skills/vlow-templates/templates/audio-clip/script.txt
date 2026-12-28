@@ -1,0 +1,5 @@
+// For a real recording: put it in as the voice, and the wave follows its loudness by itself.
+# advice
+The best advice|I ever got?|*Sleep on it.*
+# result
+So I did.|_For ten hours._

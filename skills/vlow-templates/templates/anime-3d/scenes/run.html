@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="whoosh" at="at('ran')">
+<script>
+  animate((t) => { orbit(-24, -4, 0.14); sky('#6EC3F5', '#E3F5FF'); ground(1240, 'leaf', 60); ground(1330, '#E9E2D2'); [0, 1, 2, 3].forEach((i) => thing(['tree', 'house', 'tree', 'lamp'][i], [1500 - ((t * 1500 + i * 480) % 1920), 1350], 0.8)); mika.at = [500, 1560]; mika.act(t * 1.25, [[0, 'run']]); streaks(t); });
+</script>

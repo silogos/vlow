@@ -1,0 +1,9 @@
+<part name="cast">
+<sfx name="chime" at="at('came')">
+<script>
+  const spots = [[130, 1560, 'red'], [300, 1680, 'yellow'], [760, 1560, 'pink'], [930, 1660, 'purple'], [620, 1720, 'orange'], [90, 1780, 'pink']];
+  animate((t) => {
+    hill(t); robot(t, 480, 1); thing('cat', [830, 1450], 0.9, { k: linear(t, at('came'), 0.4) }); spots.forEach(([x, y, c], i) => thing('flower', [x, y], 1.2, { color: c, k: linear(t, at('garden') + i * 0.12, 0.4), turn: 4 * sin(t * 3 + i) }));
+    thing('bird', [240 + 30 * sin(t), 900 + 20 * sin(t * 4)], 0.8, { k: linear(t, at('him'), 0.4), flap: t * 0.5, flip: true });
+  });
+</script>

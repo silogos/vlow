@@ -56,6 +56,10 @@ A bright brand colour is rarely readable as text on a light background, so `…-
 In CSS use `var(--accent-1-text)` and `var(--font-code)`. In `<script>` use `C.accent1Text`.
 An SVG avatar can follow the theme with `var(--accent-2-text, #7BE0A4)`; colours inside a PNG avatar are fixed. `media` remakes Blender visuals after the theme changes.
 
+**One scene in other colours.** `<theme name="chalkboard">` anywhere in a scene file gives that scene its own colours, fonts, background and pattern; the other scenes keep the video's theme. Nothing else in the scene changes, because it already uses the variables above.
+The name is a theme from the list, a template or look of `vlow-templates`, or a file of the project, `themes/<name>.json`. The size always comes from the video.
+Good for a flashback, a "before", a joke, or a video that changes its style on purpose. An avatar and the music are shared by all scenes and stay as they are.
+
 For a theme used by one project only, save it as `theme.json` in the project folder and remove `theme` from `video.json`.
 For a background pattern that does not exist yet, add it to `patterns.js` and to `PATTERNS` in `themes.py`, both in `skills/vlow-studio/scripts/kit/`.
 

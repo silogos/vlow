@@ -1,0 +1,6 @@
+<part name="line">
+<sfx name="chime" at="at('next')">
+<script>
+  tl.set('#next-road', { y: -1680 }, 0); tl.set(stops[3], { opacity: 1 }, 0); tl.to('#next-road', { y: -2240, duration: 0.6, ease: 'power2.inOut' }, 0.15); tl.to(stops[3], { opacity: 0, duration: 0.25 }, 0.2);
+  tl.fromTo(stops[4], { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' }, at('comes'));
+</script>

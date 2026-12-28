@@ -1,6 +1,6 @@
 ---
 name: vlow-studio
-description: "Turn a text script into a video in this studio: explainers, promos, full-screen films, interviews or a new type, for Reels, Shorts, TikTok, feeds or YouTube. Use when creating a video, writing or changing a script, building scenes, reviewing, rendering, changing the studio's code, or adding a video type."
+description: "Turn a text script into a video in this studio: explainers, promos, full-screen films, interviews, short cartoons or a new type, for Reels, Shorts, TikTok, feeds or YouTube. Use when creating a video, writing or changing a script, building scenes, reviewing, rendering, changing the studio's code, or adding a video type."
 ---
 
 # Studio
@@ -13,8 +13,10 @@ A text script decides what the video says and when. The **video type** decides l
 | `promo` | introducing a product, feature or event, full screen with big words | `vlow-type-promo` |
 | `film` | images or 3D animation filling the screen, small subtitles, no avatar | `vlow-type-film` |
 | `interview` | two characters talking, full vertical screen, subtitles coloured per speaker | `vlow-type-interview` |
+| `short` | one tall picture that fills the screen, big words above it, one voice | `vlow-type-short` |
 
 Read the type's skill before writing a script or a scene. `python3 studio.py types` lists every type, including ones added later.
+Instead of an empty page, a video can start from a finished small one: skill `vlow-templates` (stick man, block world, quiz, chat story and many more).
 The studio does not cut or edit camera footage.
 
 Reply in the language the user writes in. Write the script in the language they want the video in, and set it with `config <p> language=id` (`en` by default).
@@ -37,7 +39,7 @@ Run everything from the repo root. `<p>` is the project name.
 
 | Command | Does |
 | --- | --- |
-| `python3 studio.py new <p>` | create `videos/<p>/`; type and settings can be given at once: `new coffee type=promo theme=pop` |
+| `python3 studio.py new <p>` | create `videos/<p>/`; type and settings can be given at once: `new coffee type=promo theme=pop`. From a ready-made video: `new nap template=stick-man look=crayon` (skill `vlow-templates`) |
 | `python3 studio.py copy <p> <new>` | copy a project, only when the user asks for a second version; `--replace` refreshes an existing copy |
 | `python3 studio.py series <s>` | what a series shares and its episodes; `from=<p>` starts one or adds files, `new <p> series=<s>` starts an episode (skill `vlow-series`) |
 | `python3 studio.py build <p>` | reassemble; `check`, `snap`, `preview` and `render` build first too |
@@ -50,7 +52,7 @@ Run everything from the repo root. `<p>` is the project name.
 | `python3 studio.py voice <p>` | make the voice, then rebuild |
 | `python3 studio.py media <p>` | make missing SFX, music and visuals, then rebuild |
 | `python3 studio.py config <p>` | show or change settings (`key=value`) |
-| `python3 studio.py types` / `tools` / `themes` / `formats` | what is available |
+| `python3 studio.py types` / `templates` / `tools` / `themes` / `formats` | what is available |
 | `python3 studio.py agents` | refresh the skill pointers of every agent after adding a skill or changing a `description` |
 | `python3 studio.py render <p>` | MP4, only on request |
 | `python3 studio.py thumbnail <p>` | draw `thumbnail.html` as `thumbnail.png`, in the video's theme and size (skill `vlow-thumbnail`) |
@@ -65,7 +67,7 @@ Run everything from the repo root. `<p>` is the project name.
 No topic yet, or only a broad subject such as "coffee"? Find the idea first, with the skill `vlow-ideas`.
 Another episode, or the same characters, place or voices as an earlier video? Start with the skill `vlow-series`.
 
-0. **Choices.** For a new video, ask once: type, theme with its size, voice, SFX and music, visuals. Show what is ready from `tools` and `themes`
+0. **Choices.** For a new video, ask once: type or template, theme with its size, voice, SFX and music, visuals. Show what is ready from `tools` and `themes`
    and what you can do yourself (your own tools or connectors), and recommend something. Save the answers with `config` (skill `vlow-config`).
    Skip what the user already said, and what follows from it: where they will post it gives the size. Put all questions in one message, each with your suggestion, so that "as you suggest" is a full answer.
    If they leave it to you, use what is ready, free and allowed in a published video. The `say` voice is only for tests: suggest `edge` instead, and ask for its small install.
@@ -94,6 +96,7 @@ This one waits another 1.2 seconds.
 
 - `# name` starts a scene. Its picture lives in `scenes/name.html`.
 - `(pause 1.2)` on its own line adds silence before the next sentence or scene, to give something on screen time to land. After the last sentence, use `ending` in `video.json`.
+- `(pause between scenes 0.3)` above the first scene sets the silence between scenes for the whole video; without it that is 0.75 seconds. Useful for many quick scenes. `(pause 1.2)` still comes on top of it.
 - One line is one sentence. `|` splits the subtitle, ideally 2–5 words per block.
 - `*word*` uses accent colour 1, `_word_` accent 2. The type's skill says what they mean. They may span several words inside one block.
 - Lines starting with `//` are ignored. Use them for notes: `// Question:`, `// Answer:`, `// For:`, `// Source:`, `// Simplified:`, and `// Picture:` under a line that needs its picture.
@@ -129,9 +132,9 @@ Available in `<script>` (times are seconds since the scene started):
 - `C`: theme colours, such as `C.accent1`, `C.accent2Text`. In CSS: `var(--accent-1)`, `var(--accent-2-text)`. The list is in the `vlow-themes` skill.
 - `tl`: the GSAP timeline, for any other motion. `$`: `document.querySelector`.
 
-Outside `<script>`: `<sfx name="pop" at="at('slow')">` places a sound, and `{{visual('name')}}` places a picture or clip: `assets/visual/<name>.mp4` or `.png` from any tool, or the result of a visual tool in `video.json`. In `<script>`, `loadModel('name')` opens a 3D model, `assets/visual/<name>.glb`: skill `vlow-blender-live`.
+Outside `<script>`: `<sfx name="pop" at="at('slow')">` places a sound, and `{{visual('name')}}` places a picture or clip: `assets/visual/<name>.mp4` or `.png` from any tool, or the result of a visual tool in `video.json`. In `<script>`, `loadModel('name')` opens a 3D model, `assets/visual/<name>.glb`: skill `vlow-blender-live`. `<theme name="chalkboard">` gives this one scene other colours and fonts: skill `vlow-themes`.
 
-Drawings, styles or helpers shared by several scenes go in `scenes/parts/<name>.html` and are included with `<part name="<name>">`. Parts every video can use are in `vlow-visuals/parts/` (3D lines), `vlow-threejs/parts/` (3D in the browser) and `vlow-blender-live/parts/` (3D models).
+Drawings, styles or helpers shared by several scenes go in `scenes/parts/<name>.html` and are included with `<part name="<name>">`. Parts every video can use are in `vlow-visuals/parts/` (3D lines), `vlow-threejs/parts/` (3D in the browser) `vlow-blender-live/parts/` (3D models) and `vlow-templates/parts/` (characters and things in 30 looks). A part may include other parts.
 Inside them, write ids and classes with the prefix `@-` (such as `id="@-panel"`); `build` replaces it with the prefix of the scene using it.
 
 ## How a scene looks
@@ -175,6 +178,7 @@ Paths below are relative to `skills/`.
 | How words enter (`WORD_IN`), the helpers `enter`, `pop`, `pulse`, `hide`, `count` | `vlow-studio/scripts/kit/motion.js` |
 | Background patterns | `vlow-studio/scripts/kit/patterns.js`, and `PATTERNS` in `themes.py` |
 | Script format, pauses, timing | `vlow-studio/scripts/kit/script.py`, `timing.py` |
+| Templates, their characters, movements and looks | `vlow-templates/templates/`, `vlow-templates/parts/` |
 | 3D engine, models and block characters | `vlow-threejs/parts/`, `vlow-blender-live/parts/`, `vlow-blender/kit/` |
 | Assembling scenes, SFX and visuals | `vlow-studio/scripts/kit/assemble.py`, `media.py` |
 | Keys known in `video.json` | `vlow-studio/scripts/kit/settings.py`; for one type only: `keys` in `type.json` |
@@ -186,7 +190,7 @@ Paths below are relative to `skills/`.
 - Afterwards: `check` and `snap` an example of **each** affected type (`one-text-file`, `studio-promo`), then the user's project. If positions or sizes changed, try other formats too.
 - Existing projects change as well the next time they are built.
 
-If the user needs a shape no type offers (a quote, a list, an invitation), add a type instead of forcing an old one. Read [ADDING-TYPES.md](ADDING-TYPES.md).
+If the user needs a shape no type offers, look at the templates first (quote, list, invitation and many more are there), then add a type instead of forcing an old one. Read [ADDING-TYPES.md](ADDING-TYPES.md).
 
 ## video.json
 

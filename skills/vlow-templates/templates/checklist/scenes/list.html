@@ -1,0 +1,5 @@
+<part name="list">
+<sfx name="tap" at="at('Keys') + 0.1"><sfx name="tap" at="at('phone') + 0.1"><sfx name="tap" at="at('wallet') + 0.1">
+<script>
+  tl.set(items[3], { opacity: 0 }, 0); ['Keys', 'phone', 'wallet'].forEach((w, i) => tick(i, at(w) + 0.1));
+</script>

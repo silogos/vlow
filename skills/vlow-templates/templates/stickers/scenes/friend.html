@@ -1,0 +1,6 @@
+<part name="cast">
+<sfx name="wrong" at="at('lost')" volume="0.5">
+<script>
+  const pal = new Actor({ at: [430, 1520], size: 1.15, shirt: 'yellow', cut: 'curly', extra: ['glasses'] });
+  animate((t) => { pal.act(t, [[0, 'wave'], [at('lost'), 'shrug']], linear(t, 0, 0.3)); stick(t, at('lost'), 'sign', [840, 1560], 1.1, 5, { text: '? ? ?', letters: 90 }); stick(t, at('map'), 'arrow', [840, 1010], 0.8, 180); });
+</script>

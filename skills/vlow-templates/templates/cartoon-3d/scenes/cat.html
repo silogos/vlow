@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="ding" at="at('had')">
+<script>
+  animate((t) => { orbit(-4 + 2 * t, 0, 0.1 + 0.06 * linear(t, at('had'), 1.2)); park(t); leo.at = [240, 1430]; leo.act(t, [[0, 'think'], [at('had'), 'surprised']]); thing('cat', [600, 1600], 1.55, { t, face: -6, look: [0.35, 0.3] }); thing('balloon', [870, 1520], 1.25, { up: 60, turn: 4 * sin(t * 1.7) }); });
+</script>

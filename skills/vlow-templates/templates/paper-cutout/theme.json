@@ -1,0 +1,28 @@
+{
+  "about": "Coloured paper, warm and handmade.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 6,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#F9DDB0",
+    "card": "#FDF5E7",
+    "tile": "#F3EBDD",
+    "code": "#EFE7D9",
+    "line": "#CFB68F",
+    "text": "#3A2A1C",
+    "text-2": "#6A5741",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#B3321D",
+    "accent-1-text": "#B3321D",
+    "accent-1-background": "#F3DACB",
+    "accent-2": "#1F5F8A",
+    "accent-2-text": "#1F5F8A",
+    "accent-2-background": "#DEE0DA"
+  }
+}

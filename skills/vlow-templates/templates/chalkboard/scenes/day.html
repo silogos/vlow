@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="ding" at="at('day')">
+<script>
+  animate((t) => { earth(t, -50 + 50 * smooth(t, 0, at('day')), t > at('day') ? 'cheer' : 'stand'); [-1, 1].forEach((i) => object([800, 1040 + (i || 0.01) * 150], 1, linear(t, at('Sun') + i * 0.1, 0.3), () => mark([[0, 0], [-90, i * 14]], 12, 'yellow'))); object([390, 1430], 1, linear(t, at('day'), 0.35), () => words('DAY', 0, 0, 120, 'yellow')); });
+</script>

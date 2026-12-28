@@ -1,0 +1,5 @@
+// The photos are drawn stand-ins. Put yours in assets/ and name them in the scenes: photo('assets/beach.jpg', ...).
+# first
+One summer.|*Three photos.*
+# all
+The sea.|_The rain._|*The way home.*

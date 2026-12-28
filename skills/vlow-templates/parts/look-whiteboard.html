@@ -1,0 +1,32 @@
+<!-- Whiteboard: a marker draws everything line by line. k from 0 to 1 is how far the drawing is, and the pen follows it. -->
+<part name="look-stick">
+<script>
+  const upTo = (points, n) => {
+    const length = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1])), out = [points[0]]; let left = n * length.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < length.length && left > 0; i++) { out.push(mix(points[i], points[i + 1], Math.min(1, left / (length[i] || 1)))); left -= length[i]; }
+    return out;
+  };
+  let tip = null;
+  Object.assign(look, {
+    draws: true, boil: 0, begin: () => { ink.clearRect(0, 0, 1080, 1920); tip = null; },
+    object: (list, k) => {
+      const size = list.map((op) => (op.kind === 'shape' ? 1 + bounds(op.points)[2] / 200 : 0.6)), all = size.reduce((a, b) => a + b, 0); let done = 0;
+      list.forEach((op, i) => {
+        const n = clamp((k * all - done) / size[i]); done += size[i]; if (!n) return;
+        if (op.kind === 'words') { const s = op.text.slice(0, Math.ceil(op.text.length * n)); if (n < 1) tip = [op.points[0][0] + (n - 0.5) * op.text.length * op.width * 0.56, op.points[0][1] + 20]; return detail({ ...op, text: s }); }
+        if (op.kind === 'dot') return detail(op);
+        const p = upTo(op.kind === 'shape' ? [...op.points, op.points[0]] : op.points, n);
+        if (op.kind === 'shape') { trace(op.points, true, op.soft); ink.globalAlpha = smooth(n, 0.6, 0.4); fill(color('paper')); ink.save(); ink.translate(7, 6); trace(op.points, true, op.soft); fill(op.plain ? color('paper') : veil(op.color, 0.3)); ink.restore(); ink.globalAlpha = 1; }
+        trace(p, false, op.soft || op.kind === 'mark'); stroke(channels(op.color).every((v) => v > 170) ? '#4A5261' : shade(op.color, -0.05), op.kind === 'shape' ? op.line : Math.max(4, op.width));
+        if (n < 1) tip = p[p.length - 1];
+      });
+    },
+    end: () => {
+      if (!tip) return;
+      const [x, y] = tip, pen = [[x + 12, y - 22], [x + 74, y - 128]], arm = [[x + 150, y + 60], [x + 1230, y + 2060]];
+      trace(arm, false); stroke('#2F5FB3', 126); trace([[x + 120, y - 6], [x + 160, y + 80]], false); stroke('#EFB68A', 104);
+      trace([[x, y], [x + 12, y - 22]], false); stroke('#20242C', 12); trace(pen, false); stroke('#20242C', 40); trace([[x + 74, y - 128], [x + 98, y - 170]], false); stroke('#E5484D', 40);
+      [[48, -56, 118, -40], [58, -28, 126, -8], [70, 2, 130, 22], [84, -96, 128, -64]].forEach(([a, b, c, d]) => { trace([[x + a, y + b], [x + c, y + d]], false); stroke('#D99A6E', 40); trace([[x + a, y + b], [x + c, y + d]], false); stroke('#F4BE92', 34); });
+    },
+  });
+</script>

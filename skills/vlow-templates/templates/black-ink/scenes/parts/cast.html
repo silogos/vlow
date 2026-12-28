@@ -1,0 +1,21 @@
+<part name="look">
+<style>
+  /* the words stand low and small, like the subtitles of a film. Not lower than 1246: below that the apps put their own texts, and right of 888 their buttons */
+  #@-subtitle { left: 192px; width: 696px; top: 1050px; height: 196px; } #@-subtitle .kb { font-size: 80px; line-height: 1.16; letter-spacing: 0.01em; -webkit-text-stroke: 0; }
+</style>
+<script>
+  const her = new Portrait({ size: 0.9, cut: 'long', skin: '#D9B79A', shirt: '#B9B2A8' });
+  /* a stone well seen from the side and a little from above: the middle of its mouth, its half width and half height */
+  const well = (at, rx, ry, rows = 6) => painted(() => within2(at, 1, 0, () => {
+    const p = (a, k, dy = 0) => [rx * k * cos(a), ry * k * sin(a) + dy], stone = (list, n) => { trace(list, true, false); ink.fillStyle = shade('#8F8778', -0.35 * rand(n)); ink.fill(); ink.strokeStyle = '#0A0808'; ink.lineWidth = 7; ink.stroke(); };
+    for (let r = rows - 1; r >= 0; r--) for (let i = 0; i < 12; i++) { const a = pi * (i + (r % 2) * 0.5) / 12, b = a + pi / 12; if (b > pi * 1.02) continue; const h = 84; stone([p(a, 1.2, r * h), p((a + b) / 2, 1.2, r * h), p(b, 1.2, r * h), p(b, 1.2, r * h + h), p((a + b) / 2, 1.2, r * h + h), p(a, 1.2, r * h + h)], r * 31 + i); }
+    for (let i = 0; i < 20; i++) { const a = pi * i / 10, b = a + pi / 10; stone([p(a, 0.98), p((a + b) / 2, 0.98), p(b, 0.98), p(b, 1.24), p((a + b) / 2, 1.24), p(a, 1.24)], i + 300); }
+    ink.beginPath(); ink.ellipse(0, 0, rx, ry, 0, 0, 7); ink.fillStyle = '#020202'; ink.fill();
+  }), { side: 0.35, rim: 0.4 });
+  /* a bare tree: the foot of its trunk, its height, which one */
+  const bare = (at, h, n) => painted(() => within2(at, 1, 0, () => { const branch = (x, y, a, l, w, k) => { const q = [x + l * cos(a), y + l * sin(a)]; taper(curve([x, y], [x + l * 0.5 * cos(a + 0.25 * (rand(n + k) - 0.5)), y + l * 0.5 * sin(a)], q, 6), w, w * 0.6, '#060505'); if (w > 2.5) [-1, 1].forEach((s) => branch(...q, a + s * (0.3 + 0.35 * rand(n * 3 + k * 2 + s)), l * (0.62 + 0.18 * rand(n + k * 5 + s)), w * 0.6, k * 2 + (s > 0 ? 1 : 0))); }; branch(0, 0, -pi / 2, h * 0.36, h * 0.035, 1); }), { side: 0, rim: 0.2, line: 0 });
+  /* the ground from y down, and a word as if written with a brush */
+  const rect2 = (y, c) => { const [, b] = onPage([0, y]); ink.fillStyle = c; ink.fillRect(0, b, 1080, 1920 - b); };
+  const words2 = (text, x, y, size, turn = 0) => within2([x, y], 1, turn, () => { ink.font = `800 ${size}px ${FONT}`; ink.textAlign = 'center'; ink.textBaseline = 'middle'; ink.fillStyle = '#fff'; ink.fillText(text, 0, 0); });
+  const moonlight = (x, y, r) => { cloud2(...onPage([x, y]), r * 1.9 * lens[2], 'rgba(255,255,255,0.22)'); ink.beginPath(); ink.arc(...onPage([x, y]), r * lens[2], 0, 7); ink.fillStyle = '#fff'; ink.fill(); };
+</script>

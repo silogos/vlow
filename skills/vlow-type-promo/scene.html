@@ -26,8 +26,8 @@
   <script>
     (function () {
 %%RUNTIME%%
-      /* <full> sweeps up from below, the picture rises; both leave together at the end of the scene */
-      tl.fromTo('#%%ID%%-full', { y: %%H%% }, { y: 0, duration: 0.4, ease: 'power3.out' }, 0);
+      /* <full> sweeps up from below, the picture rises; both leave together at the end of the scene. In the first scene <full> is there from the first frame */
+      if (!%%FIRST%%) tl.fromTo('#%%ID%%-full', { y: %%H%% }, { y: 0, duration: 0.4, ease: 'power3.out' }, 0);
       tl.fromTo('#%%ID%%-picture', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0);
 %%SCRIPT%%
 

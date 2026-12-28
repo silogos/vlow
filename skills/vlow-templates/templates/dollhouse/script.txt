@@ -1,0 +1,7 @@
+// One small thing happens in every room. Let the camera find it.
+# house
+One house,|*four rooms.*
+# upstairs
+Upstairs|_somebody sleeps._
+# downstairs
+Downstairs|*somebody has a plan.*

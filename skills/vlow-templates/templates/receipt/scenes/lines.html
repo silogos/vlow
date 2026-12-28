@@ -1,0 +1,6 @@
+<part name="paper">
+<sfx name="tap" at="at('cake')"><sfx name="tap" at="at('Drinks')"><sfx name="tap" at="at('Balloons')"><sfx name="ding" at="at('Free')">
+<script>
+  print([[0, 260], [at('cake'), 360], [at('Drinks'), 460], [at('Balloons'), 560], [at('Friends'), 670]]);
+  tl.fromTo('#lines-free', { scale: 1, color: '#1D2129' }, { scale: 1.5, color: '#C2401A', duration: 0.2, ease: 'back.out(3)' }, at('Free'));
+</script>

@@ -1,0 +1,9 @@
+<part name="look-flat">
+<script>
+  const small = canvas2(1080, 1920), secret = (t) => { sky('#FFE3B8', '#FFC98F'); ground(1022, '#E49A5E'); thing('piggy', [500, 1056], 2.15); thing('coin', [548, 642 + 14 * sin(t * 4)], 0.88); };
+  /* the finished picture is drawn again in blocks of `size` pixels; 1 is sharp */
+  let size = 1; look.end = () => {
+    if (size < 2) return; const w = Math.ceil(1080 / size), h = Math.ceil(1920 / size), g = small.getContext('2d'); g.clearRect(0, 0, 1080, 1920); g.imageSmoothingEnabled = true; g.drawImage(page, 0, 0, w, h);
+    ink.save(); ink.setTransform(1, 0, 0, 1, 0, 0); ink.clearRect(0, 0, 1080, 1920); ink.imageSmoothingEnabled = false; ink.drawImage(small, 0, 0, w, h, 0, 0, w * size, h * size); ink.restore();
+  };
+</script>

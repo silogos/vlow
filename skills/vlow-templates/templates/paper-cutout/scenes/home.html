@@ -1,0 +1,7 @@
+<part name="cast">
+<sfx name="chime" at="at('home')">
+<script>
+  animate((t) => { const x = keys(t, [[0, 140], [at('home') + 0.4, 520]]); sky('#1E2A52', '#4B5E93'); [[140, 700], [380, 640], [620, 760], [930, 660]].forEach(([a, b], i) => thing('star', [a, b], 0.4 + 0.1 * sin(t * 3 + i))); thing('moon', [260, 860], 1);
+    object([900, 1230], 1, 1, () => blob([[-260, 300], [-240, 40], [-120, -10], [120, -20], [300, 40], [300, 300]], '#6E5A49')); thing('house', [890, 1224], 0.85, { color: 'cream' });
+    if (t > at('way')) object([850, 1120], 1, 1, () => shape([[0, 0], [-700, 60], [-700, 220]], '#FFE9A0')); sea(t, 40, () => sail(t, x, 26)); });
+</script>

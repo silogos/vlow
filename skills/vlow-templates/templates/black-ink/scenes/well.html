@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="crickets" at="0" volume="0.4">
+<script>
+  animate((t) => { darkness('memory'); view(540, 1150, 1.02 + 0.03 * t); sky('#85858A', '#55555A'); moonlight(800, 420, 110); light([700, 560], 1000, 0.95); bare([140, 1180], 1000, 3); bare([1010, 1160], 760, 8); rect2(1130, '#4B4843'); her.draw(t, { at: [330 + 10 * smooth(t, 0.2, 1.4), 690], view: 'side', tilt: 10 + 12 * smooth(t, 0.2, 1.4), look: [0.3, 0.8], open: 1 }); well([690, 1130], 300, 84); sink(1120); });
+</script>

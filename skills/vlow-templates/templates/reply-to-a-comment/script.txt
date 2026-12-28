@@ -1,0 +1,9 @@
+// The comment is an example. Use a real one with permission, or without the name.
+# question
+Someone asked:|*how do you wake up early?*
+# honest
+Honestly?
+(pause 0.4)
+_I don't._
+# trick
+I moved the clock|*to the kitchen.*

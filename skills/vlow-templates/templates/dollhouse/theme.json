@@ -1,0 +1,28 @@
+{
+  "about": "A little house in the evening.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 28,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FBEBD3",
+    "card": "#FDF7ED",
+    "tile": "#EFDFC8",
+    "code": "#EBDBC4",
+    "line": "#CFBFAA",
+    "text": "#35221A",
+    "text-2": "#5D4A3F",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#C2452D",
+    "accent-1-text": "#A03D28",
+    "accent-1-background": "#F4D5BD",
+    "accent-2": "#2D6A8E",
+    "accent-2-text": "#2E6382",
+    "accent-2-background": "#E0DACA"
+  }
+}

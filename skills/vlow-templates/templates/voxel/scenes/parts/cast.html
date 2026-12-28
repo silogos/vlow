@@ -1,0 +1,5 @@
+<part name="look">
+<script>
+  const builder = new Actor({ at: [270, 1540], size: 0.9, shirt: 'orange', extra: ['helmet'], hat: 'yellow' });
+  const field = (t) => { sky('#83CDF3', '#E4F6FF'); thing('cloud', [240 + 18 * t, 760], 0.9); thing('sun', [880, 700], 0.75); ground(1330, 'grass'); };
+</script>

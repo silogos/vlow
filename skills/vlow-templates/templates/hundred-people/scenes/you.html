@@ -1,0 +1,6 @@
+<part name="people">
+<sfx name="ding" at="at('you')">
+<style>#you-crowd { transform-origin: 495px 594px; }</style>
+<script>
+  people.forEach((g, i) => { g.style.fill = CHOSEN.includes(i) ? C.accent1 : C.accent2; tl.set(g, { opacity: CHOSEN.includes(i) ? 1 : 0.22 }, 0); }); tl.to('#you-crowd', { scale: 3.2, duration: 0.8, ease: 'power2.inOut' }, at('you') - 0.3);
+</script>

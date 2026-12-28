@@ -1,0 +1,26 @@
+<!-- Stick man: black marker lines on a white page, things filled with one colour that misses the line a little. -->
+<part name="drawing">
+<script>
+  Object.assign(look, {
+    boil: 7, sky: () => {},
+    object: (list) => list.forEach((op) => {
+      if (op.kind !== 'shape') return detail(op, 1.5);
+      const p = shaky(op.points, true, 4, op.seed);
+      trace(p, true, op.soft); fill(color('paper')); 
+      ink.save(); ink.translate(op.plain ? 0 : 6, op.plain ? 0 : 5); trace(op.points, true, op.soft); fill(color(op.color)); ink.restore();
+      if (!op.inner) { trace(p, true, op.soft); stroke(color('ink'), op.line); }
+    }),
+    /* no clothes: the shirt colour becomes a scarf, so characters can be told apart */
+    person: (j, who, p) => {
+      const W = 17, limb = (i) => mark([j.neck, j.elbow[i], j.hand[i]], W), h = onHead(j);
+      if (who.extra.includes('cape')) shape([[j.neck[0] - 16, j.neck[1]], [j.neck[0] + 16, j.neck[1]], [j.hips[1][0] + 50 - j.side * 70, j.hips[1][1] + 110], [j.hips[0][0] - 60 - j.side * 70, j.hips[0][1] + 110]], who.cape || 'red');
+      limb(0); [0, 1].forEach((i) => mark([[0, j.hips[0][1]], j.knee[i], j.foot[i], [j.foot[i][0] + (abs(j.d) > 0.3 ? j.side : i ? 1 : -1) * 34, j.foot[i][1] + 2]], W));
+      mark([j.neck, [0, j.hips[0][1]]], W);
+      if (who.cut === 'long') [-1, 1].forEach((s) => mark([h(s * 74, -46), h(s * 100, 30), h(s * 84, 104)], 13, 'ink'));
+      oval(...j.head, 86, 88, who.fill || 'white', { plain: true });
+      if (who.cut === 'bun') oval(...h(-j.d * 30, -112), 34, 32, 'ink'); if (who.cut === 'curly') [-60, -20, 20, 60].forEach((x) => mark(Array.from({ length: 7 }, (_, i) => h(x + 18 * cos(i), -92 + abs(x) * 0.4 + 18 * sin(i))), 8));
+      if (who.shirt !== 'none') bar([[j.neck[0] - 24, j.neck[1] + 14], [j.neck[0] + 24, j.neck[1] + 14]], 26, who.shirt, { plain: true });
+      face(j, who, p); wear(j, who); limb(1);
+    },
+  });
+</script>

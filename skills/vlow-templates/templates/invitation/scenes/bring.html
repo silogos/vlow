@@ -1,0 +1,7 @@
+<part name="card">
+<sfx name="chime" at="at('yourself')">
+<script>
+  ['#bring-back', '#bring-flap', '#bring-card', '#bring-front', '#bring-front2'].forEach((s, i) => tl.set(s, { zIndex: [0, 0, 1, 2, 2][i] }, 0)); tl.set('#bring-flap', { scaleY: -1 }, 0); tl.set('#bring-seal', { opacity: 0 }, 0); tl.set('#bring-card', { y: OUT }, 0); page.style.zIndex = 5;
+  const a = new Actor({ at: [230, 1800], size: 0.85, shirt: 'blue', extra: ['party'] }), b = new Actor({ at: [850, 1800], size: 0.85, shirt: 'yellow', cut: 'curly', skin: 'skin2', extra: ['party'] });
+  animate((t) => { a.act(t, [[0, 'dance']], linear(t, 0.1, 0.3)); b.act(t, [[0, 'dance'], [at('yourself'), 'cheer']], linear(t, 0.2, 0.3)); confetti(t, at('yourself') - 0.1, 80); });
+</script>

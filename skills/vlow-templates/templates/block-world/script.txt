@@ -1,0 +1,7 @@
+// Three days in a building game. The third one goes wrong.
+# house
+Day one.|I *built a house.*
+# friend
+Day two.|I _made a friend._
+# bomb
+Day three.|My friend *found a bomb.*

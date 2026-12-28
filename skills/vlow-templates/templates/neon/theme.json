@@ -1,0 +1,28 @@
+{
+  "about": "A dark wall at night with glowing signs.",
+  "format": "vertical",
+  "font": "Outfit",
+  "font_code": "JetBrains Mono",
+  "radius": 18,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0.5,
+  "colors": {
+    "background": "#0C0A16",
+    "card": "#22202B",
+    "tile": "#2D2A36",
+    "code": "#312F3A",
+    "line": "#3F3D49",
+    "text": "#F6F1FF",
+    "text-2": "#BCB7C5",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#FF5CA8",
+    "accent-1-text": "#FF61AB",
+    "accent-1-background": "#41283C",
+    "accent-2": "#45E3FF",
+    "accent-2-text": "#45E3FF",
+    "accent-2-background": "#273B49"
+  }
+}

@@ -1,0 +1,5 @@
+<part name="comment">
+<sfx name="tap" at="at('clock')">
+<script>
+  me.at = [330, 1700]; animate((t) => { thing('clock', [800, 1180], 1.4, { turns: 6, turn: 10 * sin(t * 46), k: linear(t, at('clock') - 0.1, 0.3) }); thing('desk', [800, 1700], 0.95, { k: linear(t, at('kitchen') - 0.1, 0.3) }); thing('cup', [800, 1476], 0.9, { hot: t, k: linear(t, at('kitchen'), 0.3) }); me.act(t, [[0, 'talk'], [at('clock'), 'point right'], [at('kitchen') + 0.3, 'dizzy']]); });
+</script>

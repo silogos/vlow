@@ -1,0 +1,6 @@
+<part name="window">
+<sfx name="click" at="end('ideas') + 0.05">
+<script>
+  typed('What can I cook tonight?', 0.2, end('ideas') - 0.05); tl.to('#ask-send', { scale: 0.85, duration: 0.09, yoyo: true, repeat: 1 }, end('ideas') + 0.05);
+  tl.set('#ask-typed', { opacity: 0 }, end('ideas') + 0.15); tl.fromTo('#ask-ask', { opacity: 0, y: 500 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, end('ideas') + 0.15);
+</script>

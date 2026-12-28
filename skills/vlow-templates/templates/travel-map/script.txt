@@ -1,0 +1,7 @@
+// The island is invented. For a real place, draw its outline in scenes/parts/map.html and check it.
+# one
+Day one:|*the harbour.*
+# two
+Day two:|over _the mountains._
+# three
+Day three:|*a quiet beach.*

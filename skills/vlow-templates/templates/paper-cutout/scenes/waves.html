@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="crash" at="at('higher')" volume="0.4">
+<script>
+  animate((t) => { const n = smooth(t, 0.2, at('higher')), flash = t > at('higher') && t < at('higher') + 0.12; sky(flash ? 'cream' : '#4A5C78', '#7C8CA3'); [[230, 760], [620, 720], [930, 800]].forEach(([x, y], i) => thing('cloud', [x + 14 * sin(t + i), y], 1.25, { color: '#33415A' })); thing('bolt', [650, 960], 1.2, { k: linear(t, at('higher'), 0.2) }); sea(t * 1.8, 46 + 100 * n, () => sail(t * 1.5, 540, 30 + 120 * n)); });
+</script>

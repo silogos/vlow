@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="pop" at="at('flower')">
+<script>
+  animate((t) => { hill(t); robot(t, 330, t > at('flower') ? 0.5 : 0); object([740, 1500], 1, linear(t, at('planted'), 0.3), () => blob([[-110, 10], [-70, -36], [0, -50], [70, -36], [110, 10]], 'brown')); thing('flower', [740, 1470], 1.7, { k: linear(t, at('flower') - 0.1, 0.5) }); });
+</script>

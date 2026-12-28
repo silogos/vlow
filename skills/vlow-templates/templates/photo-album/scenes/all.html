@@ -1,0 +1,5 @@
+<part name="table">
+<sfx name="tap" at="at('sea') + 0.05"><sfx name="tap" at="at('rain') + 0.05"><sfx name="chime" at="at('home')">
+<script>
+  const kept = [photo('sea', 'day one', 50, 548, -6, at('sea')), photo('rain', 'day two', 440, 570, 5, at('rain')), photo('road', 'the last day', 235, 588, -2, at('way'))]; tl.to(kept, { scale: 0.92, duration: 1.2, ease: 'power1.out' }, at('home') + 0.3);
+</script>

@@ -1,0 +1,28 @@
+{
+  "about": "An old game console: dark blue with bright colours.",
+  "format": "vertical",
+  "font": "Space Mono",
+  "font_code": "Space Mono",
+  "radius": 0,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#161B3D",
+    "card": "#2B304E",
+    "tile": "#363A57",
+    "code": "#3A3E5A",
+    "line": "#494D68",
+    "text": "#FFFFFF",
+    "text-2": "#C5C6CE",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#FFD23F",
+    "accent-1-text": "#FFD23F",
+    "accent-1-background": "#49474C",
+    "accent-2": "#5BE7A9",
+    "accent-2-text": "#5BE7A9",
+    "accent-2-background": "#324A5B"
+  }
+}

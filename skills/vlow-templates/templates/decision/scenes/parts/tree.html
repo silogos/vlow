@@ -1,0 +1,17 @@
+<style>
+  #@-map { position: absolute; inset: 0; } #@-map path { fill: none; stroke: var(--line); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+  .@-ask { position: absolute; width: 520px; height: 146px; border-radius: 44px; background: var(--card); border: 6px solid var(--text); display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; font-size: 70px; line-height: 1; }
+  .@-end { position: absolute; width: 330px; height: 146px; border-radius: 73px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 60px; line-height: 1; } .@-way { position: absolute; width: 120px; text-align: center; font-weight: 800; font-size: 52px; line-height: 1; color: var(--text-2); }
+</style>
+<svg id="@-map" viewBox="0 0 1080 1920"><path id="@-y1" d="M340 716 V 768 H 225 V 826"/><path id="@-n1" d="M690 716 V 826"/><path id="@-y2" d="M570 972 V 1026 H 450 V 1086"/><path id="@-n2" d="M790 972 V 1086"/></svg>
+<div class="@-ask" id="@-q1" style="left: 280px; top: 570px">Need it?</div><div class="@-way" id="@-w1" style="left: 104px; top: 742px; width: 110px">yes</div><div class="@-way" id="@-w2" style="left: 712px; top: 744px; width: 80px">no</div>
+<div class="@-end" id="@-buy" style="left: 60px; top: 826px; background: var(--accent-2); color: var(--on-accent-2)">Buy it</div><div class="@-ask" id="@-q2" style="left: 430px; top: 826px; width: 500px">Want it?</div>
+<div class="@-way" id="@-w3" style="left: 340px; top: 1002px; width: 90px">yes</div><div class="@-way" id="@-w4" style="left: 808px; top: 1002px; width: 80px">no</div>
+<div class="@-end" id="@-wait" style="left: 240px; top: 1086px; background: var(--accent-1); color: var(--on-accent-1); width: 420px">Wait 7 days</div><div class="@-end" id="@-done" style="left: 686px; top: 1086px; width: 240px; border: 6px solid var(--line)">Done</div>
+<script>
+  const ALL = ['q1', 'y1', 'n1', 'w1', 'w2', 'buy', 'q2', 'y2', 'n2', 'w3', 'w4', 'wait', 'done'];
+  /* what is there from the start; the rest is shown later with pop() or draw() */
+  const shown = (list) => ALL.forEach((id) => { if (!list.includes(id)) tl.set('#@-' + id, { opacity: 0 }, 0); });
+  const draw = (id, t) => { const el = $('#@-' + id), n = el.getTotalLength(); el.style.strokeDasharray = n; tl.set(el, { opacity: 1 }, t); tl.fromTo(el, { strokeDashoffset: n }, { strokeDashoffset: 0, duration: 0.3, ease: 'power2.out' }, t); };
+  const choose = (id, t) => tl.to('#@-' + id, { stroke: C.accent1, duration: 0.2 }, t);
+</script>

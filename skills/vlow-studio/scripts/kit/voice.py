@@ -102,6 +102,11 @@ def _from_marks(words, marks):
     return found if all(found) else None
 
 
+def _match(sentence, words, marks):
+    """Word times written with the words the engine reads or, as recordings usually have them, with the words of the script"""
+    return _from_marks(words, marks) or _from_marks([w["w"] for w in script.words_of(sentence)], marks)
+
+
 def _pauses(words, weights, voiced):
     """Pauses in the recording that match punctuation. -> [(index of the word before the pause, position in voiced)]"""
     gaps = [(k, voiced[k] - voiced[k - 1]) for k in range(1, len(voiced)) if voiced[k] - voiced[k - 1] >= 9]  # at least 80 ms of silence
@@ -162,7 +167,7 @@ def problems(clips, language):
             found.append(f"{name} stops in the middle of a sound: the last letter may be cut off")
         if hole[0] > 120:
             found.append(f"{name} is silent for {hole[0] / 100:.1f} s in the middle, at {hole[1] / 100:.1f} s")
-        if marks and not _from_marks(words, marks):
+        if marks and not _match(s, words, marks):
             found.append(f"{name}: the word times saved with it do not match the script, so they are estimated. They say: {' '.join(m[0] for m in marks)}")
         guess = sum(script.weight(w, language) + (script.COMMA if w[-1] in ",:.?!" else 0) for w in words[:-1]) + script.weight(words[-1], language)
         seen.append((name, seconds, seconds / guess, 20 * math.log10(_rms(steady))))
@@ -266,7 +271,7 @@ def make(project, scenes, cfg, language, yes=False):
             raise VoiceError(f"no sound in the sentence: {s['text']}")
         a, b = max(0, loud[0] - 2), min(len(level), loud[-1] + 6)  # drop the silence at both ends
         marks = json.loads(info.read_text(encoding="utf-8"))
-        local = (_from_marks(words, marks) if marks else None) or _from_loudness(words, level, language)
+        local = (_match(s, words, marks) if marks else None) or _from_loudness(words, level, language)
         clips.append((s, words, samples, marks))
         if i:
             film.extend(array.array("h", bytes(2 * int(script.pause(s) * RATE))))

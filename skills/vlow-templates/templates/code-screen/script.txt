@@ -1,0 +1,8 @@
+// Run the code yourself before showing its result.
+# write
+Two lines|of *code.*
+# run
+Run them.|_It works._
+(pause 0.4)
+# proud
+Now act like|it was *hard.*

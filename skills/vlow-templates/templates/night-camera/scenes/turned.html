@@ -1,0 +1,5 @@
+<part name="camera">
+<sfx name="click" at="0"><sfx name="crumble" at="at('turned') - 0.15" volume="0.4">
+<script>
+  since(2, 15, 31); animate((t) => { shop(); const n = smooth(t, at('One'), 0.5); dolls.forEach((d, i) => { if (i === 1) d.face = 60 * (1 - n) - 16 * n; d.act(0.5, [[0, poses[i]]]); }); static2(t, 0, 0.14); static2(t, at('One') - 0.02, 0.2, 0.7); });
+</script>

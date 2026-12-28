@@ -1,0 +1,5 @@
+// The window is invented: no real product, no logo. Type a real answer if you show a real tool.
+# ask
+I asked an AI|*for dinner ideas.*
+# answer
+It looked|_in my fridge._|One egg.|*Good luck.*

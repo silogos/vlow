@@ -1,0 +1,7 @@
+// A small wish, three tries, and a surprise at the end.
+# lost
+Leo|*lost his balloon.*
+# tries
+He jumped.|He waved.|He _asked politely._
+# cat
+The cat|*had it all along.*

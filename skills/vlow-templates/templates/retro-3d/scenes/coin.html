@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="ding" at="at('coin')">
+<script>
+  animate((t) => { orbit(-10 + 5 * t, 0, 0.1); level(t); const got = linear(t, at('coin'), 0.4); hero.at = [480, 1550]; hero.act(t, [[0, 'walk', 230, at('coin')], [at('coin'), 'cheer']]); thing('coin', [720, 1310 - 300 * got], 1.05, { up: 240 + 300 * got, face: t * 260 }); bar3(got >= 1 ? 1 : 0); });
+</script>

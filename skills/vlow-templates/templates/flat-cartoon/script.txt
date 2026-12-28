@@ -1,0 +1,7 @@
+// A problem at work, how it feels, and one simple answer. Put your product in the last scene.
+# ask
+Everyone asks|*the same question.*
+# again
+Again.|_And again._
+# once
+So write it down|*once.*

@@ -1,0 +1,8 @@
+<part name="list">
+<part name="look-flat">
+<sfx name="pop" at="at('stove')"><sfx name="wrong" at="at('Off')">
+<script>
+  [0, 1, 2].forEach((i) => tick(i, 0)); enter(items[3], at('stove') - 0.1); tl.to(items[3], { x: 14, duration: 0.05, yoyo: true, repeat: 9 }, at('Off')); tl.to(items[3], { color: C.accent1Text, duration: 0.1 }, at('Off'));
+  const worried = new Actor({ at: [860, 1800], size: 0.78, shirt: 'accent-1', cut: 'bun' });
+  animate((t) => { worried.act(t, [[0, 'stand'], [at('Off'), 'scared'], [at('Off') + 0.7, 'run left', -300, 1]], linear(t, at('stove'), 0.3)); if (t > at('Off')) thing('fire', [770, 1246], 0.5 + 0.05 * sin(t * 20)); });
+</script>

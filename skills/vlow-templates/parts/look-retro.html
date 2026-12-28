@@ -1,0 +1,15 @@
+<!-- Old game console: few triangles, few colours, large pixels, and corners that tremble when something moves. -->
+<part name="solid">
+<script>
+  const ROUGH = 5;  /* one picture point of the game is this many real ones */
+  Object.assign(STYLE, {
+    name: 'retro', make: 'facets', sides: 5, round: 1, eyes: 'cube', whiskers: false,
+    stuff: (name, hex) => { const m = new THREE.MeshLambertMaterial({ color: hex, side: THREE.DoubleSide }); m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec2 step2 = vec2(108., 192.); gl_Position.xy = floor(gl_Position.xy / gl_Position.w * step2 + .5) / step2 * gl_Position.w;'); }; m.customProgramCacheKey = () => 'retro'; return m; },
+    light: (dark) => mood({ ambient: dark ? 1.0 : 1.7, sun: dark ? 1.4 : 2.6, tint: '#ffffff' }),
+  });
+  setup({ direction: [50, 0, 42], range: 8 }); sunLight.shadow.radius = 0;
+  const small = new THREE.WebGLRenderTarget(Math.round(1080 / ROUGH), Math.round(1920 / ROUGH), { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const enlarge = new THREE_EXTRAS.FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { t: { value: small.texture } }, depthTest: false, vertexShader: 'varying vec2 u; void main() { u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `uniform sampler2D t; varying vec2 u; void main() { vec4 s = texture2D(t, u); gl_FragColor = vec4(s.rgb, 1.);\n#include <colorspace_fragment>\nivec2 p = ivec2(mod(floor(gl_FragCoord.xy / ${ROUGH}.), 4.)); int k = p.x + p.y * 4; float m[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.); vec3 c = gl_FragColor.rgb + (m[k] / 16. - .47) / 13.; gl_FragColor = vec4(floor(c * 13. + .5) / 13., 1.); }` }));
+  stage.paint = () => { renderer.setRenderTarget(small); renderer.clear(); renderer.render(world, camera); renderer.setRenderTarget(null); enlarge.render(renderer); };
+</script>

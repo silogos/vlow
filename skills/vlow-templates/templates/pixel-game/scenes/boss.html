@@ -1,0 +1,10 @@
+<part name="cast">
+<sfx name="crash" at="at('Monday')" volume="0.5">
+<script>
+  animate((t) => {
+    const n = spring(t, at('Monday') - 0.1, 0.5), shake = t > at('Monday') && t < at('Monday') + 0.3 ? 14 * sin(t * 90) : 0; view(540 + shake, 960); sky('#2A1236'); ground(1400, '#5A2A45'); ground(1540, '#3A1A30');
+    thing('ghost', [790, 1810 - 420 * n + 20 * sin(t * 3)], 2.1, { k: t > at('boss') ? 1 : 0 });
+    object([540, 740], 1, linear(t, at('Monday'), 0.3), () => { rect(-420, -34, 840, 68, 'white'); rect(-404, -20, 808, 40, 'red'); });
+    hero.at = [240, 1400]; hero.act(t, [[0, 'walk', 260, at('boss')], [at('boss'), 'point'], [at('Monday') + 0.1, 'scared']]); view(); score(t > at('Monday') + 0.5 ? 2 : 3, 30);
+  });
+</script>

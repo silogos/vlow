@@ -1,0 +1,6 @@
+<part name="look">
+<script>
+  const hero = new Actor({ at: [330, 1400], size: 0.9, shirt: 'red', pants: 'blue', extra: ['cap'] });
+  /* lives and points, over the picture */
+  const score = (lives, points) => { [0, 1, 2].forEach((i) => thing('heart', [130 + i * 110, 610], 0.42, { color: i < lives ? 'red' : 'gray' })); object([900, 600], 1, 1, () => words(String(points).padStart(3, '0'), 0, 0, 100, 'white')); };
+</script>

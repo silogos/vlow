@@ -1,0 +1,7 @@
+// A bedtime story. Slow, soft, and everyone sleeps at the end.
+# tired
+The moon|was *so tired.*
+# song
+So the stars|_sang to her._
+# sleep
+And everyone|*fell asleep.*

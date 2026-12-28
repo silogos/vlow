@@ -1,0 +1,14 @@
+<style>
+  #@-glow { position: absolute; left: -100px; top: 560px; width: 1280px; height: 1280px; border-radius: 50%; background: radial-gradient(var(--accent-2-background), transparent 68%); }
+  .@-label { position: absolute; left: 0; top: 0; z-index: 3; opacity: 0; font-weight: 800; font-size: 58px; line-height: 1; white-space: nowrap; } .@-label span { display: block; padding: 20px 34px 24px; border-radius: 999px; background: var(--card); transform: translate(-50%, -50%); }
+</style>
+<div id="@-glow" data-layout-allow-overflow></div>
+<part name="three">
+<script>
+  setup({ direction: [42, 0, 38], range: 9, ambient: 1.1 });
+  const stand = pivot(), mug = pivot([0, 0, 0.35], stand), lid = pivot([0, 0, 3.1], mug);
+  cylinder(2.5, 0.35, [0, 0, 0.17], C.card, stand); cylinder(1.25, 3, [0, 0, 1.5], C.accent1, mug); cylinder(1.27, 0.5, [0, 0, 1.2], C.text, mug); cylinder(1.34, 0.22, [0, 0, 0], C.text, lid); cylinder(0.4, 0.2, [0, 0, 0.2], C.text, lid);
+  const handle = mesh(new THREE.TorusGeometry(0.8, 0.18, 18, 48, pi), C.accent1, [1.2, 0, 1.6], mug); handle.rotation.set(pi / 2, 0, 0); handle.geometry.rotateZ(-pi / 2);
+  /* spin: degrees. open: how high the lid floats. near: 0 far, 1 close */
+  const shot = (spin, open = 0, near = 0) => { rotate(mug, 0, 0, spin); place(lid, [0, 0, 3.1 + open]); aim([0, -15 + 2.5 * near, 6], [0, 0, 1.95 + 0.95 * near], 46); };
+</script>

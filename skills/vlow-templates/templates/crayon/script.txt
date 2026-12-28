@@ -1,0 +1,7 @@
+// Told by a child who shows a drawing. Short sentences, one thing each.
+# house
+This is|*my house.*
+# dog
+This is my dog.|He is _very fast._
+# day
+And this is|*the best day.*

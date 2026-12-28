@@ -1,0 +1,5 @@
+<part name="number">
+<sfx name="chime" at="at('seconds')">
+<script>
+  count('#count-number', 0, 86400, at('eighty-six'), at('seconds'), (n) => Math.round(n).toLocaleString('en')); ticks.forEach((el, i) => tl.to(el, { attr: { stroke: C.accent1 }, duration: 0.05 }, at('eighty-six') + (at('seconds') - at('eighty-six')) * i / 60)); pulse('#count-number', at('seconds'), 1.12);
+</script>

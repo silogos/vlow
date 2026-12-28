@@ -1,0 +1,12 @@
+<part name="look-flat">
+<script>
+  /* 300 px is one metre. Everything stands on y = 0 of this world; zoom shows how far the camera is */
+  const M = 300, person = new Actor({ at: [0, 0], size: 1.7 * M / 600, shirt: 'red', cut: 'long' });
+  const whale = (x, y, metres) => object([x, y], metres * M / 1000, 1, () => { blob([[-500, -90], [-470, -170], [-300, -215], [-60, -215], [200, -170], [380, -120], [470, -190], [505, -150], [440, -90], [500, -30], [460, -10], [370, -70], [180, -40], [-80, -10], [-330, -10], [-470, -30]], '#3F6E97'); blob([[-486, -70], [-330, -60], [-80, -50], [60, -44], [-80, -12], [-330, -10], [-460, -28]], '#BFD6E6'); shape([[-190, -60], [-110, -50], [-90, 50], [-160, 20]], '#335B7E'); dot(-392, -96, 9, 'dark'); });
+  /* x, zoom: what the camera looks at. Ground at 1500 of the picture */
+  const world = (t, x, zoom, bus, big) => {
+    sky('#CDEBFA', '#EAF7FD'); view(); ground(1500, '#8CC987'); view(x, (960 - 1500) / zoom, zoom);
+    if (big) whale(9000, -10 * M * 0.04, 30); if (bus) thing('bus', [2500, 0], 12 * M / 660); person.act(t, [[0, 'wave']]);
+    view(540, 960, 1);
+  };
+</script>

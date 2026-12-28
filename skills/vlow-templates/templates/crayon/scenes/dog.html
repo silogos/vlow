@@ -1,0 +1,10 @@
+<part name="cast">
+<sfx name="whoosh" at="at('fast')">
+<script>
+  animate((t) => {
+    const run = linear(t, at('very'), 0.75), x = run ? 640 - 1300 * run : 640;
+    garden(t); thing('tree', [900, 1370], 1.1); thing('dog', [x, 1440 - (run ? 40 * abs(sin(t * 22)) : 0)], 1.25, { turn: run ? 6 * sin(t * 22) : 0 });
+    if (run && run < 1) [0, 1, 2].forEach((i) => object([x + 230 + i * 26, 1300 + i * 50], 1, 1, () => mark([[0, 0], [130, 0]], 14, 'brown')));
+    me.act(t, [[0, 'point right'], [at('very'), 'surprised']]);
+  });
+</script>

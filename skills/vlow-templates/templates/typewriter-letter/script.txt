@@ -1,0 +1,5 @@
+// The letter is the script. Keep each line short enough for the paper: about 20 signs.
+# letter
+Dear future me,|*please sleep more.*|_The work will wait._
+# sign
+Yours,|*you.*

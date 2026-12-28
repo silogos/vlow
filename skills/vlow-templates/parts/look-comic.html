@@ -1,0 +1,17 @@
+<!-- Comic book: thick ink, flat colours and printed dots. sky() draws rays behind the hero. -->
+<part name="drawing">
+<script>
+  const dots = (gap, r, c) => { const p = canvas2(gap, gap), g = p.getContext('2d'); g.fillStyle = c; [[gap / 4, gap / 4], [gap * 0.75, gap * 0.75]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, r, 0, 2 * pi); g.fill(); }); return ink.createPattern(p, 'repeat'); };
+  const printed = dots(16, 3.4, 'rgba(20,16,60,0.34)'), far = dots(34, 8, 'rgba(255,255,255,0.22)');
+  Object.assign(look, {
+    paint: { ink: '#15121E' },
+    sky: (top, bottom) => { ink.fillStyle = color(top); ink.fillRect(0, 0, 1080, 1920); ink.save(); ink.translate(540, 980); ink.fillStyle = color(bottom); for (let i = 0; i < 12; i++) { ink.rotate(pi / 6); ink.beginPath(); ink.moveTo(0, 0); ink.lineTo(1700, -210); ink.lineTo(1700, 210); ink.fill(); } ink.restore(); ink.fillStyle = far; ink.fillRect(0, 0, 1080, 1920); },
+    object: (list) => list.forEach((op) => {
+      if (op.kind === 'words') { const [[x, y]] = op.points; ink.save(); ink.translate(x, y); ink.rotate(op.turn); ink.font = `900 ${op.width}px ${FONT}`; ink.textAlign = 'center'; ink.textBaseline = 'middle'; ink.lineJoin = 'round'; if (op.big) { ink.lineWidth = op.width * 0.24; ink.strokeStyle = color('ink'); op.text.split('\n').forEach((s, i, a) => ink.strokeText(s, 0, (i - (a.length - 1) / 2) * op.width * 1.1)); } ink.restore(); return detail(op); }
+      if (op.kind !== 'shape') return detail(op);
+      if (!op.inner) { trace(op.points, true, op.soft); stroke(color('ink'), op.line * 2.5); }
+      trace(op.points, true, op.soft); fill(color(op.color)); if (op.plain) return;
+      const [x, y, w, h] = bounds(op.points); ink.save(); ink.clip(); ink.beginPath(); ink.moveTo(x + w * 0.62, y); ink.lineTo(x + w + 9, y); ink.lineTo(x + w + 9, y + h + 9); ink.lineTo(x + w * 0.3, y + h + 9); ink.closePath(); fill(printed); ink.restore();
+    }),
+  });
+</script>

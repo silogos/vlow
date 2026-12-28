@@ -1,0 +1,5 @@
+<part name="place">
+<sfx name="fall" at="0">
+<script>
+  rank(2); animate((t) => { const k = linear(t, at('rain'), 0.35); thing('cloud', [690, 1130], 1.8, { k, color: '#8FA3BF' }); if (k) for (let i = 0; i < 12; i++) thing('drop', [470 + 42 * i, 1230 + ((t * 620 + rand(i) * 420) % 420)], 0.42); object([690, 1690], 1, k, () => rect(-320, -40, 640, 90, 'street', 40)); });
+</script>

@@ -1,0 +1,22 @@
+<part name="look">
+<part name="low">
+<style>
+  #@-phone { position: absolute; left: 140px; top: 290px; width: 680px; height: 740px; border-radius: 76px; background: #0C0F16; border: 12px solid #23262E; box-shadow: 0 0 0 3px #4A5060, 0 0 130px 20px rgba(130,165,255,0.28); overflow: hidden; font-family: Inter, sans-serif; }
+  #@-bar { position: absolute; left: 0; top: 0; width: 100%; height: 186px; background: #161B26; }
+  #@-clock { position: absolute; left: 56px; top: 18px; font: 700 30px/1 var(--font-code); color: #DCE4F5; }
+  #@-face { position: absolute; left: 44px; top: 64px; width: 100px; height: 100px; border-radius: 50%; background: #3A4256; display: flex; align-items: center; justify-content: center; font-size: 54px; font-weight: 800; color: #DCE4F5; }
+  #@-who { position: absolute; left: 172px; right: 24px; top: 62px; font-size: 46px; font-weight: 800; line-height: 1.15; color: #F0F3FA; } #@-who div { position: relative; height: 44px; font-size: 31px; font-weight: 600; color: #A7B1C6; } #@-who span { position: absolute; left: 0; top: 4px; white-space: nowrap; }
+  #@-list { position: absolute; left: 34px; right: 34px; bottom: 40px; display: flex; flex-direction: column; gap: 20px; }
+  .@-me, .@-them { max-width: 570px; padding: 22px 32px 26px; border-radius: 38px; font-size: 40px; font-weight: 600; line-height: 1.2; } .@-me { align-self: flex-end; background: #2B4478; color: #F0F3FA; border-bottom-right-radius: 10px; transform-origin: 100% 100%; } .@-them { align-self: flex-start; background: #E9E3D4; color: #14100B; border-bottom-left-radius: 10px; transform-origin: 0 100%; font-weight: 800; }
+  #@-dots { display: none; align-self: flex-start; gap: 14px; padding: 26px 34px; border-radius: 40px; background: #232A39; } #@-dots i { width: 20px; height: 20px; border-radius: 50%; background: #A7B1C6; }
+</style>
+<div id="@-phone"><div id="@-bar"></div><div id="@-clock">02:14</div><div id="@-face">D</div><div id="@-who">Dad<div><span id="@-off">last seen 2 years ago</span><span id="@-on" style="opacity: 0; color: #7BE0A4">online</span></div></div><div id="@-list"><div id="@-dots"><i></i><i></i><i></i></div></div></div>
+<script>
+  /* the dark room behind the phone, lit by its screen */
+  const room = () => animate((t) => { darkness('moon'); view(540, 1150, 1.03 + 0.02 * t); chamber({ y: 1240, wall: 'night' }); doorway([890, 1250], 0.92, { glowing: 0.35 }); light([540, 760], 900, 0.95); sink(1120); });
+  /* a message: 'me' or 'them', the text, the second it appears (below 0: it is already there) */
+  const note = (who, text, s) => { const el = document.createElement('div'); el.className = '@-' + who; el.textContent = text; $('#@-list').insertBefore(el, $('#@-dots')); if (s >= 0) { tl.set(el, { display: 'none' }, 0); tl.set(el, { display: 'block' }, s); tl.fromTo(el, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: 'back.out(1.7)', immediateRender: false }, s); } };
+  /* online from this second on. Three dots from one second to another */
+  const status = (word, s) => { $('#@-on').textContent = word; tl.set('#@-off', { opacity: 0 }, Math.max(0, s)); tl.set('#@-on', { opacity: 1 }, Math.max(0, s)); };
+  const dots = (a, b) => { tl.set('#@-dots', { display: 'flex' }, a); if (b < DUR) tl.set('#@-dots', { display: 'none' }, b); animate((t) => document.querySelectorAll('#@-dots i').forEach((el, i) => { el.style.transform = `translateY(${-12 * Math.max(0, sin((t - a) * 7 - i * 0.9))}px)`; })); };
+</script>

@@ -1,0 +1,5 @@
+// The app is invented. Rebuild your own screen in scenes/parts/phone.html, or put a screenshot in assets/.
+# tap
+One habit.|*One tap.*
+# grow
+Do it daily|_and watch it grow._

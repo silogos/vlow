@@ -1,0 +1,13 @@
+// Spanish. One card per scene; copy a scene for another word. Leave a moment to guess before the card turns.
+# sol
+Sol.
+(pause 0.5)
+*The sun.*
+# luna
+Luna.
+(pause 0.5)
+_The moon._
+# star
+Estrella.
+(pause 0.5)
+*The star.*

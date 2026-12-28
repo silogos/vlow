@@ -1,0 +1,7 @@
+// The mug is a sample. For your own product: build it in scenes/parts/product.html, load a GLB (vlow-blender-live), or use photos.
+# meet
+Meet|*the mug.*
+# parts
+A big handle.|_A flat lid._
+# end
+Coffee|*not included.*

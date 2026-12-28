@@ -1,0 +1,28 @@
+{
+  "about": "A picture book page.",
+  "format": "vertical",
+  "font": "Nunito",
+  "font_code": "JetBrains Mono",
+  "radius": 24,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFF7E6",
+    "card": "#FFFDF8",
+    "tile": "#F4F2EE",
+    "code": "#F0EEEA",
+    "line": "#D0CABF",
+    "text": "#2A2A33",
+    "text-2": "#5F5D60",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#C2410C",
+    "accent-1-text": "#B63D0B",
+    "accent-1-background": "#F6E3D7",
+    "accent-2": "#1D6FB8",
+    "accent-2-text": "#1B68AD",
+    "accent-2-background": "#DFE9EF"
+  }
+}

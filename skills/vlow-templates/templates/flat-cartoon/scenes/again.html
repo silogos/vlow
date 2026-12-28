@@ -1,0 +1,6 @@
+<part name="cast">
+<sfx name="pop" at="at('Again')"><sfx name="pop" at="at('And')"><sfx name="pop" at="at('again') + 0.2">
+<script>
+  const spots = [[250, 900], [820, 860], [520, 760], [200, 1180], [880, 1150], [330, 1040], [740, 1010]];
+  animate((t) => { sky('#FFD8D0'); ground(1330, '#E9B98A'); lea.act(t, [[0, 'scared'], [at('And'), 'dizzy']]); spots.forEach(([x, y], i) => bubble('How?', [x, y + 6 * sin(t * 6 + i)], { k: linear(t, 0.1 + i * 0.24, 0.3), size: 54 + 10 * (i % 3) })); });
+</script>

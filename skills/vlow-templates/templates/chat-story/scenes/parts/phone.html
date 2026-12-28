@@ -1,0 +1,27 @@
+<style>
+  #@-subtitle { display: none; }
+  #@-top { position: absolute; left: 0; top: 0; width: 1080px; height: 440px; background: var(--card); border-bottom: 3px solid var(--line); }
+  #@-face { position: absolute; left: 90px; top: 296px; width: 116px; height: 116px; border-radius: 50%; background: var(--accent-2); color: var(--on-accent-2); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 60px; }
+  #@-name { position: absolute; left: 236px; top: 300px; font-weight: 800; font-size: 54px; line-height: 1.1; }
+  #@-name small { display: block; font-weight: 600; font-size: 40px; color: var(--accent-1-text); }
+  #@-list { position: absolute; left: 84px; top: 480px; width: 844px; display: flex; flex-direction: column; gap: 24px; }
+  .@-them, .@-me { max-width: 780px; padding: 24px 40px 28px; border-radius: 48px; font-weight: 700; font-size: 58px; line-height: 1.15; opacity: 0; }
+  .@-them { align-self: flex-start; background: var(--card); border-bottom-left-radius: 12px; transform-origin: 0 100%; }
+  .@-me { align-self: flex-end; background: var(--accent-1); color: var(--on-accent-1); border-bottom-right-radius: 12px; transform-origin: 100% 100%; }
+  #@-typing { position: absolute; left: 84px; padding: 34px 44px; border-radius: 52px; background: var(--card); display: flex; gap: 16px; opacity: 0; }
+  #@-typing i { width: 24px; height: 24px; border-radius: 50%; background: var(--text-2); }
+</style>
+<div id="@-top"></div><div id="@-face">S</div><div id="@-name">Sam<small>online</small></div>
+<div id="@-list"></div>
+<div id="@-typing"><i></i><i></i><i></i></div>
+<script>
+  /* message('them' or 'me', text, second). typing(from, to, top): three dots while the other one writes */
+  const message = (who, content, t) => {
+    const el = document.createElement('div'); el.className = '@-' + who; el.innerHTML = content; $('#@-list').append(el);
+    tl.fromTo(el, { opacity: 0, scale: 0.6, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.26, ease: 'back.out(1.8)' }, Math.max(0, t)); return el;
+  };
+  const typing = (t0, t1, top) => {
+    tl.set('#@-typing', { top, opacity: 1 }, t0); tl.set('#@-typing', { opacity: 0 }, t1);
+    document.querySelectorAll('#@-typing i').forEach((dot, i) => { for (let t = t0 + i * 0.13; t < t1 - 0.3; t += 0.6) { tl.to(dot, { y: -14, duration: 0.15, yoyo: true, repeat: 1 }, t); } });
+  };
+</script>

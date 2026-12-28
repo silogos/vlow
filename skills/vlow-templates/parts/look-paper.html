@@ -1,0 +1,15 @@
+<!-- Paper cut-outs: coloured paper cut with scissors, laid on top of each other, moved by hand picture by picture. -->
+<part name="drawing">
+<script>
+  Object.assign(look, {
+    steps: 10, paint: { ink: '#2B2620' },
+    object: (list) => list.forEach((op) => {
+      if (op.kind === 'words') return detail(op);
+      if (op.kind !== 'shape') return detail(op);
+      const oval = op.points.length > 13 && op.points.length < 30, cut = op.soft && oval ? op.points.filter((_, i) => i % 2 === 0) : op.points, p = shaky(cut, true, 1.6, op.seed);
+      ink.save(); ink.shadowColor = 'rgba(40,25,10,0.42)'; ink.shadowBlur = 14; ink.shadowOffsetX = 5; ink.shadowOffsetY = 10; trace(p, true, op.soft && !oval); fill(color(op.color)); ink.restore();
+      trace(p, true, op.soft && !oval); stroke(shade(op.color, 0.38), 3);
+    }),
+    end: () => grain(0.16, 'multiply'),
+  });
+</script>

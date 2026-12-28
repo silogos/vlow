@@ -1,0 +1,7 @@
+// Say your honest opinion; people will answer. S is the best row.
+# start
+Let me rank|*your snacks.*
+# rank
+Pizza?|*S tier.*|An apple?|_Solid A._|Cake for breakfast?|*S again.*
+# last
+And yours?|_Write it below._

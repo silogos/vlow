@@ -1,0 +1,68 @@
+<!-- Block world in 3D: toy figures and things built from boxes. It understands the same commands as the 2D looks: Actor, thing, ground, sky, view, bubble, burst, confetti.
+     Positions are the same pixels of the picture; each one is put on the ground, as far away as it looks. Usage: the vlow-templates skill. -->
+<part name="three">
+<part name="three-blocks">
+<part name="acting">
+<part name="bricks">
+<part name="signs">
+<script>
+  Object.entries({ 'accent-1': C.accent1, 'accent-2': C.accent2, ink: '#15181F', skin2: '#B9774C', skin3: '#7A4A2E', yellow: '#FFC93C', green: '#35A257', wood: '#BE8550', dark: '#2B3140', sand: '#EFD29A', water: '#4BA3E3', night: '#1B2347', metal: '#C3CBD6', glass: '#BFE9FA', street: '#5B6473', paper: '#FFFFFF' }).forEach(([k, v]) => { COLORS[k] = COLORS[k] || v; });
+  const TILT = rad(12), HIGH = 3.7, SPREAD = 18 / 35, UNIT = 203;
+  let used = {}, slabs = 0;
+  const ray = ([x, y]) => { const u = (x - 540) / 960 * SPREAD, v = (960 - y) / 960 * SPREAD; return [u, cos(TILT) + v * sin(TILT), v * cos(TILT) - sin(TILT)]; };
+  const depth = (y) => HIGH / Math.max(0.04, -ray([540, y])[2]), BACK = depth(1330) * ray([540, 1330])[1];
+  /* a pixel of the picture -> { p: world position, s: scale there }. far: a distance for things in the air */
+  const world3 = (at, far) => { const q = onPage(at), r = ray(q), k = far || depth(q[1]); return { p: [r[0] * k, r[1] * k - BACK, far ? HIGH + r[2] * k : 0], s: k * SPREAD * UNIT / 960 * lens[2] }; };
+  setup({ sky: 'sky', direction: [46, 0, 30], range: 17 });
+  const shelf = {}; /* everything built so far */
+  const take = (key, make) => { used[key] = (used[key] || 0) + 1; const id = key + '#' + used[key]; const o = shelf[id] || (shelf[id] = make()); show(o.o, true); return o; };
+  stage.before.push(() => { used = {}; slabs = 0; overlay = []; lens = [540, 960, 1]; Object.values(shelf).forEach((x) => show(x.o, false)); aim([0, -BACK, HIGH], [0, -BACK + 10 * cos(TILT), HIGH - 10 * sin(TILT)], 35); });
+  const view = (x = 540, y = 960, zoom = 1) => { lens = [x, y, zoom]; };
+  let behind = '';
+  const sky = (top = 'sky') => { if (top !== behind) { behind = top; const h = COLORS[top] || top; if (h[0] === '#') legible([1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16))); } const c = new THREE.Color(COLORS[top] || top), dark = c.r + c.g + c.b < 0.6; mood({ sky: top, ambient: dark ? 0.55 : 1, sun: dark ? 1.5 : 3.2 }); };
+  const ground = (y, color = 'grass', bumps = 0) => {
+    const far = depth(y), n = slabs++, o = take('ground|' + color + (bumps ? '|hill' : ''), () => { const g = pivot(); box([70, 60, 1], [0, -30, -0.5], color, g, 0.05, 0); if (!bumps) box([26, 11, 0.02], [0, -5.6, 0], color, g, 0, 0.5); else for (let i = 0; i < 9; i++) box([7, 3, 1.4], [-28 + i * 7, -1.2, -0.45 + rand(i) * 0.35], color, g, 0.2); return { o: g }; });
+    place(o.o, [bumps ? 0 : -(((lens[0] - 540) / UNIT) % 0.5), ray([540, y])[1] * far - BACK, n * 0.012 - 0.03]);
+  };
+
+  /* ---------- characters ---------- */
+  class Actor {
+    constructor(options = {}) {
+      Object.assign(this, { at: [540, 1400], size: 1, shirt: 'accent-1', pants: 'jeans', skin: 'skin', hair: 'hair', cut: 'short', extra: [], roll: 0, hands: [[0, 0], [0, 0]] }, options);
+      this.seed = Actor.made = (Actor.made || 0) + 1; const has = (x) => this.extra.includes(x), covered = ['cap', 'helmet', 'chef'].some(has);
+      const q = this.person = new Person({ skin: this.skin, shirt: this.shirt, pants: this.pants, hair: this.cut === 'bald' || covered ? undefined : this.hair, hat: has('cap') ? this.hat || 'red' : has('helmet') ? this.hat || 'yellow' : undefined }), h = q.head;
+      if (this.cut === 'long') { box([0.92, 0.3, 1.1], [0, 0.34, 0.2], this.hair, h, 0.08); SIDES.forEach((k) => box([0.16, 0.6, 0.8], [k * 0.42, 0.06, 0.32], this.hair, h, 0.06)); } if (this.cut === 'bun') box([0.36, 0.36, 0.3], [0, 0.1, 1.05], this.hair, h, 0.1);
+      if (covered && this.cut !== 'bald') box([0.8, 0.2, 0.42], [0, 0.32, 0.46], this.hair, h);
+      if (has('chef')) { box([0.74, 0.7, 0.3], [0, 0, 0.84], 'white', h); box([0.94, 0.88, 0.42], [0, 0, 1.14], 'white', h, 0.18); } if (has('crown')) { box([0.8, 0.74, 0.2], [0, 0, 0.98], 'yellow', h, 0.02); [-0.32, 0, 0.32].forEach((x) => box([0.14, 0.1, 0.24], [x, -0.32, 1.16], 'yellow', h, 0.02)); } if (has('party')) [0.5, 0.36, 0.2].forEach((w, i) => box([w, w, 0.24], [0, 0, 0.98 + i * 0.22], i % 2 ? 'yellow' : 'pink', h));
+      if (has('glasses')) { SIDES.forEach((k) => { [[0, 0.13, 0.3, 0.05], [0, -0.13, 0.3, 0.05], [0.13, 0, 0.05, 0.3], [-0.13, 0, 0.05, 0.3]].forEach(([x, z, w, d]) => box([w, 0.05, d], [k * 0.17 + x, -0.42, 0.46 + z], 'black', h, 0.01)); }); } if (has('beard')) box([0.62, 0.1, 0.24], [0, -0.35, 0.08], this.hair, h); if (has('tie')) box([0.16, 0.05, 0.6], [0, -0.28, 0.62], this.tie || 'red', q.body); if (has('cape')) this.cape = box([1.1, 0.06, 1.6], [0, 0.4, 0.2], this.cape || 'red', q.body);
+      shelf['actor' + this.seed] = { o: q.o };
+    }
+    act(t, list, k = 1) {
+      const { pose: p, spot } = staged(t, list, this), q = this.person, w = world3(spot), s = w.s * this.size * 0.92, f = p.side;
+      if (k <= 0) return this; show(q.o, true); this.spot = spot;
+      const n = k < 1 ? Math.max(0.01, 1 - exp(-6 * k) * cos(11 * k)) : 1, fold = p.bend.map((b) => clamp(-b / 160)), sit = clamp((p.legs[0] + p.legs[1]) / 172 - 0.5) * 2;
+      q.pose({ body: [p.lean, 0, 0], head: [-p.look[1] * -1.4, 0, 0], arms: p.arms.map((a, i) => a + p.fold[i] * 0.5 + 112 * fold[i]), spread: p.spread.map((a, i) => (a + Math.max(0, p.bend[i]) * 0.45) * (1 - fold[i]) - 16 * fold[i]), legs: p.legs.map((a, i) => a - p.knees[i] * 0.45 * (1 - sit)), hips: 1 - 0.62 * sit });
+      q.head.rotation.y = rad(p.tilt); place(resize(q.o, s * n), [w.p[0], w.p[1], w.p[2] + p.lift / UNIT * s]); rotate(q.o, 0, p.roll * f + this.roll, f * p.turn * 72);
+      if (this.cape) this.cape.rotation.x = rad(-14 - 10 * abs(sin(t * 9)) * p.turn);
+      const talk = p.mouth === 'talk' ? (typeof loud === 'function' ? loud(t) : 0.5) > 0.3 : false; q.face.set(p.mouth === 'talk' ? (talk ? 'o' : 'smile') : p.mouth === 'grin' ? 'smile' : p.mouth, p.open, p.brows * 1.6, [p.look[0] * 0.006, -p.look[1] * 0.006]);
+      this.hands = q.arms.map((a) => { a.updateWorldMatrix(true, false); const v = new THREE.Vector3(0, 0, -0.95).applyMatrix4(a.matrixWorld); return toScreen([v.x, v.y, v.z]); }); q.head.updateWorldMatrix(true, false);
+      const v = new THREE.Vector3(0, 0, 1.15).applyMatrix4(q.head.matrixWorld); this.top = toScreen([v.x, v.y, v.z]); this.middle = [spot[0], spot[1] - 290 * this.size];
+      return this;
+    }
+  }
+
+  const THINGS = BRICKS;
+  const thing = (name, at, size = 1, o = {}) => {
+    if (!THINGS[name]) throw new Error('The block world has no "' + name + '" yet. It has: ' + Object.keys(THINGS).join(', ') + '. Add it as boxes in scenes/parts, with THINGS.' + name + ' = ...');
+    const k = o.k ?? 1; if (k <= 0) return;
+    const item = take([name, o.color, o.text, o.roof, o.floors, o.on !== undefined && !!(o.on || name === 'rocket')].join('|'), () => {
+      const g = pivot(); THINGS[name](o).forEach((b) => { if (b.text !== undefined) { if (b.text) text(b.text, b.size / UNIT, [0, -(b.forward + 2) / UNIT, -b.y / UNIT], b.color || 'white', g, undefined, (b.wide || 9999) / UNIT); return; } const [x, y, w, h, c, d = 60, f = 0, r = 4] = b; box([w / UNIT, d / UNIT, h / UNIT], [(x + w / 2) / UNIT, -f / UNIT, -(y + h / 2) / UNIT], c === 'photon' ? material('photon', 0.6) : c, g, r / UNIT + 0.02); }); return { o: g };
+    });
+    const air = SKYWARD.includes(name) ? 34 : onPage(at)[1] < 1000 ? 9 : 0, w = world3(at, air), n = k < 1 ? Math.max(0.01, 1 - exp(-6 * k) * cos(11 * k)) : 1;
+    rotate(place(resize(item.o, w.s * size * n), w.p), 0, o.turn || 0, (o.flip ? 180 : 0) + (o.face || 0));
+  };
+</script>
+<script>
+  /* the extra commands of the 3D looks, so their videos can wear this look too: no turning camera, and a place in the world becomes a place on the page */
+  const orbit = () => {}, sharp = () => {}, put = (name, [x, y, z = 0], size = 1, o = {}) => thing(name, [540 + x * 203, 1450 - y * 75 - z * 203], size, o);
+</script>

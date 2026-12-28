@@ -1,0 +1,8 @@
+<part name="cast">
+<script>
+  animate((t) => {
+    object([540, 1400], 1, inked(t, 0, 0.5), () => mark([[-420, 0], [420, 0]], 12, 'dark'));
+    [0, 1, 2, 3].forEach((i) => object([220 + i * 210, 1394], 1, inked(t, at('steps') + i * 0.32, 0.32), () => rect(-70, -110 - i * 140, 140, 110 + i * 140, i === 3 ? 'accent-1' : 'accent-2')));
+    thing('plant', [850, 866], 0.75, { k: inked(t, at('growing'), 0.7), color: 'red' }); thing('clock', [260, 860], 0.95, { k: inked(t, at('time'), 0.7) });
+  });
+</script>

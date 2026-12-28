@@ -45,7 +45,7 @@ Use `vlow-blender` for what only a real render can show. For technical line draw
 | Changing objects | `place(o, [x, y, z])`, `rotate(o, x, y, z)` in degrees, `resize(o, s)`, `show(o, yes)` |
 | Materials | a theme colour (`C.accent1`), `#RRGGBB`, or a name in `COLORS`; `material(colour, glow)` for glowing ones. Changing glow: `const m = material(colour, 0, 'name')`, then `m.emissiveIntensity = n` |
 | HTML text | `follow('#id', object, [dx, dy])` makes an element follow an object, or a function that gives a point; `toScreen(point)` gives its position in the picture |
-| Others | `rand(i)` replaces `Math.random`; `AREA` is the size of the picture area; `world`, `camera` and `THREE` for anything not listed. `renderer` is shared by all 3D scenes of the video: put its settings in `stage.look`, such as `stage.look.toneMappingExposure = 1.2` |
+| Others | `rand(i)` replaces `Math.random`; `AREA` is the size of the picture area, or of the whole video when the part stands inside `<full>`; `world`, `camera` and `THREE` for anything not listed. `renderer` is shared by all 3D scenes of the video: put its settings in `stage.look`, such as `stage.look.toneMappingExposure = 1.2` |
 
 x goes right, y away from the camera, z up, the same as Blender.
 

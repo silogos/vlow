@@ -1,0 +1,28 @@
+{
+  "about": "A quiet room with afternoon light.",
+  "format": "vertical",
+  "font": "Playfair Display",
+  "font_code": "JetBrains Mono",
+  "radius": 28,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#EFE6D8",
+    "card": "#F9F5EF",
+    "tile": "#E4DACD",
+    "code": "#E0D7C9",
+    "line": "#C6BCAE",
+    "text": "#33261B",
+    "text-2": "#594C41",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#A8481C",
+    "accent-1-text": "#93421C",
+    "accent-1-background": "#E6D1C0",
+    "accent-2": "#2F6D62",
+    "accent-2-text": "#306358",
+    "accent-2-background": "#D6D6C9"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "vertical": {
+    "picture": {"left": 0, "top": 0, "scale": 1},
+    "subtitle": {"left": 192, "top": 290, "width": 696, "height": 290, "size": 84, "align": "center"}
+  },
+  "landscape": {
+    "picture": {"left": 1160, "top": 0, "scale": 0.5625},
+    "subtitle": {"left": 130, "top": 300, "width": 930, "height": 480, "size": 120}
+  },
+  "square": {
+    "picture": {"left": 472, "top": 0, "scale": 0.5625},
+    "subtitle": {"left": 40, "top": 330, "width": 400, "height": 420, "size": 70}
+  }
+}

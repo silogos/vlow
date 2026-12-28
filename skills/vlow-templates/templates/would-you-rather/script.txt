@@ -1,0 +1,6 @@
+// Two choices that are both good, or both bad. Then ask why.
+# choose
+Would you rather|*fly*|or be _invisible?_
+(pause 3.4)
+# why
+Now tell me|*why.*

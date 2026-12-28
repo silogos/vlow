@@ -1,0 +1,12 @@
+// A rule, someone who breaks it, and the answer. Made for a series: change the rule and the part number in the first and the last scene. If you present a belief as real, check where it comes from.
+# rule
+*Never sweep* at night.
+(pause 0.4)
+# she
+She did it|_anyway._
+(pause 0.3)
+# answer
+Out in the hall,|something *swept back.*
+(pause 0.5)
+# more
+_To be continued._

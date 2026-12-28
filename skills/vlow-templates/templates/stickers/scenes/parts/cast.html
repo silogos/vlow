@@ -1,0 +1,5 @@
+<part name="look">
+<script>
+  /* put down with a slap: big and turned at first, then flat on the page */
+  const stick = (t, t0, name, [x, y], size, turn = 0, o = {}) => { const n = linear(t, t0, 0.16); if (n > 0) thing(name, [x, y], size * (1.5 - 0.5 * n), { ...o, turn: turn + 14 * (1 - n) + 1.5 * sin(t * 2 + x) }); };
+</script>

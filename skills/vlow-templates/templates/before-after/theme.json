@@ -1,0 +1,28 @@
+{
+  "about": "A room, dull and then bright.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 22,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFF0DA",
+    "card": "#FFFAF4",
+    "tile": "#F4EFE9",
+    "code": "#F0EBE5",
+    "line": "#D1C2AF",
+    "text": "#2C2118",
+    "text-2": "#615548",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#B4481C",
+    "accent-1-text": "#A9441A",
+    "accent-1-background": "#F4E1D6",
+    "accent-2": "#1E6A50",
+    "accent-2-text": "#1E6A50",
+    "accent-2-background": "#E0E6DD"
+  }
+}

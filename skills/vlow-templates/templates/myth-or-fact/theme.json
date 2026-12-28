@@ -1,0 +1,28 @@
+{
+  "about": "Night sky and white stamps.",
+  "format": "vertical",
+  "font": "Montserrat",
+  "font_code": "JetBrains Mono",
+  "radius": 24,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#0B1230",
+    "card": "#212743",
+    "tile": "#2C324C",
+    "code": "#313650",
+    "line": "#41465E",
+    "text": "#FFFFFF",
+    "text-2": "#C2C4CB",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#FFD23F",
+    "accent-1-text": "#FFD23F",
+    "accent-1-background": "#403F42",
+    "accent-2": "#8BE0FF",
+    "accent-2-text": "#8BE0FF",
+    "accent-2-background": "#30415D"
+  }
+}

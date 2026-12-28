@@ -1,0 +1,6 @@
+<part name="board">
+<sfx name="tap" at="at('cake')">
+<script>
+  tl.set('#crime-s1, #crime-s2', { strokeDashoffset: 760 }, 0); tl.fromTo('#crime-wall', { scale: 2.1, transformOrigin: '540px 560px' }, { scale: 1.9, duration: DUR, ease: 'none' }, 0); tl.set('.crime-who', { opacity: 0 }, 0); animate((t) => evidence(t, 0));
+</script>
+<style>#crime-wall { transform-origin: 540px 560px; }</style>

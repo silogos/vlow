@@ -1,0 +1,21 @@
+<style>
+  #@-cork { position: absolute; inset: 0; background: #C28C58; background-image: radial-gradient(#A8743F 2px, transparent 3px), radial-gradient(#D7A673 2px, transparent 3px); background-size: 34px 34px, 26px 26px; background-position: 0 0, 13px 17px; }
+  .@-photo { position: absolute; width: 288px; height: 338px; background: #FFFDF6; box-shadow: 0 14px 26px rgba(50, 25, 5, 0.4); } .@-photo i { position: absolute; left: 17px; top: 17px; width: 254px; height: 240px; } .@-photo b { position: absolute; left: 0; top: 268px; width: 288px; text-align: center; font-weight: 800; font-size: 44px; color: #2B211A; }
+  #@-strings { position: absolute; inset: 0; z-index: 3; } .@-cross { position: absolute; z-index: 4; width: 230px; height: 230px; opacity: 0; }
+  #@-wall { position: absolute; inset: 0; }
+  /* papers without words, where the apps put their own texts */
+  .@-note { position: absolute; background: #F6EBC4 repeating-linear-gradient(transparent 0 30px, #C9B98A 30px 34px); box-shadow: 0 12px 22px rgba(50, 25, 5, 0.35); }
+</style>
+<div id="@-wall" data-layout-allow-overflow>
+  <div id="@-cork"></div>
+  <div class="@-photo" style="left: 396px; top: 545px; transform: rotate(-2deg)"><i style="background: #FBD9E1"></i><b>the cake</b></div>
+  <div class="@-photo @-who" style="left: 130px; top: 892px; transform: rotate(3deg)"><i style="background: #D7E8D2"></i><b>the dog</b></div>
+  <div class="@-photo @-who" style="left: 610px; top: 872px; transform: rotate(-4deg)"><i style="background: #D3E1F0"></i><b>the robot</b></div>
+  <div class="@-note" style="left: 90px; top: 1350px; width: 330px; height: 250px; transform: rotate(-5deg)"></div><div class="@-note" style="left: 480px; top: 1420px; width: 250px; height: 330px; transform: rotate(3deg); background-color: #E4EEF2"></div><div class="@-note" style="left: 770px; top: 1330px; width: 240px; height: 230px; transform: rotate(7deg)"></div>
+  <part name="look-flat">
+  <svg id="@-strings" viewBox="0 0 1080 1920" fill="none" stroke="#C8202B" stroke-width="10"><path id="@-s1" d="M540 560 L278 906" stroke-dasharray="760"/><path id="@-s2" d="M540 560 L750 886" stroke-dasharray="760"/><circle cx="540" cy="560" r="18" fill="#C8202B"/></svg>
+</div>
+<script>
+  /* k: 0 only the cake, 1 the two suspects as well */
+  const evidence = (t, k = 1) => { thing('cake', [540, 788], 0.68, { turn: -2 }); thing('dog', [275, 1136], 0.61, { turn: 3, k }); thing('robot', [755, 1122], 0.52, { turn: -4, k }); };
+</script>

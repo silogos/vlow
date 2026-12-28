@@ -1,0 +1,15 @@
+<!-- A dollhouse with four rooms. room(0 left or 1 right, 0 below or 1 above, thing, [x, y], size): a thing in a room. visit(x, z, distance, turn): the camera. Another look: change the next line. -->
+<part name="look-cartoon">
+<script>
+  setup({ direction: [30, 0, 26], range: 7 });
+  const W3 = 2.3, H3 = 1.9, D3 = 1.9, rooms3 = [['#F2B5A0', 0, 0], ['#A9CFC0', 1, 0], ['#A9B8E3', 0, 1], ['#F1D18A', 1, 1]];
+  const shell4 = () => take('shell', () => ({ o: build('shell', [...rooms3.flatMap(([c, i, j]) => [S.box([(i - 0.5) * W3, D3 / 2, (j + 0.5) * H3], [W3, 0.08, H3], c, { corner: 0.01 }), S.box([(i - 0.5) * W3, 0, j * H3 + 0.04], [W3, D3, 0.08], 'wood', { corner: 0.02 }), S.box([(i - 0.5) * W3, D3 / 2 - 0.05, j * H3 + 0.16], [W3, 0.05, 0.14], 'white', { corner: 0.01 })]), ...[-1, 0, 1].map((i) => S.box([i * W3, 0, H3], [0.1, D3 + 0.1, H3 * 2], 'cream', { corner: 0.02 })), S.box([0, 0, 2 * H3 + 0.03], [2 * W3 + 0.1, D3 + 0.1, 0.1], 'cream', { corner: 0.02 }),
+    S.plate([[-W3 - 0.35, 2 * H3 + 0.02], [0, 2 * H3 + 1.35], [W3 + 0.35, 2 * H3 + 0.02], [W3 + 0.05, 2 * H3], [0, 2 * H3 + 1.12], [-W3 - 0.05, 2 * H3]], D3 + 0.35, 'accent-1', { corner: 0.03 }), S.plate([[-W3, 2 * H3 + 0.06], [0, 2 * H3 + 1.13], [W3, 2 * H3 + 0.06]], 0.1, 'cream', { at: [0, D3 / 2 - 0.1, 0] }), S.box([1.4, 0.3, 2 * H3 + 0.95], [0.34, 0.34, 0.8], 'brown2')]) }));
+  const room = (i, j, name, [x, y], size, o = {}) => put(name, [(i - 0.5) * W3 + x, y, j * H3 + 0.08 + (o.z || 0)], size, o);
+  const visit = (x, z, d, turn) => { const a = rad(turn), y = MIDDLE[1]; aim([x + d * sin(a), y - d * cos(a), z + d * 0.1], [x, y, z + d * 0.06], 35); stage.light([x, y, z]); focus3 = [x, y - 0.3, z]; };
+  const papa = new Actor({ shirt: 'accent-2', extra: ['chef'] }), home = (t, plan = 99) => {
+    orbit(0); sky('#F7C59A', '#FCE6CB'); ground(1330, 'grass'); place(shell4().o, [0, MIDDLE[1], 0]);
+    room(0, 1, 'bed', [0, 0.1], 0.72); room(0, 1, 'cat', [0.25, -0.35], 0.5, { pose: 'sleep', t, z: 0.36 }); room(0, 1, 'lamp', [-0.85, 0.5], 0.5, { on: true, color: 'yellow' }); room(1, 1, 'sofa', [0, 0.35], 0.62, { color: 'red' }); room(1, 1, 'plant', [0.85, 0.4], 0.45);
+    room(0, 0, 'tv', [0.1, 0.5], 0.62); room(0, 0, 'ball', [-0.6, -0.2], 0.35); room(1, 0, 'desk', [0.35, 0.15], 0.55); room(1, 0, 'cake', [0.35, 0], 0.34, { z: 0.62 }); room(1, 0, 'dog', [0.72, -0.55], 0.42, { t, face: -30 });
+    papa.act(t, [[0, 'stand'], [plan, 'idea']]); papa.o.scale.setScalar(0.5); papa.o.position.set(0.62, MIDDLE[1] - 0.3, 0.08); };
+</script>

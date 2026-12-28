@@ -1,0 +1,28 @@
+{
+  "about": "A paper map.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 16,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#8CCBE0",
+    "card": "#DCEFF6",
+    "tile": "#D2E5EC",
+    "code": "#CFE1E8",
+    "line": "#74A8BA",
+    "text": "#1E2A33",
+    "text-2": "#3A525E",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#9E1F16",
+    "accent-1-text": "#951D15",
+    "accent-1-background": "#D3D2D7",
+    "accent-2": "#14507A",
+    "accent-2-text": "#14507A",
+    "accent-2-background": "#C0D9E5"
+  }
+}

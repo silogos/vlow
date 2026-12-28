@@ -1,0 +1,14 @@
+<style>
+  #@-stage { position: absolute; inset: 0; } #@-stage > div { position: absolute; }
+  #@-back { left: 110px; top: 1080px; width: 860px; height: 560px; border-radius: 22px; background: #B5524A; }
+  #@-card { left: 160px; top: 1100px; width: 760px; height: 820px; border-radius: 26px; background: #FFFDF7; box-shadow: 0 10px 30px rgba(70, 20, 20, 0.25); text-align: center; color: #4A1F2B; } #@-card b { position: absolute; left: 0; width: 760px; font-family: 'Playfair Display'; font-weight: 900; font-size: 110px; line-height: 1; } #@-card span { position: absolute; left: 0; width: 760px; font-weight: 700; font-size: 54px; line-height: 1; }
+  #@-front { left: 110px; top: 1080px; width: 860px; height: 560px; border-radius: 22px; background: #D8695F; clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); } #@-front2 { left: 110px; top: 1080px; width: 860px; height: 560px; border-radius: 22px; background: #E27C71; clip-path: polygon(0 100%, 50% 46%, 100% 100%); }
+  #@-flap { left: 110px; top: 1080px; width: 860px; height: 360px; background: #C95A51; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; }
+  #@-seal { left: 470px; top: 1330px; width: 140px; height: 140px; border-radius: 50%; background: #F2C14E; }
+</style>
+<div id="@-stage"><div id="@-back"></div><div id="@-card"><b style="top: 90px">Party!</b><svg style="position: absolute; left: 330px; top: 240px" width="100" height="90" viewBox="0 0 100 90"><path d="M50 86 C-20 40 10 0 50 26 C90 0 120 40 50 86Z" fill="#D8695F"/></svg><span id="@-when" style="top: 375px">Saturday, 7 pm</span><span style="top: 460px">12 Garden Street</span></div><div id="@-front"></div><div id="@-front2"></div><div id="@-flap"></div><div id="@-seal"></div></div>
+<part name="look-flat">
+<script>
+  /* how far the card is out, in pixels */
+  const OUT = -500;
+</script>

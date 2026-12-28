@@ -1,0 +1,19 @@
+<!-- Wax crayon: like a child's drawing. Coloured outlines, scribbled in, with paper showing through. -->
+<part name="drawing">
+<script>
+  const scribble = (op, gap, width, alpha) => {
+    const [x, y, w, h] = bounds(op.points), r = Math.hypot(w, h) / 2 + 20, tilt = rad(-38 + 16 * rand(op.seed)), n = Math.ceil(2 * r / gap), points = [];
+    for (let i = 0; i <= n; i++) { const a = -r + i * gap + (rand(op.seed + i) - 0.5) * gap * 0.7, s = i % 2 ? r : -r; points.push([s, a], [s, a + gap * 0.5]); }
+    ink.save(); ink.clip(); ink.translate(x + w / 2, y + h / 2); ink.rotate(tilt); ink.globalAlpha = alpha; trace(points, false); stroke(color(op.color), width); ink.restore();
+  };
+  Object.assign(look, {
+    boil: 5, wax: 0.55, sky: (top) => { ops = []; shape([[-40, -40], [1120, -40], [1120, 1930], [-40, 1930]], top); const op = { ...ops.pop(), seed: 3 }; trace(op.points); scribble(op, 46, 30, 0.35); },
+    object: (list) => list.forEach((op) => {
+      if (op.kind !== 'shape') return detail(op, 3);
+      const p = shaky(op.points, true, 6, op.seed), c = color(op.color), light = channels(op.color).every((v) => v > 215);
+      trace(p, true, op.soft); fill(light ? c : veil('paper', 0.9)); trace(p, true, op.soft); if (!light) scribble(op, 13, 11, 0.92);
+      if (!op.inner) { trace(p, true, op.soft); stroke(light ? color('gray') : shade(op.color, -0.28), op.line * 1.15); }
+    }),
+    end: () => grain(look.wax),
+  });
+</script>

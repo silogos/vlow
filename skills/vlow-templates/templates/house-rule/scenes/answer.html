@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="whoosh" at="at('swept') - 0.1" volume="0.5"><sfx name="crickets" at="0" volume="0.3">
+<script>
+  animate((t) => { darkness('moon'); const n = smooth(t, 0.1, at('something')), s = sin((t - at('swept')) * 5) * linear(t, at('something'), 0.3), out = smooth(t, at('something') - 0.1, 0.6); view(560, 1100, 1.03 + 0.03 * t); chamber({ y: 1090, wall: 'night' }); light([250, 360], 950, 1.25); doorway([760, 1100], 1, { open: 0.2 + 0.8 * n, glowing: 0.4, eyes: smooth(t, at('back') - 0.1, 0.3) }); if (out > 0) { broom([880 - 70 * out + 20 * s, 640], [900 - 190 * out + 80 * s, 1130], out); claw([1010, 560], [890 - 70 * out + 20 * s, 700], 0.72, { dir: 165, flip: -1, curl: 0.9, k: out }); } her.draw(t, { at: [300, 760], view: 'side', look: [0.8, 0], open: 1.3, brows: 1, mouth: t > at('swept') ? 'o' : 'flat' }); sink(1110); });
+</script>

@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="pop" at="at('birthday')"><sfx name="chime" at="at('birthday') + 0.1">
+<script>
+  animate((t) => { orbit(-6 + 3 * t); party(t); star3.at = [340, 1550]; star3.act(t, [[0, 'stand'], [at('birthday'), 'cheer']]); thing('cake', [760, 1540], 1.25, { k: linear(t, at('birthday') - 0.1, 0.5) }); confetti(t, at('birthday')); });
+</script>

@@ -1,0 +1,5 @@
+<part name="look">
+<script>
+  const max = new Actor({ at: [300, 1480], size: 0.9, shirt: 'red', cut: 'short' }), pal = new Actor({ at: [780, 1500], size: 0.9, shirt: 'purple', cut: 'bun', skin: 'skin2' });
+  const meadow = (t) => { sky('sky'); thing('cloud', [240 + 20 * t, 760], 0.8); thing('sun', [880, 700], 0.7); ground(1240, 'grass', 80); ground(1340, 'grass'); thing('tree', [930, 1330], 0.75); };
+</script>

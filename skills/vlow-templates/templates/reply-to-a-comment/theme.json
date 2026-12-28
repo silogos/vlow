@@ -1,0 +1,28 @@
+{
+  "about": "A soft room for an answer.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 40,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#E3E8FF",
+    "card": "#F7F8FF",
+    "tile": "#ECEDF5",
+    "code": "#E8E9F1",
+    "line": "#B7BBD2",
+    "text": "#1A1C34",
+    "text-2": "#4C4F67",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#C2255C",
+    "accent-1-text": "#B62356",
+    "accent-1-background": "#F0DAE8",
+    "accent-2": "#4338CA",
+    "accent-2-text": "#4338CA",
+    "accent-2-background": "#DEDDF8"
+  }
+}

@@ -1,0 +1,14 @@
+<style>
+  #@-wood { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #B98B5E 0 214px, #AE8053 214px 220px); }
+  .@-print { position: absolute; width: 600px; height: 676px; background: #FFFEFA; box-shadow: 0 20px 44px rgba(50, 25, 0, 0.4); } .@-print img, .@-print svg { position: absolute; left: 30px; top: 30px; width: 540px; height: 530px; object-fit: cover; } .@-print b { position: absolute; left: 0; top: 588px; width: 600px; text-align: center; font-weight: 700; font-size: 54px; line-height: 1; color: #4A3A2C; }
+</style>
+<div id="@-wood"></div>
+<script>
+  const STAND_IN = {
+    sea: '<rect width="100" height="100" fill="#BFE6F2"/><circle cx="74" cy="26" r="11" fill="#FFD65A"/><rect y="50" width="100" height="26" fill="#3E9CC4"/><path d="M0 72 Q25 64 50 72 T100 72 V100 H0Z" fill="#F2DBA2"/><path d="M36 48 L46 24 V48Z" fill="#FFFFFF"/><path d="M30 50 H56 L51 57 H35Z" fill="#B4452F"/>',
+    rain: '<rect width="100" height="100" fill="#8FA2B5"/><path d="M18 30 a12 12 0 0 1 22 -6 a14 14 0 0 1 26 2 a10 10 0 0 1 12 12 H16Z" fill="#DDE4EB"/><path d="M26 46 l-4 12 M42 46 l-4 12 M58 46 l-4 12 M74 46 l-4 12 M34 62 l-4 12 M66 62 l-4 12" stroke="#DCEBFA" stroke-width="2.4" stroke-linecap="round"/><path d="M30 78 A20 16 0 0 1 70 78Z" fill="#E5484D"/><path d="M50 78 V94" stroke="#4A2E20" stroke-width="2.5"/>',
+    road: '<rect width="100" height="100" fill="#FFC38A"/><circle cx="50" cy="46" r="15" fill="#FFE9A8"/><path d="M0 52 L26 34 L46 52Z" fill="#8A5A7A"/><path d="M54 52 L78 30 L100 52Z" fill="#744A6C"/><rect y="52" width="100" height="48" fill="#5E7F57"/><path d="M46 52 H54 L78 100 H22Z" fill="#4B5160"/><path d="M50 56 V62 M50 68 V78 M50 86 V100" stroke="#FFFFFF" stroke-width="2.4"/>',
+  };
+  /* picture: a file of yours in assets/, or a stand-in: sea, rain, road. x, y: its left top corner */
+  const photo = (picture, name, x, y, turn, t) => { const el = document.createElement('div'); el.className = '@-print'; el.setAttribute('data-layout-allow-occlusion', ''); el.setAttribute('data-layout-allow-overflow', ''); el.style.left = x + 'px'; el.style.top = y + 'px'; el.innerHTML = (STAND_IN[picture] ? '<svg data-layout-allow-overflow viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">' + STAND_IN[picture] + '</svg>' : '<img src="' + picture + '">') + '<b data-layout-allow-overlap>' + name + '</b>'; $('#@-picture').append(el); if (t === undefined) tl.set(el, { rotation: turn }, 0); else tl.fromTo(el, { rotation: turn + 24, scale: 1.7, opacity: 0, y: -200 }, { rotation: turn, scale: 1, opacity: 1, y: 0, duration: 0.32, ease: 'power3.in' }, Math.max(0, t - 0.25)); return el; };
+</script>

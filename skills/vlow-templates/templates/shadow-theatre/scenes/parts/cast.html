@@ -1,0 +1,6 @@
+<part name="look">
+<script>
+  const king = new Actor({ at: [360, 1420], size: 1.1, extra: ['crown', 'cape', 'beard'] }), bare = new Actor({ at: [360, 1420], size: 1.1, extra: ['cape', 'beard'] });
+  const land = () => { ground(1420, 'dark', 40); thing('tree', [960, 1440], 1.25); };
+  const crown = (at, size, turn) => object(at, size, 1, () => shape([[-60, 0], [-72, -70], [-34, -38], [0, -82], [34, -38], [72, -70], [60, 0]], 'dark'), turn);
+</script>

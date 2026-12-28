@@ -1,0 +1,7 @@
+// An invitation in three signs. Put your own place on the last one.
+# city
+The city|is *asleep.*
+# light
+But one light|_stays on._
+# open
+Open|*all night.*

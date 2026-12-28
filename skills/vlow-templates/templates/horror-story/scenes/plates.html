@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="crickets" at="0" volume="0.35"><sfx name="tap" at="at('six') - 0.1"><sfx name="tap" at="at('six') + 0.25" volume="0.7">
+<script>
+  animate((t) => { view(540, 1100, 1 + 0.02 * t); chamber({ y: 1180 }); hanging([830, -200], 430, 1.05, 3 * sin(t * 1.4)); nan.draw(t, { at: [520, 640], turn: 0.35 * sin(t * 0.8), look: [0.2, 0.9], open: 0.75, brows: 0.3 }); table(1010); for (let i = 0; i < 6; i++) plate(130 + 164 * i, 1050, linear(t, 0.15 + i * (at('plates') / 5.5), 0.2)); sink(1110); });
+</script>

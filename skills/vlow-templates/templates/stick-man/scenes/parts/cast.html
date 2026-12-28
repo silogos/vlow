@@ -1,0 +1,8 @@
+<part name="look">
+<script>
+  const bo = new Actor({ at: [330, 1330], size: 1, shirt: 'red', hair: 'dark' });
+  const room = (night) => {
+    ground(1330, night ? 'gray' : 'floor'); thing('window', [250, 1060], 0.95, { color: night ? 'night' : 'sky' });
+    if (night) thing('moon', [290, 880], 0.42);
+  };
+</script>

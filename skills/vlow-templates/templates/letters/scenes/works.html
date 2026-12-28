@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="ding" at="at('works')">
+<script>
+  animate((t) => { const good = t > at('works'); screen(good ? 'OK' : '...', good ? 'green' : 'white'); coder.act(t, [[0, 'stand'], [at('works'), 'cheer'], [at('Nobody'), 'shrug']]); confetti(t, at('works'), 24); });
+</script>

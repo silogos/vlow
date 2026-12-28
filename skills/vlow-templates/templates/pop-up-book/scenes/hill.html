@@ -1,0 +1,6 @@
+<part name="cast">
+<sfx name="whoosh" at="0.1"><sfx name="pop" at="at('house')">
+<script>
+  animate((t) => { orbit(-10 + 4 * t, 15, -0.22 + 0.02 * t); table(); book(linear(t, 0.05, 0.9)); const k = (s) => linear(t, s, 0.7);
+    stand('hills', [0, 1.35], 1, k(0.7)); stand('pine', [-1.6, 0.75], 0.75, k(0.9)); stand('pine', [1.75, 0.85], 0.6, k(1.0)); stand('house', [0.35, 0.35], 1.0, k(at('house') - 0.1)); stand('fence', [0.3, -0.35], 0.6, k(at('house') + 0.15)); });
+</script>

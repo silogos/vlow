@@ -1,0 +1,5 @@
+<part name="look">
+<script>
+  const star3 = new Actor({ at: [340, 1550], shirt: 'accent-2', cut: 'bun', extra: ['party'], pants: 'purple' });
+  const party = (t) => { sky('#FFA9CD', '#FFE3EE'); ground(1330, '#FF9EC4'); [['red', 170, 980], ['yellow', 930, 900], ['blue', 1000, 1120], ['purple', 80, 1180]].forEach(([c, x, y], i) => thing('balloon', [x, y + 14 * sin(t * 2 + i)], 0.95, { color: c, turn: 5 * sin(t * 1.5 + i) })); };
+</script>

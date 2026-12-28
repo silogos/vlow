@@ -1,0 +1,5 @@
+<part name="rows">
+<sfx name="pop" at="at('Pizza')"><sfx name="tap" at="at('S') + 0.3"><sfx name="pop" at="at('apple')"><sfx name="tap" at="at('A') + 0.3"><sfx name="pop" at="at('Cake')"><sfx name="ding" at="at('S', 2) + 0.3">
+<script>
+  animate((t) => { ranked(t, 'burger', 0.72, 1, 0, -1, 0); ranked(t, 'pizza', 0.78, 0, 0, at('Pizza'), at('S')); ranked(t, 'apple', 0.88, 1, 1, at('apple'), at('A')); ranked(t, 'cake', 0.66, 0, 1, at('Cake'), at('S', 2)); });
+</script>

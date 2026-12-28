@@ -1,0 +1,9 @@
+// An old kind of legend with a made-up ending. Change the road, who stands there and what is said at the end; keep the last line very short.
+# road
+Midnight. One road,|_no houses._
+(pause 0.2)
+# wave
+Someone waved.|I *drove on.*
+(pause 0.4)
+# mirror
+Then, from the back seat:|*Thank you.*

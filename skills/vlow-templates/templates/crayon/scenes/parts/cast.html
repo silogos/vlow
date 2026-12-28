@@ -1,0 +1,5 @@
+<part name="look">
+<script>
+  const me = new Actor({ at: [330, 1400], size: 0.72, shirt: 'pink', pants: 'purple', cut: 'bun', hair: 'brown' }), mum = new Actor({ at: [600, 1400], size: 1, shirt: 'orange', cut: 'long' }), dad = new Actor({ at: [860, 1400], size: 1.05, shirt: 'blue', pants: 'dark', extra: ['beard'] });
+  const garden = (t) => { sky('sky'); thing('sun', [880, 760], 0.8, { spin: t * 12 }); thing('cloud', [230 + 12 * t, 740], 0.8); ground(1330, 'grass'); };
+</script>

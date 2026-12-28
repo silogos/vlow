@@ -1,0 +1,7 @@
+// A ballpoint pen, simplified: a real one has a few more parts.
+# whole
+A pen|looks *simple.*
+# parts
+A body,|_an ink tube,_|a spring,|*and a tiny ball.*
+# together
+Together|_they write this._

@@ -1,0 +1,8 @@
+<part name="cast">
+<sfx name="click" at="at('Open')"><sfx name="chime" at="at('all')">
+<script>
+  animate((t) => {
+    object([540, 860], 1, flicker(t, at('Open')), () => { mark([[-400, -150], [400, -150], [440, -110], [440, 110], [400, 150], [-400, 150], [-440, 110], [-440, -110], [-400, -150]], 16, 'accent-2'); words('OPEN', 0, 6, 250, 'accent-1'); });
+    thing('cup', [330, 1430], 1.9, { k: flicker(t, at('all')), hot: t, color: 'orange' }); thing('cat', [770, 1430], 1.5, { k: flicker(t, at('night')), color: 'yellow' }); object([540, 1480], 1, flicker(t, at('all')), () => mark([[-430, 0], [430, 0]], 14, 'green'));
+  });
+</script>

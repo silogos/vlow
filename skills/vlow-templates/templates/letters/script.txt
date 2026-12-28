@@ -1,0 +1,7 @@
+// Every programmer knows this one.
+# broken
+My code|*did not work.*
+# nothing
+I changed|_nothing._
+# works
+Now it works.|*Nobody knows why.*

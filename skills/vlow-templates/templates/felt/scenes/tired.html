@@ -1,0 +1,4 @@
+<part name="cast">
+<script>
+  animate((t) => { night(); const n = smooth(t, at('so'), 0.8); thing('house', [250, 1500], 0.8, { roof: 'pink' }); thing('pine', [860, 1500], 0.85); moon(560, 880 + 70 * n, 1.25, t % 1.6 > 1.2, 14 * n * sin(t * 1.5)); });
+</script>

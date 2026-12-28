@@ -1,0 +1,28 @@
+{
+  "about": "A paper list on a warm table.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 36,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#F6E7CF",
+    "card": "#FFFEFA",
+    "tile": "#F5F3EF",
+    "code": "#F0EFEA",
+    "line": "#CABCA7",
+    "text": "#2F2418",
+    "text-2": "#615546",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#C2401A",
+    "accent-1-text": "#B63C18",
+    "accent-1-background": "#F6E3DB",
+    "accent-2": "#23805A",
+    "accent-2-text": "#207452",
+    "accent-2-background": "#E0ECE4"
+  }
+}

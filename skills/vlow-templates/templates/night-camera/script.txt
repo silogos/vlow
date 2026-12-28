@@ -1,0 +1,9 @@
+// Three moments from one security camera, made up. Change the place, what stands there and what has changed; keep the camera still, so that the viewer finds it.
+# quiet
+Shop camera.|_Two fourteen._
+(pause 0.5)
+# turned
+Two fifteen.|*One turned.*
+(pause 0.5)
+# count
+Two sixteen.|*Count them.*

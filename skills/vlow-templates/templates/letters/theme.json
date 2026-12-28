@@ -1,0 +1,28 @@
+{
+  "about": "An old computer screen.",
+  "format": "vertical",
+  "font": "JetBrains Mono",
+  "font_code": "JetBrains Mono",
+  "radius": 2,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#0A100C",
+    "card": "#202622",
+    "tile": "#29312C",
+    "code": "#2D3530",
+    "line": "#38453C",
+    "text": "#DCFFE4",
+    "text-2": "#A8C3AE",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#5FE695",
+    "accent-1-text": "#5FE695",
+    "accent-1-background": "#294132",
+    "accent-2": "#FFCB5C",
+    "accent-2-text": "#FFCB5C",
+    "accent-2-background": "#3F3D2A"
+  }
+}

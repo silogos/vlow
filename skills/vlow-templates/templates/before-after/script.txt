@@ -1,0 +1,6 @@
+// The same room twice. Use your own two photos when you have them: one <img> on top of the other, with the same clip.
+# before
+*Before.*
+(pause 0.5)
+# after
+_After._|One evening|*of tidying.*

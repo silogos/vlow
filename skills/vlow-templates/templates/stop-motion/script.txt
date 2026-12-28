@@ -1,0 +1,7 @@
+// Waiting is the joke. Give the second scene its time.
+# seed
+I planted|*one seed.*
+# wait
+I waited.|_And waited._
+# flower
+Then|*this happened.*

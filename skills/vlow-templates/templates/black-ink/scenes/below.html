@@ -1,0 +1,10 @@
+<part name="cast">
+<sfx name="fall" at="at('yet') + 0.25" volume="0.6">
+<script>
+  const it = new Portrait({ size: 1.12, cut: 'wet', skin: '#C9C4BC', hair: '#050505', shirt: '#77736C' });
+  animate((t) => { const z = at('yet') + 0.3, seen = t > z; darkness('memory'); view(540, 1075, 1.03 + 0.03 * t); light([540, 470], 1150, 1.4);
+    painted(() => within2([540, 470], 1, 0, () => { for (let r = 9; r >= 0; r--) { const a = 236 * 1.27 ** r, b = a * 1.27; for (let i = 0; i < 20; i++) { const u = pi * (i + (r % 2) * 0.5) / 10, w = u + pi / 10; trace([[a, u], [a, (u + w) / 2], [a, w], [b, w], [b, (u + w) / 2], [b, u]].map(([q, v]) => [q * cos(v), q * sin(v)]), true, false); ink.fillStyle = shade('#A39A8A', -0.12 * r - 0.25 * rand(r * 20 + i)); ink.fill(); ink.strokeStyle = '#070606'; ink.lineWidth = 5 + r; ink.stroke(); } } ink.beginPath(); ink.arc(0, 0, 236, 0, 7); ink.fillStyle = '#fff'; ink.fill(); }), { side: 0, rim: 0 });
+    ink.save(); ink.beginPath(); ink.arc(...onPage([540, 470]), 234 * lens[2], 0, 7); ink.clip(); her.size = 0.52; her.draw(t, { at: [540, 500], look: [0, 0.9], open: 1.1, brows: 0.7, lit: 0 }); ink.restore();
+    const up = smooth(t, 0.1, 1.2); claw([20, 1500], [150, mix(1240, 1010, up)], 1.25, { dir: -74, flip: 1, tone: '#A9A49A' }); claw([1060, 1500], [940, mix(1200, 950, up)], 1.25, { dir: -106, flip: -1, tone: '#A9A49A' });
+    it.draw(t, seen ? { at: [540, 900], mouth: 'grin', eyes: 'black', brows: -1, open: 1.3, tilt: 8, lit: 1.5 } : { at: [540, 1000], view: 'back', tilt: 0 }); sink(1135); });
+</script>

@@ -1,0 +1,4 @@
+<part name="cast">
+<script>
+  animate((t) => { sky('#FCE3B4', '#F9C98B'); thing('sun', [800, 860], 1.2, { spin: t * 8 }); thing('cloud', [250 + 20 * t, 800], 0.9, { color: 'cream' }); sea(t, 46, () => sail(t, 260 + 150 * t, 30)); thing('bird', [760 - 60 * t, 720 + 14 * sin(t * 3)], 0.5, { flap: t * 0.5, color: 'white' }); });
+</script>

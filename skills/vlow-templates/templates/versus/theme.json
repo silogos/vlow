@@ -1,0 +1,28 @@
+{
+  "about": "Two corners of a ring.",
+  "format": "vertical",
+  "font": "Archivo Black",
+  "font_code": "JetBrains Mono",
+  "radius": 20,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#1D1712",
+    "card": "#312C27",
+    "tile": "#3B3732",
+    "code": "#3F3B36",
+    "line": "#4F4A46",
+    "text": "#FFFFFF",
+    "text-2": "#C6C5C4",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#FFD9A8",
+    "accent-1-text": "#FFD9A8",
+    "accent-1-background": "#4E4439",
+    "accent-2": "#BFF0CD",
+    "accent-2-text": "#BFF0CD",
+    "accent-2-background": "#45473E"
+  }
+}

@@ -1,0 +1,8 @@
+<style>
+  #@-ring { position: absolute; left: 90px; top: 570px; width: 900px; height: 900px; } #@-number { position: absolute; left: 0; top: 895px; width: 1080px; text-align: center; font-weight: 900; font-size: 220px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; } #@-unit { position: absolute; left: 0; top: 1140px; width: 1080px; text-align: center; font-weight: 700; font-size: 64px; line-height: 1; color: var(--text-2); }
+</style>
+<svg id="@-ring" viewBox="0 0 900 900"></svg><div id="@-number"></div><div id="@-unit">seconds</div>
+<script>
+  /* 60 ticks, like a clock */
+  const ticks = Array.from({ length: 60 }, (_, i) => { const el = document.createElementNS('http://www.w3.org/2000/svg', 'path'); el.setAttribute('d', 'M450 20 V' + (i % 5 ? 60 : 92)); el.setAttribute('transform', `rotate(${i * 6} 450 450)`); el.setAttribute('stroke', C.line); el.setAttribute('stroke-width', i % 5 ? 10 : 18); el.setAttribute('stroke-linecap', 'round'); $('#@-ring').append(el); return el; });
+</script>

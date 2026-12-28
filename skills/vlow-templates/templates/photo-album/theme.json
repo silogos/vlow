@@ -1,0 +1,28 @@
+{
+  "about": "A wooden table.",
+  "format": "vertical",
+  "font": "Nunito",
+  "font_code": "JetBrains Mono",
+  "radius": 6,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#B98B5E",
+    "card": "#EADCCF",
+    "tile": "#E0D2C5",
+    "code": "#DCCEC1",
+    "line": "#98714C",
+    "text": "#23150A",
+    "text-2": "#48321F",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#7A1F12",
+    "accent-1-text": "#52150C",
+    "accent-1-background": "#DAC2B5",
+    "accent-2": "#12405E",
+    "accent-2-text": "#0D2D42",
+    "accent-2-background": "#CCC6BF"
+  }
+}

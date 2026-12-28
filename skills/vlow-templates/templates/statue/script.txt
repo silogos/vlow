@@ -1,0 +1,7 @@
+// Name every statue after a feeling everybody knows.
+# open
+The museum|*is open.*
+# monday
+This one is called|*Monday morning.*
+# friday
+And this one,|_Friday evening._

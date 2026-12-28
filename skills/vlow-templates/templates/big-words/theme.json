@@ -1,0 +1,28 @@
+{
+  "about": "Black, white and two loud colours.",
+  "format": "vertical",
+  "font": "Archivo Black",
+  "font_code": "JetBrains Mono",
+  "radius": 0,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFFFFF",
+    "card": "#FFFFFF",
+    "tile": "#F3F3F3",
+    "code": "#EEEEEF",
+    "line": "#CACACB",
+    "text": "#101014",
+    "text-2": "#4C4C4F",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#E11D48",
+    "accent-1-text": "#C61A3F",
+    "accent-1-background": "#FBDFE5",
+    "accent-2": "#2447E8",
+    "accent-2-text": "#2447E8",
+    "accent-2-background": "#E0E5FC"
+  }
+}

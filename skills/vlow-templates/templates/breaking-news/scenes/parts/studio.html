@@ -1,0 +1,17 @@
+<style>
+  #@-badge { position: absolute; left: 120px; top: 566px; padding: 14px 34px 16px; border-radius: 14px; background: #D3202E; color: #FFFFFF; font-weight: 900; font-size: 52px; line-height: 1; z-index: 3; }
+  #@-banner { position: absolute; left: 0; top: 1024px; width: 1080px; height: 140px; background: #FFFFFF; color: #14213D; z-index: 3; } #@-banner b { position: absolute; left: 0; top: -70px; padding: 14px 40px 16px 120px; background: #D3202E; color: #FFFFFF; font-weight: 900; font-size: 50px; line-height: 1; } #@-banner span { position: absolute; left: 120px; top: 37px; font-weight: 900; font-size: 69px; line-height: 1; white-space: nowrap; }
+  #@-ticker { position: absolute; left: 0; top: 1164px; width: 1080px; height: 78px; background: #14213D; color: #FFFFFF; overflow: hidden; z-index: 3; } #@-ticker span { position: absolute; left: 0; top: 15px; font-weight: 700; font-size: 44px; line-height: 1; white-space: nowrap; }
+  /* the desk: the part of the picture that the apps cover */
+  #@-desk { position: absolute; left: 0; top: 1242px; width: 1080px; height: 678px; z-index: 2; background: linear-gradient(#1B3566, #0C1A38); } #@-desk i { position: absolute; left: 0; width: 1080px; height: 10px; background: #3E78C9; opacity: 0.55; }
+</style>
+<div id="@-desk"><i style="top: 90px"></i><i style="top: 130px; opacity: 0.3"></i></div>
+<part name="look-flat">
+<div id="@-badge">LIVE</div><div id="@-banner"><b data-layout-allow-overflow>BREAKING</b><span id="@-line"></span></div>
+<div id="@-ticker"><span id="@-run" data-layout-allow-overflow data-layout-allow-safe-zone>Coffee machine working again +++ Cat refuses to comment +++ Meeting could have been an email +++ Socks still missing +++ Coffee machine working again</span></div>
+<script>
+  const host = new Actor({ at: [540, 1560], size: 1.15, shirt: '#24406E', pants: 'dark', cut: 'long', extra: ['tie'] });
+  const studio = (t) => { view(540, 1240); sky('#16305F', '#2F5FA8'); for (let i = 0; i < 6; i++) object([90 + i * 190, 1330], 1, 1, () => rect(-70, -260 - 170 * rand(i + 3), 140, 700, '#23498A')); object([830, 900], 1, 1, () => oval(0, 0, 150, 150, '#3E78C9')); object([830, 900], 1, 1, () => { blob([[-90, -60], [-20, -100], [40, -50], [-10, 10], [-70, 10]], '#7FB3EE'); blob([[10, 30], [90, 0], [110, 60], [40, 110]], '#7FB3EE'); }, t * 12); };
+  const headline = (content, t) => { $('#@-line').textContent = content; tl.fromTo('#@-line', { x: 1100 }, { x: 0, duration: 0.4, ease: 'power3.out' }, t); };
+  tl.fromTo('#@-run', { x: 0 }, { x: -170 * DUR, duration: DUR, ease: 'none' }, 0); for (let t = 0.3; t < DUR - 0.4; t += 0.8) tl.to('#@-badge', { opacity: 0.45, duration: 0.2, yoyo: true, repeat: 1 }, t);
+</script>

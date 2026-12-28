@@ -1,0 +1,4 @@
+<part name="cast">
+<script>
+  animate((t) => { earth(t, -120 + 60 * t, 'stand'); object([390, 1040], 1, linear(t, at('turning'), 0.4), () => { mark(Array.from({ length: 15 }, (_, i) => [330 * cos(rad(100 + i * 11)), 330 * sin(rad(100 + i * 11))]), 12, 'yellow'); shape([[300, -210], [262, -120], [226, -196]].map(([x, y]) => [-x + 40, y + 20]), 'yellow'); }); });
+</script>

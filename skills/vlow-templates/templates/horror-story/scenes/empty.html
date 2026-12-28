@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="crumble" at="at('empty') - 0.1" volume="0.35">
+<script>
+  animate((t) => { darkness('moon'); view(540, 1100, 1.02 + 0.03 * t); chamber({ y: 760, wall: 'night', panel: 260 }); light([330, 520], 1000, 1.25); table(860, 420); plate(560, 1030, 1, 2.5); const n = smooth(t, 0.1, at('sixth') - 0.1), s = 0.25 + 0.45 * smooth(t, at('empty') - 0.15, 0.5); claw([1130, -240], [mix(960, 690, n), mix(300, 690, n) + 8 * sin(t * 9)], 1.5, { dir: 118, flip: -1, spread: 11, curl: s }); sink(1110); });
+</script>

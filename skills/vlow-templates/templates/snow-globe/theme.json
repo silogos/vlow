@@ -1,0 +1,28 @@
+{
+  "about": "A shelf on a winter evening.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 28,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#16253F",
+    "card": "#2D3B52",
+    "tile": "#334158",
+    "code": "#38455C",
+    "line": "#485469",
+    "text": "#F7FBFF",
+    "text-2": "#CAD0D9",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#FFC46B",
+    "accent-1-text": "#FFC46B",
+    "accent-1-background": "#343A45",
+    "accent-2": "#9FD8F5",
+    "accent-2-text": "#9FD8F5",
+    "accent-2-background": "#283C57"
+  }
+}

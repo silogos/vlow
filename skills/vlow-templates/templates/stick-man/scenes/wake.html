@@ -1,0 +1,9 @@
+<part name="cast">
+<sfx name="boing" at="at('already')">
+<script>
+  animate((t) => {
+    room(t > at('already')); thing('clock', [820, 800], 0.95, { turns: 9 }); thing('bed', [700, 1400], 1.05);
+    bo.act(t, [[0, 'stand'], [at('already'), 'scared'], [at('dark') + 0.7, 'run right', 1500, 1.4]]);
+    burst(bo.top[0], bo.top[1] + 60, linear(t, at('already'), 0.5), { color: 'red' });
+  });
+</script>

@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="pop" at="at('seed')">
+<script>
+  animate((t) => { stageset(); gardener.at = [360, 1540]; gardener.act(t, [[0, 'present left'], [at('seed'), 'point left']]); soil(); const u = clamp((t - at('planted')) / 0.6); if (u < 1) thing('ball', [660, 1560], 0.16, { color: 'brown2', up: 330 * (1 - u * u) }); });
+</script>

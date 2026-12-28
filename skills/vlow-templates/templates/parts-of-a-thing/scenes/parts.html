@@ -1,0 +1,5 @@
+<part name="pen">
+<sfx name="pop" at="at('body')"><sfx name="pop" at="at('ink')"><sfx name="pop" at="at('spring')"><sfx name="ding" at="at('ball')">
+<script>
+  [['body', 290, 1470, at('body')], ['tube', 540, 1470, at('ink')], ['spring', 730, 1290, at('spring')], ['ball', 830, 1520, at('ball')]].forEach(([name, x, y, t]) => { tl.fromTo('#parts-' + name, { x: 0, y: 0 }, { x: APART[name][0], y: APART[name][1], duration: 0.45, ease: 'power3.inOut' }, 0.05); tl.fromTo(label(name === 'tube' ? 'ink' : name, x, y), { opacity: 0 }, { opacity: 1, duration: 0.2 }, t); tl.to('#parts-' + name, { stroke: C.accent1Text, duration: 0.15 }, t); });
+</script>

@@ -1,0 +1,28 @@
+{
+  "about": "Night blue felt with cream stitches.",
+  "format": "vertical",
+  "font": "Nunito",
+  "font_code": "JetBrains Mono",
+  "radius": 26,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#24346B",
+    "card": "#384678",
+    "tile": "#424F7D",
+    "code": "#46527F",
+    "line": "#545F85",
+    "text": "#FFF6E0",
+    "text-2": "#C8C6C3",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#FFD08A",
+    "accent-1-text": "#FFD08A",
+    "accent-1-background": "#54597B",
+    "accent-2": "#A5DCFF",
+    "accent-2-text": "#A8DDFF",
+    "accent-2-background": "#475B8B"
+  }
+}

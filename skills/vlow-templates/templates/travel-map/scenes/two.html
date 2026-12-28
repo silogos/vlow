@@ -1,0 +1,5 @@
+<part name="map">
+<sfx name="pop" at="at('mountains')">
+<script>
+  travel(0.02, 0.5, 0.1, at('mountains')); animate((t) => { island(t); pin(PLACES[0], 1); pin(PLACES[1], linear(t, at('mountains'), 0.35)); });
+</script>

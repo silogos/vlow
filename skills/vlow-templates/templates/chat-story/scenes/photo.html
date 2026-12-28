@@ -1,0 +1,19 @@
+<part name="phone">
+<style>
+  #photo-shot { position: absolute; left: 84px; top: 480px; width: 780px; height: 600px; border-radius: 52px; border-bottom-left-radius: 12px; overflow: hidden; opacity: 0; transform-origin: 0 100%; }
+  #photo-list { top: 1108px; }
+</style>
+<sfx name="pop" at="0.1"><sfx name="chime" at="at('cat')">
+<div id="photo-shot"><part name="look-flat"></div>
+<style>
+  #photo-shot #photo-drawing { left: -150px; top: -680px; }
+</style>
+<script>
+  tl.fromTo('#photo-shot', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(1.6)' }, 0.05);
+  message('me', 'Oh. It is the cat.', at('It'));
+  animate((t) => {
+    sky('#FFE3C2'); thing('window', [300, 930], 0.8); thing('lamp', [830, 1100], 0.7, { on: 1 }); ground(1230, '#C98B5B');
+    thing('cup', [800, 1236], 0.9, { hot: t }); thing('cat', [500, 1240], 1.7);
+    object([406, 822], 1, 1, () => { shape([[-86, 0], [-124, -40], [-100, -100], [-40, -94], [0, -122], [40, -94], [100, -100], [124, -40], [86, 0]], 'white', { soft: true }); rect(-80, -30, 160, 60, 'white', 8); }, -6);
+  });
+</script>

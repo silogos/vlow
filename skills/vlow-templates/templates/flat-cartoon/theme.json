@@ -1,0 +1,28 @@
+{
+  "about": "Friendly colours on warm paper.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 22,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFF4E4",
+    "card": "#FFFCF7",
+    "tile": "#F4F2EE",
+    "code": "#F0EEEB",
+    "line": "#CEC9C2",
+    "text": "#22304A",
+    "text-2": "#596170",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#DB531D",
+    "accent-1-text": "#B23B0C",
+    "accent-1-background": "#FAE3D7",
+    "accent-2": "#1864AB",
+    "accent-2-text": "#1864AB",
+    "accent-2-background": "#DFE7EC"
+  }
+}

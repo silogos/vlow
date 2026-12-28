@@ -1,0 +1,4 @@
+<part name="pen">
+<script>
+  document.querySelectorAll('#whole-plan path').forEach((el, i) => { const n = el.getTotalLength(); el.style.strokeDasharray = n; tl.fromTo(el, { strokeDashoffset: n }, { strokeDashoffset: 0, duration: 1, ease: 'power1.inOut' }, 0.05 + i * 0.12); });
+</script>

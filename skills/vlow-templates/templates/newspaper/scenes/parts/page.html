@@ -1,0 +1,14 @@
+<style>
+  #@-table { position: absolute; inset: 0; background: #D3BE9C; } #@-paper { position: absolute; left: 90px; top: 580px; width: 900px; height: 1240px; background: #F4EFE2; color: #1C1916; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45); font-family: 'Playfair Display'; }
+  #@-paper > * { position: absolute; } #@-paper .@-title { left: 0; top: 28px; width: 900px; text-align: center; font-weight: 900; font-size: 84px; line-height: 1; } #@-paper .@-date { left: 100px; top: 128px; width: 690px; border-top: 4px solid #1C1916; border-bottom: 4px solid #1C1916; height: 54px; display: flex; justify-content: space-between; font-family: 'EB Garamond'; font-weight: 700; font-size: 36px; line-height: 44px; }
+  #@-headline { left: 40px; top: 200px; width: 820px; text-align: center; font-weight: 900; font-size: 150px; line-height: 0.92; letter-spacing: -0.02em; } #@-photo { left: 50px; top: 640px; width: 800px; height: 420px; background: #D8D2C2; overflow: hidden; }
+  .@-column { top: 1088px; width: 250px; height: 120px; background: repeating-linear-gradient(#8B8474 0 7px, transparent 7px 22px); }
+</style>
+<div id="@-table"></div>
+<div id="@-paper"><div class="@-title" data-layout-allow-overlap>The Daily Sock</div><div class="@-date"><span>No. 1</span><span>Today</span><span>Free</span></div><div id="@-headline">MAN<br>FINDS<br>SOCK</div><div id="@-photo"><part name="look-flat"></div><div class="@-column" style="left: 50px"></div><div class="@-column" style="left: 325px"></div><div class="@-column" style="left: 600px"></div></div>
+<style>#@-photo #@-drawing { left: -140px; top: -1070px; filter: grayscale(1) contrast(1.15); }</style>
+<script>
+  const reader = new Actor({ at: [400, 1470], size: 0.55, shirt: 'dark', cut: 'bald', extra: ['beard', 'tie'], hair: 'gray', eyes: 'dark' });
+  const sock = (x, y, k, turn = 0) => object([x, y], k, 1, () => { shape([[-40, -190], [40, -190], [44, -50], [130, -20], [140, 30], [100, 50], [-30, 46], [-46, 0]], 'red', { soft: false }); rect(-46, -200, 92, 36, 'white', 8); mark([[-40, -120], [40, -120]], 14, 'white'); mark([[-42, -80], [42, -80]], 14, 'white'); }, turn);
+  const photo = (t) => { sky('#E8E2D4', '#CFC7B4'); ground(1430, '#A79F8E'); reader.act(t, [[0, 'present']]); sock(reader.hands[1][0] + 60, reader.hands[1][1] + 60, 0.8, 8 * sin(t * 4)); };
+</script>

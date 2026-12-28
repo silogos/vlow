@@ -1,0 +1,5 @@
+<part name="people">
+<sfx name="pop" at="at('ten')">
+<script>
+  people.forEach((g, i) => { g.style.fill = C.accent2; tl.set(g, { opacity: 1 }, 0); if (!CHOSEN.includes(i)) tl.to(g, { opacity: 0.22, duration: 0.3 }, at('ten') - 0.1); }); CHOSEN.forEach((n, i) => tl.to(people[n], { fill: C.accent1, duration: 0.12 }, at('ten') - 0.1 + i * 0.05));
+</script>

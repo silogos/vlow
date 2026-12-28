@@ -1,0 +1,6 @@
+<part name="cast">
+<sfx name="whoosh" at="0.1" volume="0.3"><sfx name="whoosh" at="0.8" volume="0.3">
+<script>
+  const ann = new Actor({ at: [430, 1190], size: 1.18, cut: 'long', shirt: 'blue', pants: 'brown' });
+  animate((t) => { view(540, 1100, 1.02 + 0.02 * t); chamber({ y: 1090 }); hanging([330, -200], 530, 1.1, 4 * sin(t * 1.5)); doorway([850, 1100], 0.84, { glowing: 0.5 }); const s = sin(t * 4.4); ann.act(t, [[0, 'carry right']]); broom([ann.hands[1][0] + 26 * s, ann.hands[1][1] - 60], [600 + 90 * s, 1190]); sink(1110); });
+</script>

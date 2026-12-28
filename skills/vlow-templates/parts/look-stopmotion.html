@@ -1,0 +1,19 @@
+<!-- Stop motion: models of real clay with fingerprints, moved twelve times a second. -->
+<part name="solid">
+<part name="surface">
+<script>
+  const lumps = { value: 0 };
+  Object.assign(STYLE, {
+    name: 'stopmotion', melt: true, cell: 0.055, blend: 0.07, grow: 0.012, eyes: 'bead', out: 0.11, rough: 0.02, steps: 12, whiskers: false,
+    stuff: (name, hex) => {
+      const m = new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.7, clearcoat: 0.12, clearcoatRoughness: 0.6 });
+      /* every picture the hands have pressed the clay a little differently */
+      m.onBeforeCompile = (s) => { s.uniforms.lumps = lumps; s.vertexShader = `uniform float lumps; ${NOISE}\n` + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * ((value3(position * 4.2 + 3.) - .5) * .05 + (value3(position * 3.1 + lumps) - .5) * .022);'); }; m.customProgramCacheKey = () => 'lumps';
+      return surface(m, 'clay', { size: 1, bump: 0.05 });
+    },
+    light: (dark) => mood({ ambient: dark ? 0.15 : 0.22, sun: dark ? 1.4 : 3, tint: '#ffe9d2' }),
+  });
+  stage.before.push(() => { lumps.value = (Math.floor(clock.t * 12 + 1e-6) % 5) * 7.3; });
+  setup({ direction: [52, 0, 40], range: 8 }); reflections(0.25);
+  photo({ samples: 6, shutter: 0, sky: 0.75, opening: 0.05, focus: () => focus3 || MIDDLE, softness: 7, contrast: 0.2, exposure: 1.05, vignette: 0.28, grain: 0.02 });
+</script>

@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="whoosh" at="at('lost')">
+<script>
+  animate((t) => { const n = linear(t, at('lost'), 0.8); land(); thing('building', [120, 1430], 1, { floors: 4 }); if (n < 0.02) king.act(t, [[0, 'walk', 420, at('king')], [at('king'), 'stand']]); else { bare.at = [420, 1420]; bare.act(t, [[0, 'surprised'], [at('crown') + 0.4, 'sad']]); crown([420 + 300 * n, 720 - 160 * sin(n * pi) + 60 * n], 1.1, 240 * n); } });
+</script>

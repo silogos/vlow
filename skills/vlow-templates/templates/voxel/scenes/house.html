@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="pop" at="at('house')">
+<script>
+  animate((t) => { orbit(4 - 2 * t); field(t); thing('tree', [900, 1420], 1.1); thing('house', [560, 1470], 1.25, { k: linear(t, at('house'), 0.6) }); builder.at = [190, 1580]; builder.act(t, [[0, 'walk', 230, at('house')], [at('house'), 'cheer']]); });
+</script>

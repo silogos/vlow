@@ -1,0 +1,7 @@
+// A journey in three pictures: leaving, trouble, coming home.
+# leave
+A little boat|*went out alone.*
+# waves
+The waves grew|_higher._
+# home
+But it knew|*the way home.*

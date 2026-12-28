@@ -1,0 +1,8 @@
+<part name="cast">
+<sfx name="boing" at="at('cat')">
+<script>
+  animate((t) => {
+    sky('pink'); ground(1420, 'purple'); thing('window', [260, 1000], 0.9); thing('sofa', [660, 1480], 1.35, { color: 'red' }); thing('cat', [680, 1330 - hop(t, at('cat'), 0.3, 50)], 1.35);
+    hero.at = [210, 1500]; hero.size = 0.95; hero.act(t, [[0, 'point right'], [at('belongs'), 'angry'], [at('cat') + 0.3, 'sad']]); boom('MINE!', 760, 860, linear(t, at('cat'), 0.3), 'white');
+  });
+</script>

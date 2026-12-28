@@ -1,0 +1,28 @@
+{
+  "about": "Printed comic book colours.",
+  "format": "vertical",
+  "font": "Archivo Black",
+  "font_code": "JetBrains Mono",
+  "radius": 4,
+  "pattern": "dots",
+  "pattern_strength": 0.12,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFE66B",
+    "card": "#FFF8D3",
+    "tile": "#F3EDCA",
+    "code": "#EFE8C6",
+    "line": "#CCB859",
+    "text": "#15151A",
+    "text-2": "#50492E",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#C8102E",
+    "accent-1-text": "#BC0F2B",
+    "accent-1-background": "#F7D8BC",
+    "accent-2": "#1450B4",
+    "accent-2-text": "#1450B4",
+    "accent-2-background": "#DEE0CF"
+  }
+}

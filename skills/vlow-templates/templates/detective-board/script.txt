@@ -1,0 +1,7 @@
+// Clear one suspect after the other, then point at the last one.
+# crime
+Someone ate|*the cake.*
+# suspects
+The dog|was _asleep._|The robot|does not eat.
+# you
+That leaves|*you.*

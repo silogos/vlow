@@ -1,0 +1,7 @@
+<part name="look">
+<script>
+  const hero = new Actor({ at: [540, 1500], shirt: 'red', extra: ['cap'], hat: 'blue', pants: 'blue' });
+  const level = () => { sky('#2A2C7C', '#F19AAE'); thing('mountain', [860, 1290], 0.7); ground(1330, 'grass'); thing('tree', [120, 1380], 0.8); thing('pine', [960, 1400], 0.8); };
+  /* hearts and coins, as in the corner of a game */
+  const bar3 = (n) => overlay.push(() => { rect(60, 700, 300, 84, '#14112E', 8); write('x' + n, 270, 744, 44, 'yellow'); oval(130, 742, 26, 30, 'yellow'); oval(130, 742, 13, 18, 'orange'); });
+</script>

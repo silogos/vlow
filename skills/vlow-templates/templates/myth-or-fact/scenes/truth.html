@@ -1,0 +1,4 @@
+<part name="space">
+<script>
+  animate((t) => { moon(t + 5, [[0, 'think']]); visitor.act(t, [[0, 'think'], [at('says'), 'shrug']]); const m = linear(t, at('thin') - 0.2, 0.3); if (m) { object([760, 860], 1, m, () => { mark([[-110, -110], [-70, -96], [-40, -104], [-10, -84]], 3, 'red'); }); thing('magnifier', [mix(1000, 690, m), mix(1200, 770, m)], 0.95); } });
+</script>

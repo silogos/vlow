@@ -1,0 +1,5 @@
+// Put your own place in the globe: a house, a tower, a car.
+# shake
+One shake|*and it snows.*
+# warm
+Inside|_nobody is cold._

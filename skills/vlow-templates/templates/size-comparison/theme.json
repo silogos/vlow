@@ -1,0 +1,28 @@
+{
+  "about": "Open air.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 20,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#CDEBFA",
+    "card": "#F0F9FE",
+    "tile": "#E5EFF4",
+    "code": "#E1EBF1",
+    "line": "#A5C2D1",
+    "text": "#16303F",
+    "text-2": "#445F6E",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#B42318",
+    "accent-1-text": "#B42318",
+    "accent-1-background": "#E8DBDE",
+    "accent-2": "#175C8C",
+    "accent-2-text": "#175C8C",
+    "accent-2-background": "#D2E3EE"
+  }
+}

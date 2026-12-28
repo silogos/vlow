@@ -1,0 +1,8 @@
+<part name="cast">
+<sfx name="chime" at="at('best')">
+<script>
+  animate((t) => {
+    garden(t); thing('balloon', [130, 1150 - 14 * sin(t * 2)], 0.9); me.act(t, [[0, 'stand'], [at('best'), 'cheer']]); mum.act(t, [[0, 'stand'], [at('best') + 0.1, 'wave']]); dad.act(t, [[0, 'stand'], [at('best') + 0.2, 'cheer']]);
+    thing('dog', [590, 1560], 0.9); thing('heart', [460, 800 - 20 * sin(t * 3)], 0.7, { k: linear(t, at('best'), 0.4) }); thing('heart', [640, 720 + 20 * sin(t * 3)], 0.45, { k: linear(t, at('day'), 0.4), color: 'pink' });
+  });
+</script>

@@ -1,0 +1,5 @@
+// One picture stands up for every phrase. Name three things, not ten.
+# hill
+Once upon a time|there was *a house.*
+# cat
+And in the house|_lived a cat._

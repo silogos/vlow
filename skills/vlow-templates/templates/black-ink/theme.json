@@ -1,0 +1,28 @@
+{
+  "about": "White and red letters on black ink.",
+  "format": "vertical",
+  "font": "Oswald",
+  "font_code": "JetBrains Mono",
+  "radius": 0,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#0A0909",
+    "card": "#1A1818",
+    "tile": "#232020",
+    "code": "#2A2727",
+    "line": "#3B3737",
+    "text": "#F5F0E6",
+    "text-2": "#BDB6AA",
+    "on-accent-1": "#14100B",
+    "on-accent-2": "#14100B",
+    "accent-1": "#FF6A5C",
+    "accent-1-text": "#FF6A5C",
+    "accent-1-background": "#3D1A17",
+    "accent-2": "#F2D3B0",
+    "accent-2-text": "#F2D3B0",
+    "accent-2-background": "#332A20"
+  }
+}

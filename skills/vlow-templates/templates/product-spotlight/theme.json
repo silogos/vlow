@@ -1,0 +1,28 @@
+{
+  "about": "A soft studio for one product.",
+  "format": "vertical",
+  "font": "Outfit",
+  "font_code": "JetBrains Mono",
+  "radius": 30,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#F3EEE6",
+    "card": "#FBFAF8",
+    "tile": "#F0EFEE",
+    "code": "#ECEBEA",
+    "line": "#C5C2BD",
+    "text": "#22252B",
+    "text-2": "#56575A",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#E4572E",
+    "accent-1-text": "#AD4223",
+    "accent-1-background": "#F8E3DC",
+    "accent-2": "#2A7F8E",
+    "accent-2-text": "#246C79",
+    "accent-2-background": "#DEE9E9"
+  }
+}

@@ -1,0 +1,7 @@
+// A quiet thought. Leave time between the lines.
+# rain
+It rained|_all morning._
+# noon
+By noon,|*the garden woke up.*
+# slow
+Slow days|_count too._

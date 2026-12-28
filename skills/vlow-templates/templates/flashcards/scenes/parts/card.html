@@ -1,0 +1,20 @@
+<style>
+  #@-card { position: absolute; left: 170px; top: 568px; width: 740px; height: 570px; transform-style: preserve-3d; } #@-holder { position: absolute; inset: 0; perspective: 2400px; }
+  .@-side { position: absolute; inset: 0; border-radius: 64px; background: var(--card); box-shadow: 0 30px 60px rgba(40, 30, 90, 0.22); backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; } .@-side b { font-weight: 900; font-size: 130px; line-height: 1; } .@-side svg { width: 290px; height: 290px; }
+  #@-front { background: var(--accent-1); color: var(--on-accent-1); } #@-front small { position: absolute; left: 52px; top: 48px; font-weight: 700; font-size: 46px; line-height: 1; } #@-behind { transform: rotateY(180deg); }
+  #@-count { position: absolute; left: 0; top: 1160px; width: 1080px; text-align: center; font-weight: 800; font-size: 56px; color: var(--text-2); }
+</style>
+<div id="@-holder"><div id="@-card"><div class="@-side" id="@-front"><small>Spanish</small><b id="@-word"></b></div><div class="@-side" id="@-behind"><svg viewBox="0 0 200 200" id="@-picture2"></svg><b id="@-meaning"></b></div></div></div>
+<div id="@-count"></div>
+<script>
+  const DRAWN = {
+    sun: '<g stroke="#F59E0B" stroke-width="14" stroke-linecap="round">' + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => '<path d="M100 26 V8" transform="rotate(' + a + ' 100 100)"/>').join('') + '</g><circle cx="100" cy="100" r="54" fill="#FFC93C"/>',
+    moon: '<path d="M128 20 A84 84 0 1 0 184 128 A66 66 0 0 1 128 20Z" fill="#8FA6E8"/>', star: '<path d="M100 14 L126 70 L188 78 L142 120 L154 182 L100 152 L46 182 L58 120 L12 78 L74 70Z" fill="#FFC93C" stroke="#F59E0B" stroke-width="8" stroke-linejoin="round"/>',
+  };
+  /* one card: word in front, meaning and picture behind. It turns at second t */
+  const card = (word, meaning, drawing, number, t) => {
+    $('#@-word').textContent = word; $('#@-meaning').textContent = meaning; $('#@-picture2').innerHTML = DRAWN[drawing]; $('#@-count').textContent = number;
+    tl.fromTo('#@-holder', { x: 1100, rotation: 8 }, { x: 0, rotation: 0, duration: 0.4, ease: 'power3.out' }, 0); tl.fromTo('#@-card', { rotationY: 0 }, { rotationY: 180, duration: 0.5, ease: 'power2.inOut' }, t - 0.25);
+    tl.set('#@-meaning, #@-picture2', { opacity: 0 }, 0); tl.set('#@-meaning, #@-picture2', { opacity: 1 }, t - 0.05); tl.set($('#@-word').parentElement.children, { opacity: 0 }, t + 0.05); /* the side nobody sees is empty */
+  };
+</script>

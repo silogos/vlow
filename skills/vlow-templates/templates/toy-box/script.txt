@@ -1,0 +1,7 @@
+// Put a person you know in the box. Three things that belong to them are enough.
+# new
+New:|*the Monday figure.*
+# comes
+With coffee,|a laptop|_and a cat._
+# sleep
+Sleep|*not included.*

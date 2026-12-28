@@ -1,0 +1,6 @@
+<part name="letter">
+<sfx name="tap" at="at('Yours')" volume="0.7"><sfx name="ding" at="at('you')">
+<script>
+  typeOn('Dear future me,', 150); typeOn('please sleep more.', 330, undefined, undefined, true); typeOn('The work will wait.', 510); typeOn('Yours,', 750, at('Yours'), end('Yours')); typeOn('you', 870, at('you'), end('you'), true);
+  tl.fromTo('#sign-sheet', { y: 400 }, { y: 40, duration: 0.3, ease: 'power2.out' }, 0); keysMove(0.1, end('you'));
+</script>

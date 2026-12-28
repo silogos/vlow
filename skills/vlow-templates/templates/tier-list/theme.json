@@ -1,0 +1,28 @@
+{
+  "about": "A dark table for a ranking.",
+  "format": "vertical",
+  "font": "Montserrat",
+  "font_code": "JetBrains Mono",
+  "radius": 24,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#17171F",
+    "card": "#2C2C33",
+    "tile": "#36363D",
+    "code": "#3A3A41",
+    "line": "#48484F",
+    "text": "#F7F7FB",
+    "text-2": "#BFBFC4",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#FF8A8A",
+    "accent-1-text": "#FF8A8A",
+    "accent-1-background": "#4A393F",
+    "accent-2": "#FFD966",
+    "accent-2-text": "#FFD966",
+    "accent-2-background": "#4A443A"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "about": "A plain page, two colours.",
+  "format": "vertical",
+  "font": "Montserrat",
+  "font_code": "JetBrains Mono",
+  "radius": 20,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFF8EC",
+    "card": "#FFFDF9",
+    "tile": "#F4F3F0",
+    "code": "#F0EFEC",
+    "line": "#CFCCC5",
+    "text": "#26303B",
+    "text-2": "#5C6267",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#E4572E",
+    "accent-1-text": "#AD4223",
+    "accent-1-background": "#FBE6DD",
+    "accent-2": "#2F7F8F",
+    "accent-2-text": "#29707E",
+    "accent-2-background": "#E2EBEA"
+  }
+}

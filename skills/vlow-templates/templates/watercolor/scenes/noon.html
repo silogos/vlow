@@ -1,0 +1,6 @@
+<part name="cast">
+<sfx name="chime" at="at('garden')" volume="0.6">
+<script>
+  const beds = [[140, 1500, 'red'], [330, 1590, 'yellow'], [760, 1560, 'purple'], [940, 1500, 'pink'], [560, 1650, 'red']];
+  animate((t) => { sky('#BFE3F5', '#FFF4DA'); thing('sun', [820, 820], 1.1, { spin: t * 8, k: linear(t, at('noon') - 0.2, 0.6) }); ground(1450, 'grass', 50); thing('tree', [230, 1460], 1.1); beds.forEach(([x, y, c], i) => thing('flower', [x, y], 1.35, { color: c, k: linear(t, at('garden') + i * 0.13, 0.5), turn: 3 * sin(t * 2 + i) })); });
+</script>

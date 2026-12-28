@@ -1,0 +1,6 @@
+<part name="room">
+<sfx name="whoosh" at="0.05"><sfx name="chime" at="at('tidying')">
+<script>
+  const line = { x: 0 }; tl.fromTo(line, { x: 0 }, { x: 1100, duration: 1, ease: 'power2.inOut' }, 0.05); tl.fromTo('#after-knob', { x: 0, opacity: 1 }, { x: 1100, opacity: 1, duration: 1, ease: 'power2.inOut' }, 0.05);
+  animate((t) => { sweep(t, 1100 * (t < 0.05 ? 0 : t > 1.05 ? 1 : line.x / 1100)); owner.act(t, [[0, 'sad'], [0.6, 'surprised'], [at('tidying'), 'cheer']]); });
+</script>

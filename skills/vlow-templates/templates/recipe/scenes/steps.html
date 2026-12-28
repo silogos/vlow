@@ -1,0 +1,10 @@
+<part name="kitchen">
+<sfx name="pop" at="at('Brew')"><sfx name="pop" at="at('Pour')"><sfx name="pop" at="at('Add')">
+<script>
+  step(1, at('Brew')); step(2, at('Pour')); step(3, at('Add'));
+  animate((t) => {
+    const p = at('Pour'), l = at('Add'), pour = smooth(t, p + 0.25, 0.9); table();
+    if (t < p) { thing('cup', [540, 1520], 3, { hot: t, color: 'red' }); }
+    else { glass(540, 1560, 1.6, 0.85 * pour, Math.min(4, Math.floor((t - p) / 0.12)), linear(t, l, 0.35), t); if (pour > 0 && pour < 1) object([520, 860], 1, 1, () => bar([[0, 0], [0, 560 - 480 * pour]], 34, '#C8692B')); if (pour < 1) thing('cup', [650, 900], 1.5, { color: 'red', turn: -62 }); }
+  });
+</script>

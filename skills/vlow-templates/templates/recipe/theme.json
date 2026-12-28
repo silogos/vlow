@@ -1,0 +1,28 @@
+{
+  "about": "A warm kitchen on paper.",
+  "format": "vertical",
+  "font": "Nunito",
+  "font_code": "JetBrains Mono",
+  "radius": 26,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFF3DC",
+    "card": "#FFFBF4",
+    "tile": "#F5F0E9",
+    "code": "#F1ECE4",
+    "line": "#D4C6B0",
+    "text": "#3A2616",
+    "text-2": "#6B5948",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#B4381C",
+    "accent-1-text": "#B4381C",
+    "accent-1-background": "#F4E0D6",
+    "accent-2": "#2F6F4E",
+    "accent-2-text": "#2F6F4E",
+    "accent-2-background": "#E2E7DD"
+  }
+}

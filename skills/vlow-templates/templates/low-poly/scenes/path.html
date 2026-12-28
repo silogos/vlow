@@ -1,0 +1,4 @@
+<part name="cast">
+<script>
+  animate((t) => { orbit(16 - 3 * t, 6, 0.06 * t); land('#F2A06B', '#FFE3BD', t); thing('sun', [700, 900 - 40 * t], 1.5, {}); hiker.at = [430, 1500]; hiker.act(t, [[0, 'stand'], [at('starts'), 'cheer']]); trail(0); });
+</script>

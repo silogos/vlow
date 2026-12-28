@@ -1,0 +1,16 @@
+<!-- 3D drawn like an animation series: flat shades, a hard shadow and a dark outline. -->
+<part name="solid">
+<script>
+  const ramp = new THREE.DataTexture(new Uint8Array([118, 118, 200, 255]), 4, 1, THREE.RedFormat); ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+  Object.assign(STYLE, {
+    name: 'anime', cell: 0.045, blend: 0.09, eye: 1.22,
+    stuff: (name, hex) => new THREE.MeshToonMaterial({ color: hex, gradientMap: ramp }),
+    wear: (o, name, { key }) => {
+      if (key === 'whiskers' || key.startsWith('glasses')) return; if (!STYLE.line) { STYLE.line = new THREE.MeshBasicMaterial({ color: '#1C1630', side: THREE.BackSide }); STYLE.line.onBeforeCompile = (x) => { x.vertexShader = x.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normalize(normal) * .02 / length(modelMatrix[0].xyz);'); }; }
+      const l = new THREE.Mesh(o.geometry, STYLE.line); l.castShadow = false; o.add(l);
+    },
+    light: (dark) => mood({ ambient: dark ? 0.55 : 0.8, sun: dark ? 1.4 : 2.5, tint: dark ? '#a4b2ff' : '#ffffff' }),
+  });
+  setup({ direction: [48, 0, 44], range: 8 }); sunLight.shadow.radius = 0.6;
+  photo({ samples: 6, sky: 0, opening: 0, softness: 0.1, tone: 'none', saturation: 1.12 });
+</script>

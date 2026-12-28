@@ -1,0 +1,7 @@
+<part name="look">
+<script>
+  const hiker = new Actor({ at: [540, 1540], size: 0.85, shirt: 'accent-1', pants: 'dark', cut: 'short', extra: ['cap'], hat: 'accent-2', shoe: 'brown' });
+  const land = (top, bottom, t) => { sky(top, bottom); thing('mountain', [230, 1260], 1.15, { color: '#7F93A6' }); thing('mountain', [860, 1250], 0.85, { color: '#8FA3B5' }); thing('cloud', [300 + 16 * t, 740], 0.8); ground(1270, '#6FA672', 70); ground(1340, '#86B874'); };
+  /* trees and stones pass by when s grows */
+  const trail = (s) => [[130, 1400, 'pine', 0.75], [920, 1420, 'pine', 0.95], [40, 1560, 'rock', 0.6], [1000, 1680, 'rock', 0.8], [250, 1360, 'pine', 0.55]].forEach(([x, y, name, size]) => thing(name, [x - (s * 130 * size) % 1500 + (x - s * 130 * size < -250 ? 1500 : 0), y], size));
+</script>

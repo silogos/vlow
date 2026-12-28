@@ -1,0 +1,16 @@
+<style>
+  #@-subtitle { left: 70px; top: 300px; width: 940px; height: 1200px; } #@-subtitle .kb { text-align: left; letter-spacing: -0.02em; line-height: 0.96; -webkit-text-stroke: 0; } #@-subtitle .kb .k, #@-subtitle .kb .g { color: inherit; }
+  .@-sheet { position: absolute; inset: 0; }
+</style>
+<script>
+  /* background, letters, marked words: one row per block, in turn */
+  const SHEETS = [[C.background, C.text, C.accent1Text], [C.accent1, C.onAccent1, C.onAccent1], [C.text, C.background, C.background], [C.accent2, C.onAccent2, C.onAccent2]];
+  /* start: the row this scene begins with. The letters are as large as the longest word allows */
+  const wide = (word) => [...word.trim()].reduce((n, c) => n + (/[mwMW]/.test(c) ? 0.96 : /[iljtfr.,!'’:]/.test(c) ? 0.42 : /[A-Z]/.test(c) ? 0.74 : 0.63), 0);
+  const sheets = (start) => BLOCKS.forEach(([t0], i) => {
+    const [back, letters, marked] = SHEETS[(start + i) % 4], el = document.createElement('div'), kb = $('#@-kb' + i), words = [...kb.querySelectorAll('.w')], t = i ? Math.max(0, t0 - 0.14) : 0;
+    el.className = '@-sheet'; el.style.background = back; $('#@-picture').append(el); kb.style.color = letters; words.forEach((w) => { if (w.matches('.k, .g')) w.style.color = marked; });
+    kb.style.fontSize = Math.min(330, 930 / Math.max(...words.map((w) => wide(w.textContent)))) + 'px';
+    const from = [[1080, 0], [0, 1920], [-1080, 0], [0, -1920]][(start + i) % 4]; if (i) tl.fromTo(el, { x: from[0], y: from[1] }, { x: 0, y: 0, duration: 0.2, ease: 'power3.out' }, t);
+  });
+</script>

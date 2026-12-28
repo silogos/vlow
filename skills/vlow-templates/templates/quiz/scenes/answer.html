@@ -1,0 +1,7 @@
+<part name="answers">
+<sfx name="ding" at="0.1">
+<script>
+  rows.forEach((el, i) => { tl.set(el, { opacity: 1 }, 0); if (i !== right) tl.to(el, { opacity: 0.25, duration: 0.25 }, 0.1); });
+  tl.to(rows[right], { backgroundColor: C.accent1, borderColor: C.accent1, color: C.onAccent1, scale: 1.06, duration: 0.25, ease: 'back.out(3)' }, 0.1);
+  tl.to(rows[right], { rotation: 1.5, duration: 0.12, yoyo: true, repeat: 5 }, at('all'));
+</script>

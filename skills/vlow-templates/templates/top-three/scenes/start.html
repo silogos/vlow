@@ -1,0 +1,6 @@
+<part name="place">
+<sfx name="pop" at="at('smells')">
+<script>
+  const nose = new Actor({ at: [540, 1660], size: 1.55, shirt: 'accent-1', cut: 'curly' });
+  animate((t) => { nose.act(t, [[0, 'think'], [at('everybody'), 'love']]); [0, 1, 2].forEach((i) => object([760 + i * 90, 900 - i * 50 + 10 * sin(t * 4 + i)], 1, linear(t, at('smells') + i * 0.12, 0.3), () => mark([0, 1, 2, 3].map((n) => [n * 26, 26 * sin(n * 1.6 + t * 5)]), 14, 'accent-2'))); });
+</script>

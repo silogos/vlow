@@ -1,0 +1,8 @@
+// Daily life as a game. Every scene is a level; the last one is the boss.
+# wake
+Level one:|*wake up.*
+# coffee
+Level two:|find _coffee._
+(pause 0.5)
+# boss
+Final boss:|*Monday.*

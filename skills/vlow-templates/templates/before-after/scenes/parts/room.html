@@ -1,0 +1,12 @@
+<style>
+  #@-knob { position: absolute; left: 0; top: 520px; width: 14px; height: 1240px; margin-left: -7px; background: #FFFFFF; box-shadow: 0 0 20px rgba(0, 0, 0, 0.35); z-index: 3; opacity: 0; } #@-knob i { position: absolute; left: -53px; top: 560px; width: 120px; height: 120px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+</style>
+<part name="look-flat">
+<div id="@-knob"><i data-layout-allow-overflow><svg width="76" height="50" viewBox="0 0 76 50"><path d="M24 6 L6 25 L24 44 M52 6 L70 25 L52 44" fill="none" stroke="#22304A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
+<script>
+  const owner = new Actor({ at: [200, 1560], size: 0.95, shirt: 'accent-1', cut: 'bun' });
+  const messy = (t) => { sky('#CFC6BC'); ground(1420, '#A58C76'); thing('window', [300, 1080], 1, { color: '#A9B6BF' }); thing('desk', [700, 1470], 1.2, { color: '#8F7358' }); thing('laptop', [690, 1190], 0.8, { turn: -6 }); thing('cup', [480, 1190], 0.6, { turn: 80, color: '#C9C2B8' }); [[560, 1200, -8, 'red'], [600, 1160, 12, 'blue'], [860, 1195, 5, 'orange'], [880, 1140, -14, 'green']].forEach(([x, y, a, c]) => object([x, y], 1, 1, () => rect(-80, -44, 160, 44, c), a)); thing('box', [900, 1600], 1, { turn: -4 }); thing('box', [780, 1700], 0.8, { turn: 7 }); thing('bag', [420, 1690], 0.9, { turn: -30, color: '#93765E' }); thing('ball', [560, 1720], 0.7); thing('plant', [1000, 1440], 0.8, { color: '#8F7358', turn: 16 }); };
+  const tidy = (t) => { sky('#FFF0DA'); ground(1420, '#E0A877'); thing('window', [300, 1080], 1); thing('desk', [700, 1470], 1.2); thing('laptop', [690, 1190], 0.8); thing('cup', [500, 1190], 0.6, { hot: t }); thing('shelf', [760, 880], 1.1); thing('lamp', [990, 1470], 1.15, { on: 1 }); thing('plant', [880, 1190], 0.6); };
+  /* x: where the line is. Left of it the room is tidy */
+  const sweep = (t, x) => { messy(t); if (x > 0) { ink.save(); ink.beginPath(); ink.rect(0, 0, x, 1920); ink.clip(); tidy(t); ink.restore(); } };
+</script>

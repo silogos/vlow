@@ -1,0 +1,5 @@
+// Sources: first telegraph message 24 May 1844, telephone patent 1876, first network email 1971, first SMS December 1992; telefonica.com and cs.brown.edu/~mlittman/etc/firsts.html
+# years
+The telegraph,|*1844.*|The telephone,|_1876._|Email,|*1971.*|The first text message,|_1992._
+# next
+And what|*comes next?*

@@ -1,0 +1,29 @@
+<!-- Realistic: like a photograph on a table by the window. Real wood, cardboard, cloth and fur, a blurred background. People are wooden figures in real clothes; no human faces. -->
+<part name="solid">
+<part name="surface">
+<script>
+  const WOODY = /^(skin|wood|brown|floor|hair)/, PAPERY = /^card/, CLOTHY = /^(accent|red|blue|jeans|purple|pink|green|yellow|orange|stripe)/, GREENS = /^(leaf|green|grass)/, HAIRY = /^(cat|tail|dog)/;
+  const TABBY = 'float s = sin(p.y * 15. + p.z * 13. + 3.2 * cloud3(p * 2.6)); c = mix(c, c * vec3(.50, .36, .28), smoothstep(.1, .8, s) * .85); c *= .82 + .4 * cloud3(p * 5.);';
+  Object.assign(STYLE, {
+    name: 'realistic', cell: 0.045, blend: 0.07, figure: true, fur: 0.075, stripes: false, fog: false, whiskers: true,
+    stuff: (name, hex) => {
+      const c = new THREE.Color(hex), m = new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.6 });
+      if (name === 'metal') { m.metalness = 1; m.roughness = 0.28; return m; } if (name === 'glass') { Object.assign(m, { roughness: 0.03, clearcoat: 1 }); return m; } if (name === 'water') { m.roughness = 0.08; return m; }
+      if (PAPERY.test(name)) { m.color.multiplyScalar(0.82); return surface(m, 'cardboard', { bump: 0.004 }); } if (WOODY.test(name)) { if (name === 'skin') m.color.set('#D9A468'); m.clearcoat = 0.25; m.clearcoatRoughness = 0.35; return surface(m, 'wood', { size: 0.9, bump: 0.006 }); }
+      if (CLOTHY.test(name) || name[0] === '#') { m.color.multiplyScalar(0.8); m.sheen = 0.5; m.sheenRoughness = 0.6; m.sheenColor = c.clone(); return surface(m, 'cloth', { bump: 0.005 }); } if (GREENS.test(name)) { m.color.multiplyScalar(0.55); return surface(m, 'plaster', { size: 0.4, bump: 0.03 }); } if (name === 'wall') { m.color.set('#E9DDCB'); return surface(m, 'plaster', { size: 1.6, bump: 0.012, world: true }); }
+      m.color.multiplyScalar(0.92); m.roughness = 0.35; return m;
+    },
+    floor: (name, hex) => { const m = new THREE.MeshPhysicalMaterial({ color: name === 'wall' ? '#DCCDB8' : ['floor', 'wood', 'brown'].includes(name) ? '#B4804E' : new THREE.Color(hex).multiplyScalar(0.55), roughness: 0.5 }); return name === 'wall' ? surface(m, 'plaster', { size: 1.8, bump: 0.012, world: true }) : ['floor', 'wood', 'brown'].includes(name) ? surface(m, 'planks', { size: 1.5, bump: 0.012, world: true }) : surface(m, 'plaster', GREENS.test(name) ? { size: 0.5, bump: 0.05, world: true } : { size: 2.2, bump: 0.014, world: true }); },
+    wear: (o, name, { key }) => {
+      if (!HAIRY.test(key) || ['nose', 'black', 'pink', 'cream-2'].includes(name)) return; const small = /muzzle|snout/.test(key), tabby = name === 'orange' || name === 'stripe';
+      const c = new THREE.Color(hexOf(name)); if (name === 'orange') c.set('#E08A40'); if (name === 'stripe') c.set('#9A4A1C');
+      fur(o, { color: c, length: small ? 0.045 : /ears/.test(key) ? 0.03 : /head/.test(key) ? 0.075 : 0.13, density: small ? 95 : 62, layers: small ? 12 : 26, pattern: tabby && name === 'orange' ? TABBY : '', bald: key.startsWith('cathead') ? [-1, 1].map((k) => [k * 0.275, -0.46, 0.48, 0.18]) : key.startsWith('doghead') ? [-1, 1].map((k) => [k * 0.22, -0.42, 0.5, 0.14]) : [], comb: /head/.test(key) ? [0, 0.9, -0.35] : [0, 0.35, -1] });
+    },
+    light: (dark) => mood({ ambient: dark ? 0.03 : 0.12, sun: dark ? 0.7 : 4.6, tint: dark ? '#9fb6ff' : '#ffe2b8' }),
+  });
+  COLORS['cat-iris'] = '#A98A2C';
+  /* the frame of a window lies in the light: bars between the sun and the scene, never seen */
+  const sill = pivot(); const bars = (list) => list.forEach(([w, h, d, x, y, z]) => { const o = box([w, h, d], [x, y, z], new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), sill, 0); o.castShadow = true; });
+  setup({ direction: [58, 0, 40], range: 7 }); reflections(0.3); sunLight.shadow.radius = 2;
+  photo({ samples: 14, sky: 0.7, skyColor: '#cfdcf0', opening: 0.05, focus: () => focus3 || MIDDLE, softness: 1.6, tone: 'photo', exposure: 1.3, contrast: 0.42, saturation: 1.18, bloom: 0.1, vignette: 0.45, grain: 0.03 });
+</script>

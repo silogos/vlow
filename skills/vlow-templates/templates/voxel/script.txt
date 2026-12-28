@@ -1,0 +1,7 @@
+// Every sentence builds something. Add days, not words.
+# tree
+Monday:|*a tree.*
+# house
+Tuesday:|_a house._
+# town
+Friday:|*a whole town.*

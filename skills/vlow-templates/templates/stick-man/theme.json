@@ -1,0 +1,28 @@
+{
+  "about": "A white page with black marker.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 20,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFFFFF",
+    "card": "#FFFFFF",
+    "tile": "#F3F3F4",
+    "code": "#EFEFEF",
+    "line": "#CCCCCD",
+    "text": "#15161A",
+    "text-2": "#505053",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#D92D20",
+    "accent-1-text": "#BF281C",
+    "accent-1-background": "#FAE2E0",
+    "accent-2": "#1D63D8",
+    "accent-2-text": "#1C60D2",
+    "accent-2-background": "#DFE9FA"
+  }
+}

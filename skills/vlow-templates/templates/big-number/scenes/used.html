@@ -1,0 +1,5 @@
+<part name="number">
+<sfx name="tap" at="at('eight')">
+<script>
+  ticks.forEach((el, i) => tl.set(el, { attr: { stroke: i < 8 ? C.accent2 : C.line } }, 0)); count('#used-number', 0, 8, 0.05, at('eight') + 0.1); pulse('#used-number', at('eight') + 0.1, 1.2);
+</script>

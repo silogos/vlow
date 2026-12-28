@@ -1,0 +1,28 @@
+{
+  "about": "A clean whiteboard with red and blue markers.",
+  "format": "vertical",
+  "font": "Montserrat",
+  "font_code": "JetBrains Mono",
+  "radius": 10,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FAFBFC",
+    "card": "#FEFEFE",
+    "tile": "#F3F3F4",
+    "code": "#EEEFF0",
+    "line": "#C9CCCF",
+    "text": "#1B2430",
+    "text-2": "#535A63",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#C81E1E",
+    "accent-1-text": "#C21D1D",
+    "accent-1-background": "#F6DFDF",
+    "accent-2": "#1D4ED8",
+    "accent-2-text": "#1D4ED8",
+    "accent-2-background": "#DEE5F9"
+  }
+}

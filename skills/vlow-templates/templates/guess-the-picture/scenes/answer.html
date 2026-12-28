@@ -1,0 +1,5 @@
+<part name="hidden">
+<sfx name="chime" at="0.35">
+<script>
+  animate((t) => { size = t < 0.1 ? 60 : t < 0.2 ? 36 : t < 0.3 ? 16 : 1; secret(t); confetti(t, 0.35, 50); });
+</script>

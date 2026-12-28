@@ -25,6 +25,8 @@
 
   /* ---------- stage ---------- */
   const canvas = $('#@-three'), world = new THREE.Scene();
+  /* placed inside <full>, the 3D picture has the size of the whole screen */
+  if ($('#@-full') && $('#@-full').contains(canvas)) AREA = SCREEN;
   /* one renderer draws every 3D scene of the video, and each scene copies its picture to its own canvas. A browser allows only a few renderers at a time, and each would keep its own copy of all models */
   const renderer = window.__studio3D || (window.__studio3D = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, alpha: true })), picture = canvas.getContext('2d');
   [canvas.width, canvas.height] = AREA; renderer.setPixelRatio(1); renderer.shadowMap.enabled = true;
@@ -129,15 +131,15 @@
     [linePoints[0], linePoints[linePoints.length - 1]].forEach((p) => ball(thickness, p, mat, g));
     return g;
   };
-  /* flat text facing the camera (-y), in the theme font. size: letter height in world units */
-  const text = (content, size, pos, color, parent, angles = [90, 0, 0]) => {
-    const c = document.createElement('canvas'), g = c.getContext('2d'), font = '800 160px ' + getComputedStyle(canvas).fontFamily, texture = new THREE.CanvasTexture(c);
+  /* flat text facing the camera (-y), in the theme font; \n begins a new line. size: letter height in world units. widest: text that would be wider becomes smaller */
+  const text = (content, size, pos, color, parent, angles = [90, 0, 0], widest = Infinity) => {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), rows = String(content).split('\n'), font = '800 160px ' + getComputedStyle(canvas).fontFamily, texture = new THREE.CanvasTexture(c);
     texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8;
     const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false }));
     const redraw = () => {
-      g.font = font; c.width = Math.ceil(g.measureText(content).width) + 40; c.height = 220;
-      g.font = font; g.fillStyle = COLORS[color] || color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(content, c.width / 2, 114);
-      o.geometry.dispose(); o.geometry = new THREE.PlaneGeometry(c.width / 160 * size, 220 / 160 * size); texture.dispose(); texture.needsUpdate = true;
+      g.font = font; c.width = Math.ceil(Math.max(...rows.map((r) => g.measureText(r).width))) + 40; c.height = 220 + 176 * (rows.length - 1);
+      g.font = font; g.fillStyle = COLORS[color] || color; g.textAlign = 'center'; g.textBaseline = 'middle'; rows.forEach((r, i) => g.fillText(r, c.width / 2, 114 + 176 * i));
+      const u = Math.min(size / 160, widest / c.width); o.geometry.dispose(); o.geometry = new THREE.PlaneGeometry(c.width * u, c.height * u); texture.dispose(); texture.needsUpdate = true;
     };
     redraw(); waitingForFont.push([font, redraw]);
     return rotate(attach(o, pos, parent), ...angles);

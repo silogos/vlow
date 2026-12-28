@@ -1,0 +1,28 @@
+{
+  "about": "A light page for numbers.",
+  "format": "vertical",
+  "font": "Montserrat",
+  "font_code": "JetBrains Mono",
+  "radius": 22,
+  "pattern": "grid",
+  "pattern_strength": 0.08,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#F7F9FC",
+    "card": "#FDFDFE",
+    "tile": "#F1F2F4",
+    "code": "#EDEEEF",
+    "line": "#C6C9CF",
+    "text": "#16202E",
+    "text-2": "#4E5662",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#B45309",
+    "accent-1-text": "#A44C08",
+    "accent-1-background": "#F3E5DC",
+    "accent-2": "#1D4ED8",
+    "accent-2-text": "#1D4ED8",
+    "accent-2-background": "#DEE4F9"
+  }
+}

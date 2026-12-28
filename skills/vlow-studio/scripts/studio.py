@@ -2,6 +2,7 @@
 """studio.py - from a text script to a video. Without a command it shows how to start.
 
   python3 studio.py new <name> [key=value ...]     create a project, such as: new cache type=promo theme=newspaper voice=say
+  python3 studio.py new <name> template=<template> [look=<look>]   start from a finished small video, such as: new nap template=stick-man look=crayon
   python3 studio.py copy <project> <name> [key=value ...]   copy a project
   python3 studio.py series              the series there are. A series keeps characters, place and voices the same in every episode
   python3 studio.py series <name> from=<project> [file ...]   start a series from an episode, or bring its files into the series
@@ -26,6 +27,9 @@
   python3 studio.py config <project> theme=newspaper voice=say language=id music.volume=0.1   change settings
   python3 studio.py config defaults ...   change the defaults for new projects
 
+  python3 studio.py config <project> look=crayon   another look for a project made from a template with characters
+
+  python3 studio.py templates           finished small videos to start from, and the looks characters can have
   python3 studio.py types               available video types
   python3 studio.py formats             available video sizes
   python3 studio.py tools               available tools and which are ready
@@ -48,11 +52,11 @@ import sys
 import time
 from pathlib import Path
 
-from kit import agents, channel, tools, formats, kinds, needs, settings, paths, media, script, assemble, posting, results, series, thumbnail, viewer, voice, themes, timing
+from kit import agents, channel, tools, formats, kinds, needs, settings, paths, media, script, assemble, posting, results, series, templates, thumbnail, viewer, voice, themes, timing
 
 ROOT = paths.WORK
 HYPERFRAMES = "hyperframes@0.10.46"
-COMMANDS = ("new", "copy", "series", "build", "voice", "media", "needs", "words", "viewer", "check", "snap", "preview", "render", "thumbnail", "posting", "results", "config", "types", "formats", "tools", "themes", "theme", "agents")
+COMMANDS = ("new", "copy", "series", "build", "voice", "media", "needs", "words", "viewer", "check", "snap", "preview", "render", "thumbnail", "posting", "results", "config", "templates", "types", "formats", "tools", "themes", "theme", "agents")
 START = """VLOW: from a text script to a video.
 
   1. python3 studio.py new my-video type=explainer     create it. Types: {types}
@@ -101,7 +105,12 @@ def check_name(name):
 
 def new(name, theme, values):
     check_name(name)
-    show = next((v.partition("=")[2] for v in values if v.startswith("series=")), None)
+    show, ready, wanted = (next((v.partition("=")[2] for v in values if v.startswith(k)), None) for k in ("series=", "template=", "look="))
+    values = [v for v in values if not v.startswith(("template=", "look="))]
+    if ready:
+        return new_from_template(name, templates.load(ready), wanted, theme, values, show)
+    if wanted:
+        sys.exit(f"look= goes with a template, such as: new {name} template=stick-man look={wanted}")
     shared = series.load(show) if show else {}
     dest = ROOT / "videos" / name
     if dest.exists():
@@ -129,6 +138,36 @@ def new(name, theme, values):
             print(f"  Note: nobody has filled in {series.NOTES} yet. Do that before writing this episode, or the characters will drift.")
     print(f"Project created: videos/{name} ({kind['name']}, language {cfg.get('language', script.LANGUAGE)})\n  1. Write the script in videos/{name}/script.txt (replace the example in it)"
           f"\n  2. Watch it:       python3 studio.py preview {name}\n  3. Make the voice: python3 studio.py voice {name}{with_tool}\n  Files to make:     python3 studio.py needs {name}\n  Settings:          python3 studio.py config {name}, such as \"title=My video\"")
+
+
+def new_from_template(name, source, wanted, theme, values, show):
+    if show or any(v.startswith("type=") for v in values):
+        sys.exit("A template brings its own type and characters, so leave out " + ("series=" if show else "type=") + ".")
+    dest = ROOT / "videos" / name
+    if dest.exists():
+        sys.exit(f"videos/{name} already exists.")
+    base, own = (json.loads(f.read_text(encoding="utf-8")) for f in (paths.DEFAULTS, source["dir"] / "video.json"))
+    cfg, chosen = {**base, **own}, theme or next((v for v in values if v.startswith("theme=")), None)
+    if (source["dir"] / "theme.json").exists():
+        cfg.pop("theme", None)
+    clothes = templates.look(wanted) if wanted else None
+    if clothes and not source["look"]:
+        sys.exit(f"The template {source['name']} has no characters, so it takes a theme instead of a look.")
+    if clothes:
+        templates.fits(source["dir"], clothes)
+    cfg = settings.edit(cfg, [f"theme={theme}"] * bool(theme) + values)
+    verify(cfg, source["dir"])
+    templates.start(source, dest)
+    if clothes:
+        cfg = settings.edit(cfg, templates.wear(dest, clothes, cfg, not chosen))
+        if cfg.get("theme"):
+            (dest / "theme.json").unlink(missing_ok=True)
+    shutil.copy(paths.KIT / "hyperframes.json", dest / "hyperframes.json")
+    write(dest / "video.json", cfg)
+    write(dest / "meta.json", {"id": name, "name": name})
+    dressed = f" in the look {clothes['look']}" if clothes else ""
+    print(f"Project created: videos/{name}, from the template {source['name']}{dressed}\n  It is a finished small video. Look at it first: python3 studio.py preview {name}"
+          f"\n  Then make it yours: script.txt, then the scenes one by one. What to change: skills/vlow-templates/SKILL.md")
 
 
 def copy(p, name, values, replace=False):
@@ -220,7 +259,13 @@ def verify(cfg, p):
 def config(p, values, name):
     """Show a project's settings, or change them with key=value. Nothing is saved if one value is wrong."""
     path = p / "video.json" if p.is_dir() else p
+    wanted = next((v.partition("=")[2] for v in values if v.startswith("look=")), None)
+    values = [v for v in values if not v.startswith("look=")]
     old = json.loads(path.read_text(encoding="utf-8"))
+    if wanted and p.is_dir():
+        clothes = templates.look(wanted)
+        values = templates.wear(p, clothes, old, not any(v.startswith("theme=") for v in values)) + values
+        print(f"  changed look: {clothes['look']}, with its colours. For other colours: theme=<theme>")
     cfg = settings.edit(old, values)
     full, theme, shape = verify(cfg, p)
     if cfg != old:
@@ -279,6 +324,15 @@ def edit_theme(name, base, values):
         if accent in touched and left:
             print("  Note: the colour " + accent + " changed, but these did not: " + ", ".join(f"{c} ({data['colors'][c]})" for c in left))
     print(f"Theme {'changed' if exists else 'created'}: {paths.short(themes.ROOT)}/{name}.json\n  Use it with: python3 studio.py config <project> theme={name}")
+
+
+def list_templates():
+    known = [templates.load(n) for n in templates.names()]
+    for group, title in templates.GROUPS.items():
+        print(f"{title}")
+        for t in (t for t in known if t["group"] == group):
+            print(f"  {t['name']:<18} {t['about']}" + (f"  look: {t['look']}" if t["look"] else "") + f"\n{'':21}for: {t['for']}")
+    print(f"Start with: python3 studio.py new <name> template=<template>\nEvery template with a look can wear another: add look=<look>. Looks: {', '.join(sorted(templates.looks()))}")
 
 
 def list_kinds():
@@ -501,6 +555,7 @@ def main():
     if a.command == "themes": return list_themes()
     if a.command == "formats": return list_formats()
     if a.command == "types": return list_kinds()
+    if a.command == "templates": return list_templates()
     if a.command == "results": return show_results(a.project, a.values, a.json)
     if a.command == "series": return show_series(a.project, a.values) if a.project else list_series()
     if not a.project: sys.exit("Give a name, such as: python3 studio.py " + a.command + " first-video")
@@ -534,7 +589,7 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (script.ScriptError, assemble.AssembleError, voice.VoiceError, tools.ToolError, themes.ThemeError, formats.FormatError, kinds.KindError, settings.SettingsError, agents.AgentError, thumbnail.ThumbnailError, series.SeriesError, results.ResultsError, channel.ChannelError) as e:
+    except (script.ScriptError, assemble.AssembleError, voice.VoiceError, tools.ToolError, themes.ThemeError, formats.FormatError, kinds.KindError, settings.SettingsError, agents.AgentError, thumbnail.ThumbnailError, series.SeriesError, templates.TemplateError, results.ResultsError, channel.ChannelError) as e:
         sys.exit(f"Failed: {e}")
     except json.JSONDecodeError as e:
         sys.exit(f"Failed: invalid JSON on line {e.lineno}: {e.msg}")

@@ -1,0 +1,28 @@
+{
+  "about": "A counter with white paper.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 14,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#D9E6E0",
+    "card": "#F4F8F6",
+    "tile": "#E9EDEC",
+    "code": "#E5E9E8",
+    "line": "#B0BBB8",
+    "text": "#1D2129",
+    "text-2": "#4C5257",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#B4361B",
+    "accent-1-text": "#AF341A",
+    "accent-1-background": "#EBDDD7",
+    "accent-2": "#17624A",
+    "accent-2-text": "#17624A",
+    "accent-2-background": "#D5E3DE"
+  }
+}

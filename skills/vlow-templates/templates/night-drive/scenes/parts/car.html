@@ -1,0 +1,20 @@
+<part name="look">
+<style>
+  /* the words stand low and small, like the subtitles of a film. Not lower than 1246: below that the apps put their own texts, and right of 888 their buttons */
+  #@-subtitle { left: 192px; width: 696px; top: 1050px; height: 196px; } #@-subtitle .kb { font-size: 70px; line-height: 1.22; letter-spacing: 0; -webkit-text-stroke: 0; }
+</style>
+<script>
+  /* a place on the road: x from -1 (left edge) to 1 (right edge) and further, z: how far away (1 is near) */
+  const HORIZON = 640, spot2 = (x, z) => [540 + 470 * x / z, HORIZON + 470 / z];
+  /* the road in the headlights, driven at `speed`. beam: how bright the headlights are */
+  const road = (t, speed = 1, beam = 1) => {
+    darkness('moon'); view(540 + 3 * sin(t * 7), 1190 + 3 * sin(t * 11), 1.03); sky('#33425F', '#6A7690'); cloud2(...onPage([265, 520]), 210, 'rgba(255,255,255,0.35)'); ink.beginPath(); ink.arc(...onPage([265, 520]), 62, 0, 7); ink.fillStyle = '#E9E6D8'; ink.fill(); light([265, 550], 520, 0.7); light([540, 1000], 900, 1.4 * beam, '#ffe9bf'); light([540, 760], 620, 1.0 * beam, '#ffe9bf');
+    const quad = (x0, x1, z0, z1, c) => { trace([spot2(x0, z0), spot2(x1, z0), spot2(x1, z1), spot2(x0, z1)].map(onPage), true, false); ink.fillStyle = c; ink.fill(); }, far = 40, move = (i, step, n) => ((i * step - t * 9 * speed) % (n * step) + n * step) % (n * step) + 0.45;
+    quad(-60, 60, 0.3, 90, '#4C4A3C'); quad(-1.12, 1.12, 0.3, far, '#8A8474'); quad(-1, 1, 0.3, far, '#4B4C50'); for (let i = 0; i < 12; i++) { const z = move(i, 2.4, 12); quad(-0.035, 0.035, z, z + 1, '#E6E0CC'); }
+    const trees = Array.from({ length: 26 }, (_, i) => [move(i, 1.1, 26), i % 2 ? 1 : -1, i]).sort((a, b) => b[0] - a[0]);
+    painted(() => trees.forEach(([z, s, i]) => { if (z < 0.7) return; const [x, y] = onPage(spot2(s * (2.1 + 1.6 * rand(i)), z)), h = (900 + 700 * rand(i + 40)) / z, w = 34 / z; if (x < -400 || x > 1480) return; ink.globalAlpha = clamp((28 - z) / 12); const c = shade('#2C2A26', -0.2 - 0.02 * z); taper([[x, y], [x + 0.03 * h, y - h * 0.5], [x + 0.01 * h, y - h]], w, w * 0.3, c); for (let k = 0; k < 6; k++) { const v = 0.35 + 0.1 * k, q = k % 2 ? 1 : -1; taper([[x + 0.02 * h, y - h * v], [x + q * h * 0.1, y - h * (v + 0.07)], [x + q * h * 0.16, y - h * (v + 0.16)]], w * 0.35, w * 0.1, c); } ink.globalAlpha = 1; }), { side: 0, rim: 0.35, thick: 3 });
+  };
+  /* the inside of the car in front of it: dashboard, wheel, hands, mirror */
+  const cockpit = (t) => { painted(() => { const s = 3 * sin(t * 7 + 1); ink.save(); ink.translate(0, s); area('M-40,-40 H70 L-10,1250 H-40Z M1120,-40 H1010 L1090,1250 H1120Z', '#121114'); area('M-40,1000 Q540,900 1120,1000 V2000 H-40Z', '#1C1A1C'); ink.beginPath(); ink.roundRect(400, 96, 330, 104, 40); ink.fillStyle = '#19181C'; ink.fill(); ink.beginPath(); ink.roundRect(414, 108, 302, 80, 30); ink.fillStyle = '#2F3A4E'; ink.fill(); area('M556,-20 H574 V100 H556Z', '#121114');
+    ink.translate(400, 1270); ink.rotate(0.05 * sin(t * 1.7)); ink.beginPath(); ink.arc(0, 0, 330, 0, 7); ink.strokeStyle = '#0E0D10'; ink.lineWidth = 46; ink.stroke(); ink.strokeStyle = '#2E2C32'; ink.lineWidth = 10; ink.stroke(); [-2.35, -0.8].forEach((a) => { ink.save(); ink.rotate(a); ink.translate(330, 0); for (let i = -1; i < 3; i++) { ink.beginPath(); ink.ellipse(4, i * 25 - 12, 40, 14, 0, 0, 7); ink.fillStyle = shade('skin2', -0.1 * i - 0.2); ink.fill(); ink.strokeStyle = 'rgba(20,8,4,0.6)'; ink.lineWidth = 4; ink.stroke(); } ink.restore(); }); ink.restore(); }, { side: 0.2, rim: 0.7 }); light([400, 1240], 420, 0.55, '#ffb36b'); sink(1200); };
+</script>

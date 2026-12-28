@@ -1,0 +1,9 @@
+// Three sentences, made up. The first two sound harmless, the third turns them around. Change the place, but keep that order.
+# well
+I leaned over|the old *well.*
+(pause 0.3)
+# echo
+My echo said|_hello._
+(pause 0.4)
+# below
+I had not said|*anything yet.*

@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="whoosh" at="at('wish')">
+<script>
+  animate((t) => { orbit(6 - 3 * t, 4, 0.22); party(t); thing('cake', [540, 1600], 1.7); star3.at = [250, 1480]; star3.act(t, [[0, 'idea'], [at('wish'), 'love']]); thing('dog', [850, 1500], 1.1, { t }); thing('star', [540, 900], 0.9 + 0.1 * sin(t * 5), { k: linear(t, at('wish'), 0.5) }); });
+</script>

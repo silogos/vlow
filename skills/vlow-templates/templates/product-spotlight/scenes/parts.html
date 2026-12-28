@@ -1,0 +1,8 @@
+<part name="product">
+<sfx name="pop" at="at('handle')"><sfx name="pop" at="at('lid')">
+<div class="parts-label" id="parts-one"><span>handle</span></div><div class="parts-label" id="parts-two"><span>lid</span></div>
+<script>
+  animate((t) => shot(-52 + 12 * smooth(t, 0, DUR), 0.9 * smooth(t, at('flat') - 0.1, 0.5), 0.6 * smooth(t, 0, 0.8)));
+  follow('#parts-one', () => mug.localToWorld(new THREE.Vector3(2, 0, 1.6)).toArray(), [-60, -215]); follow('#parts-two', () => lid.localToWorld(new THREE.Vector3(0, 0, 0.3)).toArray(), [-330, 70]);
+  pop('#parts-one', at('handle')); pop('#parts-two', at('lid'));
+</script>

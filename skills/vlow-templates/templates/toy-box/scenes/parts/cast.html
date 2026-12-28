@@ -1,0 +1,14 @@
+<!-- A toy in its package. pack(name, small line, k): the box. hold(actor): puts a figure in it. item(thing, place 0 to 2, size, k): what comes with it. -->
+<part name="look-cartoon">
+<script>
+  Object.assign(STYLE, { name: 'toy', eye: 1, stuff: (name, hex) => new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.2, metalness: name === 'metal' ? 0.7 : 0 }) }); reflections(0.55);
+  const figure3 = new Actor({ shirt: 'accent-2', cut: 'short', extra: ['tie'], tie: 'accent-1', pants: 'dark' });
+  const shelf3 = () => { sky('#F5C96B', '#FFE7B5'); ground(1400, '#E8A94A'); sharp([0, -0.4, 1.7]); };
+  const pack = (name, line, k) => { const a = take('pack' + name + line, () => ({ o: build('pack' + name, [
+      S.box([0, 0.42, 1.95], [3.3, 0.1, 3.9], 'accent-1', { corner: 0.04 }), S.box([0, 0.34, 1.5], [2.96, 0.08, 2.72], 'cream', { corner: 0.04 }), S.box([0, -0.02, 0.08], [3.3, 0.9, 0.16], 'accent-1', { corner: 0.03 }), S.box([1.6, -0.02, 1.5], [0.1, 0.9, 2.9], 'accent-1', { corner: 0.03 }), S.box([-1.6, -0.02, 1.5], [0.1, 0.9, 2.9], 'accent-1', { corner: 0.03 }),
+      S.box([0, -0.02, 2.95], [3.3, 0.9, 0.12], 'accent-1', { corner: 0.03 }), S.box([0.62, 0.1, 1.5], [0.05, 0.4, 2.7], 'accent-1', { corner: 0.02 }), S.box([1.09, 0.1, 1.05], [0.92, 0.4, 0.05], 'accent-1', { corner: 0.02 }), S.box([1.09, 0.1, 1.98], [0.92, 0.4, 0.05], 'accent-1', { corner: 0.02 }), S.ring([0, 0.36, 3.76], [0.085, 0.025], 'cream'),
+      { text: name, at: [0, 0.35, 3.42], size: 0.4, color: 'white' }, { text: line, at: [0, 0.35, 3.12], size: 0.2, color: 'yellow' }]) })); place(resize(a.o, k), [0, MIDDLE[1], 0]);
+    if (!pack.cover) { pack.cover = new THREE.Mesh(new THREE.BoxGeometry(3.12, 0.84, 2.76), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 p, n, v; void main() { p = position; vec4 q = modelViewMatrix * vec4(position, 1.); v = -q.xyz; n = normalMatrix * normal; gl_Position = projectionMatrix * q; }', fragmentShader: 'varying vec3 p, n, v; void main() { float s = p.x * .8 + p.z * .5 + dot(normalize(v), vec3(1., 0., 0.)) * 3.; float l = smoothstep(.22, .0, abs(fract(s * .36) - .5) - .06) * .11 + smoothstep(.05, 0., abs(fract(s * .36 + .22) - .5)) * .08; float e = smoothstep(1.44, 1.56, abs(p.x)) + smoothstep(1.28, 1.38, abs(p.z)); gl_FragColor = vec4(vec3(1.) * (l + e * .16 + .015), 1.); }' })); pack.cover.renderOrder = 6; world.add(pack.cover); } place(pack.cover, [0, MIDDLE[1] - 0.06, 1.52]); };
+  const hold = (who) => { who.o.scale.setScalar(0.84); who.o.position.set(-0.48, MIDDLE[1] - 0.02, 0.16 + who.o.position.z); };
+  const item = (name, i, size, k, o = {}) => put(name, [1.1, -0.08, [2.05, 1.12, 0.17][i]], size, { k, ...o });
+</script>

@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="crash" at="at('eight')">
+<script>
+  animate((t) => { const k = t > at('eight') ? 1 : 0; orbit(k ? 10 : -8, k ? -8 : 0, k ? 0.4 : 0.1 + 0.03 * t); sky(k ? '#FF9DB8' : '#FFE1EA', '#FFF4F7'); ground(1330, '#F4C7A1'); thing('bed', [760, 1420], 0.9); mika.at = [480, 1540]; mika.act(t, [[0, 'sleep'], [at('up') - 0.05, 'stand'], [at('eight'), 'surprised']]); if (k) rush(t, 0.5); });
+</script>

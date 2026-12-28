@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="pop" at="at('coffee')"><sfx name="pop" at="at('laptop')"><sfx name="pop" at="at('cat')">
+<script>
+  animate((t) => { view(540, 810); orbit(10 - 4 * t, 0, -0.02); shelf3(); pack('MONDAY', 'HERO', 1); figure3.act(0, [[0, 'stand']]); hold(figure3); item('cup', 0, 0.62, linear(t, at('coffee'), 0.4)); item('laptop', 1, 0.36, linear(t, at('laptop'), 0.4)); item('cat', 2, 0.44, linear(t, at('cat'), 0.4), { t }); });
+</script>

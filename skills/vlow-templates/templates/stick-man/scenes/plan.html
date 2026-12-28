@@ -1,0 +1,10 @@
+<part name="cast">
+<sfx name="pop" at="at('five')">
+<script>
+  animate((t) => {
+    room(false); thing('bed', [700, 1400], 1.05);
+    thing('clock', [820, 800], 0.95, { turns: 2 + 0.02 * t });
+    bo.act(t, [[0, 'stand'], [at('five'), 'point right']]);
+    bubble('5 min', [bo.top[0] + 40, bo.top[1] + 10], { k: linear(t, at('five'), 0.35), dx: 90, dy: -40 });
+  });
+</script>

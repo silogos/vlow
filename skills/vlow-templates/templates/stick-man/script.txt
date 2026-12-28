@@ -1,0 +1,8 @@
+// The joke: five minutes become a whole day. Change the promise in the first line, and what goes wrong in the last.
+# plan
+Just|*five minutes.*
+# nap
+And the world|got _very_ quiet.
+(pause 0.6)
+# wake
+It was|*already dark.*

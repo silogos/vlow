@@ -1,0 +1,5 @@
+// One picture, one thought. The camera does the talking.
+# road
+Walk until|*the road ends.*
+# path
+_Your own path_|*starts there.*

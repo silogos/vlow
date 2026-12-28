@@ -1,0 +1,7 @@
+<part name="timer">
+<part name="pair">
+<style>#look-timer { left: 830px; top: 190px; }</style>
+<sfx name="pop" at="0"><sfx name="tap" at="end('differences') + 2.9"><sfx name="tap" at="end('differences') + 3.9"><sfx name="tap" at="end('differences') + 4.9">
+<script>
+  countdown(end('differences') + 0.4, 5); animate((t) => { garden(t, 980, false); garden(t, 1614, true); });
+</script>

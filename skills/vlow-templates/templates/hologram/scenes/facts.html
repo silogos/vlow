@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="tap" at="at('age')"><sfx name="tap" at="at('danger')"><sfx name="crash" at="at('very')">
+<script>
+  animate((t) => { const k = linear(t, at('very'), 0.5); orbit(6 + 4 * t, 0, 0.42 + 0.14 * k); lab(t); put('cat', [0, 0, 0.25], 1.7, { t, look: [0, 0], face: -6, mood: k > 0 ? 'open' : '' }); frame3(9, k > 0 ? 'orange' : 'accent-1'); });
+</script>

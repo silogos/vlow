@@ -1,0 +1,7 @@
+<part name="cast">
+<sfx name="chime" at="at('hello') - 0.05" volume="0.35">
+<script>
+  animate((t) => { const a = at('hello') - 0.1; darkness('memory'); view(540, 1150, 1.02 + 0.03 * t); sky('#6A6A6E', '#4A4A4E'); light([540, 420], 1250, 1.35); rect2(700, '#6B665E'); well([540, 900], 400, 190, 5);
+    for (let i = 0; i < 4; i++) { const n = (t - a - i * 0.22) / 1.5; if (n > 0 && n < 1) { ink.save(); ink.globalAlpha = 1 - n; ink.strokeStyle = '#fff'; ink.lineWidth = 12; ink.beginPath(); ink.ellipse(...onPage([540, 900 - 420 * n]), 150 + 300 * n, 60 + 90 * n, 0, 0, 7); ink.stroke(); ink.restore(); } }
+    if (t > a) red(() => words2('hello', 540, 860 - 330 * smooth(t, a, 1.3), 90 + 110 * smooth(t, a, 1.3), -4)); sink(1120); });
+</script>

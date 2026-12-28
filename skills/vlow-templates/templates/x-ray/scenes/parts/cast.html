@@ -1,0 +1,12 @@
+<part name="look">
+<script>
+  /* a hand of 27 bones: 8 in the wrist, 5 in the palm, 14 in the fingers. n: how many are lit */
+  const hand = (n) => {
+    const c = (i) => (i < n ? 'white' : '#2C5474'); let i = 0;
+    [[-78, 40], [-28, 52], [26, 52], [76, 40], [-70, -14], [-24, -8], [24, -8], [66, -16]].forEach(([x, y]) => mark([[x - 7, y], [x + 7, y]], 36, c(i++)));
+    [[-150, 0.62], [-20, 1], [0, 1.08], [18, 1], [36, 0.82]].forEach(([a, s], f) => {
+      const go = f ? rad(a * 0.55 - 6) : rad(-52), parts = f ? [170, 110, 78, 54] : [130, 96, 70]; let p = [f ? -100 + f * 42 : -92, f ? -40 : 0];
+      parts.forEach((l) => { const q = [p[0] + (l * s - 16) * sin(go), p[1] - (l * s - 16) * cos(go)]; mark([p, q], 30, c(i++)); p = [p[0] + (l * s + 14) * sin(go), p[1] - (l * s + 14) * cos(go)]; });
+    });
+  };
+</script>

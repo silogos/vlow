@@ -1,0 +1,16 @@
+<!-- Watercolour: thin layers of paint with darker edges, on rough white paper. -->
+<part name="drawing">
+<script>
+  const wash = (points, soft, c, seed, spread) => {
+    trace(points, true, soft); fill('rgba(255,255,255,0.86)');
+    ink.save(); ink.globalCompositeOperation = 'multiply'; [0, 1, 2].forEach((i) => { trace(shaky(points, true, spread * (0.4 + i * 0.5), seed + i * 7), true, true); fill(veil(c, 0.2)); });
+    const [x, y, w, h] = bounds(points); trace(points, true, soft); ink.clip(); const g = ink.createRadialGradient(x + w * (0.3 + 0.4 * rand(seed)), y + h * 0.75, 0, x + w * 0.5, y + h * 0.6, Math.max(w, h) * 0.75); g.addColorStop(0, veil(c, 0.5)); g.addColorStop(1, veil(c, 0)); ink.fillStyle = g; ink.fillRect(x - 20, y - 20, w + 40, h + 40); ink.restore();
+    trace(shaky(points, true, spread * 0.4, seed), true, soft); stroke(veil(shade(c, -0.25), 0.5), 3);
+  };
+  Object.assign(look, {
+    paint: { ink: '#3A3340' },
+    sky: (top, bottom) => { ink.save(); for (let i = 0; i < 9; i++) { const x = 1080 * rand(i * 2.3), y = 1250 * rand(i * 4.1), r = 330 + 260 * rand(i), g = ink.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, veil(i % 3 ? top : bottom, 0.4)); g.addColorStop(0.75, veil(i % 3 ? top : bottom, 0.24)); g.addColorStop(1, veil(top, 0)); ink.fillStyle = g; ink.fillRect(0, 0, 1080, 1920); } ink.restore(); },
+    object: (list) => list.forEach((op) => { if (op.kind !== 'shape') return detail(op, 1); wash(op.points, op.soft, color(op.color), op.seed, op.plain ? 14 : 8); }),
+    end: () => grain(0.1, 'multiply'),
+  });
+</script>

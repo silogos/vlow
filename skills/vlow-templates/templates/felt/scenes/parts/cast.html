@@ -1,0 +1,7 @@
+<part name="look">
+<script>
+  const night = () => { sky('#24346B', '#4A5BA0'); ground(1450, '#3E7A5E', 90); };
+  /* things with a face: closed eyes when they sleep */
+  const moon = (x, y, size, sleeps, turn = 0) => { object([x, y], size, 1, () => oval(0, 0, 170, 170, 'cream'), turn); thing('face', [x, y], size * 1.7, { closed: sleeps, mood: sleeps ? 'smile' : 'flat', brows: sleeps ? 0 : 10, turn }); };
+  const singer = (x, y, size, t, sings, i) => { thing('star', [x, y + (sings ? 16 * sin(t * 6 + i) : 0)], size * 1.9, { turn: sings ? 8 * sin(t * 6 + i) : 0 }); thing('face', [x, y + 4 + (sings ? 16 * sin(t * 6 + i) : 0)], size * 0.75, { mood: sings ? 'talk' : 'smile', talk: 0.5 + 0.5 * sin(t * 9 + i), closed: !sings }); };
+</script>

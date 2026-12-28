@@ -1,0 +1,7 @@
+// Every round has one clear winner. The last round may surprise.
+# start
+Tea|*or coffee?*
+# rounds
+A quiet evening?|_Tea._|Monday morning?|*Coffee.*
+# result
+And with friends?|*Both.*

@@ -1,0 +1,19 @@
+<style>
+  #@-window { position: absolute; left: 100px; top: 570px; width: 840px; height: 675px; border-radius: 48px; background: var(--card); border: 3px solid var(--line); }
+  #@-ask { position: absolute; right: 36px; top: 34px; max-width: 740px; padding: 24px 38px 28px; border-radius: 40px 40px 10px 40px; background: var(--accent-1-background); font-weight: 700; font-size: 52px; line-height: 1.2; opacity: 0; }
+  #@-spark { position: absolute; left: 40px; top: 186px; width: 80px; height: 80px; }
+  .@-line { position: absolute; left: 170px; width: 680px; font-weight: 700; font-size: 50px; line-height: 1.15; opacity: 0; }
+  #@-box { position: absolute; left: 30px; top: 510px; width: 774px; height: 130px; border-radius: 65px; background: var(--tile); border: 3px solid var(--line); font-weight: 600; font-size: 50px; line-height: 124px; padding-left: 46px; white-space: nowrap; } #@-box i { display: inline-block; width: 6px; height: 56px; margin-left: 6px; vertical-align: -10px; background: var(--accent-1); }
+  #@-send { position: absolute; right: 14px; top: 14px; width: 96px; height: 96px; border-radius: 50%; background: var(--accent-1); display: flex; align-items: center; justify-content: center; }
+  /* a keyboard without letters: it fills the part of the picture that the apps cover */
+  #@-keys { position: absolute; left: 60px; top: 1300px; width: 960px; display: flex; flex-direction: column; gap: 18px; } #@-keys div { display: flex; gap: 14px; justify-content: center; } #@-keys i { width: 82px; height: 104px; border-radius: 18px; background: var(--card); border: 3px solid var(--line); }
+</style>
+<div id="@-keys"><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><i style="width: 120px"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i style="width: 120px"></i></div><div><i style="width: 170px"></i><i style="width: 540px"></i><i style="width: 170px"></i></div></div>
+<div id="@-window">
+  <div id="@-ask">What can I cook tonight?</div>
+  <svg id="@-spark" viewBox="0 0 100 100" style="opacity: 0"><path d="M50 4 C54 34 66 46 96 50 C66 54 54 66 50 96 C46 66 34 54 4 50 C34 46 46 34 50 4Z" fill="var(--accent-2)"/></svg>
+  <div id="@-box"><span id="@-typed"></span><i id="@-cursor"></i><div id="@-send"><svg width="56" height="56" viewBox="0 0 56 56"><path d="M28 48 V10 M12 26 L28 10 L44 26" fill="none" stroke="var(--on-accent-1)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+</div>
+<script>
+  const typed = (words, t0, t1) => { const v = { n: 0 }, el = $('#@-typed'); tl.fromTo(v, { n: 0 }, { n: words.length, duration: t1 - t0, ease: 'none', onUpdate: () => { el.textContent = words.slice(0, Math.round(v.n)); } }, t0); };
+</script>

@@ -1,0 +1,14 @@
+<!-- Statues: everything carved from white marble, with a little gold, in a dark museum. -->
+<part name="solid">
+<part name="surface">
+<script>
+  const GOLD = /^(yellow|photon|metal|accent-1)$/;
+  Object.assign(STYLE, {
+    name: 'statue', cell: 0.045, blend: 0.09, eyes: 'blank', whiskers: false, fog: false, mouth: { mouth: '#8E8A86', white: '#EDEAE4', tongue: '#A7A29C' },
+    stuff: (name, hex) => { const m = new THREE.MeshPhysicalMaterial(GOLD.test(name) ? { color: '#D9A441', metalness: 1, roughness: 0.24 } : { color: '#F1EEE8', roughness: 0.3, clearcoat: 0.35, clearcoatRoughness: 0.25 }); return GOLD.test(name) ? m : surface(m, 'marble', { size: 1.5, bump: 0.002 }); },
+    floor: (name) => { const m = new THREE.MeshPhysicalMaterial({ color: name === 'wall' ? '#5A2D2C' : '#6A6560', roughness: 0.25, clearcoat: name === 'wall' ? 0 : 0.6, clearcoatRoughness: 0.15 }); return name === 'wall' ? surface(m, 'plaster', { size: 1.6, bump: 0.006, world: true }) : surface(m, 'marble', { size: 2.6, bump: 0.002, world: true }); },
+    light: () => mood({ ambient: 0.05, sun: 4.4, tint: '#ffe8c8' }),
+  });
+  setup({ direction: [34, 0, 52], range: 8 }); reflections(0.32);
+  photo({ samples: 8, sky: 0.28, opening: 0.05, focus: () => focus3 || MIDDLE, softness: 3, tone: 'photo', contrast: 0.45, exposure: 1.2, vignette: 0.6, bloom: 0.08 });
+</script>

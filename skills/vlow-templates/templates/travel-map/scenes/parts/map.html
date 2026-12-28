@@ -1,0 +1,18 @@
+<part name="look-paper">
+<style>
+  #@-route { position: absolute; inset: 0; z-index: 2; }
+</style>
+<svg id="@-route" data-layout-allow-overflow viewBox="0 0 1080 1920"><path id="@-way" d="M250 1560 C 420 1480 300 1300 470 1230 S 760 1240 740 1060 S 640 880 820 800" fill="none" stroke="#D7382E" stroke-width="16" stroke-linecap="round"/></svg>
+<script>
+  look.paint = { ...look.paint, ink: '#2B2620' };
+  const PLACES = [[250, 1560], [600, 1210], [820, 800]];
+  const island = (t) => {
+    sky('#8CCBE0', '#5FA9CC'); [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5]].forEach(([i]) => object([(140 + i * 250 + t * 26) % 1300 - 60, [560, 1800, 640, 1740, 1140, 1850][i]], 1, 1, () => mark([[-50, 0], [-25, -14], [0, 0], [25, -14], [50, 0]], 8, 'white')));
+    object([540, 1190], 1, 1, () => blob([[-400, 330], [-440, 120], [-330, -60], [-300, -300], [-80, -430], [180, -560], [410, -480], [440, -220], [340, -40], [410, 200], [250, 400], [0, 360], [-160, 480]], '#F3DFA8')); object([540, 1190], 0.88, 1, () => blob([[-400, 330], [-440, 120], [-330, -60], [-300, -300], [-80, -430], [180, -560], [410, -480], [440, -220], [340, -40], [410, 200], [250, 400], [0, 360], [-160, 480]], '#8CC084'));
+    thing('mountain', [600, 1180], 0.42); thing('mountain', [470, 1140], 0.3); [[300, 1130], [370, 1010], [820, 1400], [700, 1460]].forEach(([x, y]) => thing('pine', [x, y], 0.32)); thing('boat', [130, 1640 + 8 * sin(t * 2)], 0.45); thing('umbrella', [900, 860], 0.42);
+  };
+  const pin = (at, k) => object(at, 1, k, () => { shape([[0, 0], [-46, -84], [-52, -130], [-30, -172], [0, -184], [30, -172], [52, -130], [46, -84]], 'red'); oval(0, -128, 20, 20, 'white'); });
+  /* the red line from part a to part b of the way, between seconds t0 and t1 */
+  const way = $('#@-way'), length = way.getTotalLength(); way.style.strokeDasharray = length;
+  const travel = (a, b, t0, t1) => tl.fromTo(way, { strokeDashoffset: length * (1 - a) }, { strokeDashoffset: length * (1 - b), duration: t1 - t0, ease: 'power1.inOut' }, t0);
+</script>

@@ -1,0 +1,7 @@
+// One verb per step. Put amounts in the text under the video.
+# start
+Iced tea|*in three steps.*
+# steps
+Brew it _strong._|Pour it|*over ice.*|Add lemon.
+# done
+Done.|_Sit down._

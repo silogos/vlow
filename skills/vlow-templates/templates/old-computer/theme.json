@@ -1,0 +1,28 @@
+{
+  "about": "A teal desktop with grey windows.",
+  "format": "vertical",
+  "font": "Inter",
+  "font_code": "JetBrains Mono",
+  "radius": 0,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#176F6F",
+    "card": "#0F4F50",
+    "tile": "#1B5859",
+    "code": "#205B5C",
+    "line": "#4A8F8F",
+    "text": "#FFFFFF",
+    "text-2": "#C5DBDB",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#FFE066",
+    "accent-1-text": "#FFE26F",
+    "accent-1-background": "#316353",
+    "accent-2": "#D7F5E4",
+    "accent-2-text": "#D7F5E4",
+    "accent-2-background": "#2B6665"
+  }
+}

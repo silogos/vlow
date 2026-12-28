@@ -1,0 +1,11 @@
+<!-- Low poly: everything folded from a few flat triangles, in clear colours. -->
+<part name="solid">
+<script>
+  Object.assign(STYLE, {
+    name: 'lowpoly', make: 'facets', sides: 6, round: 1, eyes: 'bead',
+    stuff: (name, hex) => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.85, flatShading: true, side: THREE.DoubleSide }),
+    light: (dark) => mood({ ambient: dark ? 0.25 : 0.35, sun: dark ? 1.5 : 3.2, tint: dark ? '#a9b8ff' : '#e9f1ff' }),
+  });
+  setup({ direction: [50, 0, 48], range: 8 }); reflections(0.2);
+  photo({ samples: 5, sky: 0.9, opening: 0.02, focus: () => focus3 || MIDDLE, softness: 2, contrast: 0.12, saturation: 1.1 });
+</script>

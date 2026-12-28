@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="pop" at="at('built')"><sfx name="pop" at="at('house')">
+<script>
+  animate((t) => { meadow(t); thing('house', [620, 1370], 1.05, { k: linear(t, at('built'), 0.5) }); thing('fence', [600, 1470], 0.9, { k: linear(t, at('house'), 0.4) }); max.at = [230, 1500]; max.act(t, [[0, 'stand'], [at('built'), 'present'], [at('house') + 0.2, 'cheer']]); });
+</script>

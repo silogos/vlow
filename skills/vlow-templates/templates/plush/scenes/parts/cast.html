@@ -1,0 +1,4 @@
+<part name="look">
+<script>
+  const night = (t) => { sky('#1C2752', '#5566A0'); [[180, 700], [420, 640], [900, 610], [250, 900], [960, 990]].forEach(([x, y], i) => thing('star', [x, y], 0.32 + 0.05 * sin(t * 2 + i * 2))); ground(1280, '#4E6E9E', 90); ground(1380, '#5F86B0'); };
+</script>

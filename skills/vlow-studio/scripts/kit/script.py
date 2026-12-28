@@ -6,6 +6,7 @@ Script format:
   a|b               splits a sentence into subtitle blocks
   empty line        a longer pause
   (pause 1.2)       extra pause in seconds before the next sentence
+  (pause between scenes 0.3)   on top of the script: silence between two scenes, instead of the usual 0.75
   *word*  _word_    keywords in accent 1 / accent 2 (may span several words)
   // note           ignored
 """
@@ -49,13 +50,19 @@ def _parse_block(text, line_no):
 
 def parse(path):
     """-> [{id, sentences: [{text, para, blocks: [[{w, c}]]}]}]"""
-    scenes, para, extra = [], False, 0
+    scenes, para, extra, cut = [], False, 0, None
     for no, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
         line = line.strip()
         if line.startswith("//"):
             continue
         if not line:
             para = True
+            continue
+        rest = re.fullmatch(r"\(pause between scenes\s+(\d+(?:[.,]\d+)?)\)", line)
+        if rest:
+            cut = float(rest[1].replace(",", "."))
+            if scenes or not 0.15 <= cut <= 10:
+                raise ScriptError(f"line {no}: (pause between scenes ...) goes before the first scene and must be 0.15 to 10 seconds")
             continue
         rest = re.fullmatch(r"\(pause\s+(\d+(?:[.,]\d+)?)\)", line)
         if rest:
@@ -78,8 +85,12 @@ def parse(path):
             raise ScriptError(f"line {no}: write a scene name first, such as \"# hook\"")
         blocks = [_parse_block(b, no) for b in line.split("|")]
         text = " ".join(w["w"] for b in blocks for w in b)
-        # para: False, True (empty line), or extra seconds when (pause ...) is used
-        scenes[-1]["sentences"].append({"text": text, "para": round(extra + (PARA if para else 0), 3) if extra else para, "blocks": blocks})
+        if cut is not None and not scenes[-1]["sentences"]:  # the first sentence of a scene
+            para = round(cut - GAP + extra, 3)
+        elif extra:
+            para = round(extra + (PARA if para else 0), 3)
+        # para: False, True (empty line), or the seconds that come on top of GAP
+        scenes[-1]["sentences"].append({"text": text, "para": para, "blocks": blocks})
         para, extra = False, 0
     if not scenes:
         raise ScriptError("the script is empty")

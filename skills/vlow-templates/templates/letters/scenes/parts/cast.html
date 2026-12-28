@@ -1,0 +1,6 @@
+<part name="look">
+<script>
+  const coder = new Actor({ at: [320, 1580], size: 1.45, shirt: 'orange', pants: 'blue', hair: 'brown', extra: ['glasses'] });
+  /* a big screen that says one word */
+  const screen = (word, c) => { thing('tv', [760, 1240], 1.15, { color: 'dark' }); object([760, 1050], 1, 1, () => words(word, 0, 0, word.length < 3 ? 260 : 200, c)); thing('desk', [760, 1530], 1.15); };
+</script>

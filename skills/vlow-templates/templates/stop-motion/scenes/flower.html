@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="whoosh" at="at('this')">
+<script>
+  animate((t) => { const k = linear(t, at('this') - 0.1, 0.9); orbit(0, 0, 0.04 * k); stageset(); soil(); thing('flower', [690, 1560], 4.1, { k, color: 'pink', turn: 3 * sin(t * 3) }); gardener.at = [300, 1580]; gardener.act(t, [[0, 'sleep'], [at('this'), 'surprised'], [at('happened') + 0.3, 'cheer']]); });
+</script>

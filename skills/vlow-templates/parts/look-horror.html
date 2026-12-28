@@ -1,0 +1,66 @@
+<!-- Horror: painted figures in dark rooms with one lamp or the moon, long shadows, grain. Bright colours become dim by themselves, so any video can wear it. Close faces, bony hands, doors and lamps are in portrait.html, included here. -->
+<part name="drawing">
+<script>
+  const layer = canvas2(1080, 1920), edge = canvas2(1080, 1920), glow = canvas2(270, 480), onGlow = glow.getContext('2d'), stains = (() => { const c = canvas2(270, 480), g = c.getContext('2d'); for (let i = 0; i < 90; i++) { const x = 270 * rand(i), y = 480 * rand(i + 200), r = 14 + 60 * rand(i + 400), q = g.createRadialGradient(x, y, 0, x, y, r), a = 0.05 + 0.09 * rand(i + 600); q.addColorStop(0, `rgba(${rand(i + 800) > 0.6 ? '255,240,210' : '0,0,0'},${a})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 270, 480); } return c; })();
+  /* what the dark is like: the colour of the shadows and of the light */
+  const DARKNESS = { lamp: ['#4a3a2a', '#ffd49a'], moon: ['#22325a', '#9dbcf8'], memory: ['#34343a', '#d8dbe2'], fire: ['#2c1208', '#ff9a55'] };
+  /* one thing in red, for looks with a single colour. Here it is drawn like everything else */
+  const red = (draw) => (look.reds ? look.reds.push(draw) : draw());
+  let gloom = DARKNESS.lamp, faded = 0, lights = [];
+  /* lamp, moon, memory (black and white) or fire. Call it first */
+  const darkness = (kind) => { gloom = DARKNESS[kind]; faded = kind === 'memory' ? 1 : kind === 'moon' ? 0.35 : 0; };
+  /* a light at [x, y]. Without one, a weak light falls from above. strength 0 to 1.5; colour only if it differs from the darkness */
+  const light = (at, reach = 800, strength = 1, tint) => { const [x, y] = onPage(at); lights.push([x, y, reach * lens[2], strength, tint]); };
+  /* a lamp that is about to die: use it as strength */
+  const flicker = (t, calm = 0.8) => { const n = Math.floor(t * 14); return rand(n * 0.73 + 3) > calm ? 0.35 + 0.4 * rand(n) : 1 - 0.06 * sin(t * 31); };
+  const toLight = (x, y) => { const l = lights.reduce((a, b) => (!a || b[3] > a[3] ? b : a), null) || [300, 200], d = Math.hypot(l[0] - x, l[1] - y) || 1; return [(l[0] - x) / d, (l[1] - y) / d]; };
+  /* draws something on its own sheet, shades it from the side of the light, gives it a thin bright edge, and puts it on the page. shadow: only its dark shape, blurred by so many pixels */
+  const painted = (draw, { box = [0, 0, 1080, 1920], rim = 0.55, side = 0.55, shadow = 0, alpha = 1, thick: width = 4, line = look.line } = {}) => {
+    const [x, y, w, h] = [Math.max(0, Math.floor(box[0])), Math.max(0, Math.floor(box[1])), 0, 0], W = Math.min(1080, Math.ceil(box[0] + box[2])) - x, H = Math.min(1920, Math.ceil(box[1] + box[3])) - y; if (W <= 0 || H <= 0) return;
+    const out = ink, l = layer.getContext('2d'); l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'source-over'; l.globalAlpha = 1; l.clearRect(x, y, W, H); ink = l; draw(l); ink = out; l.setTransform(1, 0, 0, 1, 0, 0); l.globalAlpha = 1; l.filter = 'none';
+    if (shadow) { l.globalCompositeOperation = 'source-in'; l.fillStyle = '#050302'; l.fillRect(x, y, W, H); out.save(); out.globalAlpha = alpha; out.filter = `blur(${shadow}px)`; out.drawImage(layer, x, y, W, H, x, y, W, H); out.restore(); return; }
+    const [dx, dy] = toLight(x + W / 2, y + H / 2), r = Math.hypot(W, H) / 2, cx = x + W / 2, cy = y + H / 2;
+    if (side) { const g = l.createLinearGradient(cx + dx * r * 0.7, cy + dy * r * 0.7, cx - dx * r * 0.8, cy - dy * r * 0.8); g.addColorStop(0, 'rgba(255,235,200,0.12)'); g.addColorStop(0.35, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(6,4,8,${side})`); l.globalCompositeOperation = 'source-atop'; l.fillStyle = g; l.fillRect(x, y, W, H); }
+    if (rim) { const e = edge.getContext('2d'); e.globalCompositeOperation = 'source-over'; e.clearRect(x, y, W, H); e.drawImage(layer, x, y, W, H, x, y, W, H); e.globalCompositeOperation = 'source-in'; e.fillStyle = gloom[1]; e.fillRect(x, y, W, H); e.globalCompositeOperation = 'destination-out'; e.drawImage(layer, x, y, W, H, x - dx * width, y - dy * width, W, H); l.globalCompositeOperation = 'source-atop'; l.globalAlpha = rim; l.drawImage(edge, x, y, W, H, x, y, W, H); l.globalAlpha = 1; }
+    l.globalCompositeOperation = 'source-over'; out.save(); out.globalAlpha = alpha; if (line) { const e = edge.getContext('2d'), n = line; e.globalCompositeOperation = 'source-over'; e.clearRect(x, y, W, H); e.drawImage(layer, x, y, W, H, x, y, W, H); e.globalCompositeOperation = 'source-in'; e.fillStyle = '#000'; e.fillRect(x, y, W, H); [[n, 0], [-n, 0], [0, n], [0, -n]].forEach(([a, b]) => out.drawImage(edge, x, y, W, H, x + a, y + b, W, H)); } out.drawImage(layer, x, y, W, H, x, y, W, H); out.restore();
+  };
+  const boxOf = (list) => { const b = bounds(list.flatMap((op) => (op.kind === 'words' ? [[op.points[0][0] - 540, op.points[0][1] - op.width * 2], [op.points[0][0] + 540, op.points[0][1] + op.width * 2]] : op.points))), m = 14 + Math.max(...list.map((op) => (op.kind === 'shape' || op.kind === 'words' ? 0 : op.width))); return [b[0] - m, b[1] - m, b[2] + 2 * m, b[3] + 2 * m]; };
+  Object.assign(look, {
+    behind: [10, 8, 7], steps: 0,
+    paint: { ink: '#0C0908', paper: '#D9C9A8', 'accent-1': '#8C6A2E', 'accent-2': '#7A2B22', skin: '#C58E62', skin2: '#9A6440', skin3: '#5E3A24', hair: '#17110D', red: '#8E2B26', orange: '#A85A24', yellow: '#C79A3E', green: '#3C5B48', leaf: '#33523C', blue: '#34466B', sky: '#4A5A66', purple: '#4B3A62', pink: '#A8707A', brown: '#5A3A24', wood: '#75502F', gray: '#6A6C70', dark: '#211E22', white: '#D8D2C4', cream: '#CDBB97', grass: '#2F4432', sand: '#7D6A4A', water: '#2A4A5E', night: '#141B2E', metal: '#8B8F96', glass: '#7F9A9C', street: '#33363C', wall: '#6B5C46', floor: '#4B3727' },
+    begin: () => { lights = []; darkness('lamp'); ink.globalCompositeOperation = 'source-over'; ink.fillStyle = '#060404'; ink.fillRect(0, 0, 1080, 1920); },
+    sky: (top, bottom) => { const dim = (name) => { const c = channels(name), g = (c[0] + c[1] + c[2]) / 3, k = 92 / Math.max(92, g); return `rgb(${c.map((v) => Math.round((v * 0.55 + g * 0.45) * k))})`; }, g = ink.createLinearGradient(0, 0, 0, 1500); g.addColorStop(0, dim(top)); g.addColorStop(1, dim(bottom)); ink.fillStyle = g; ink.fillRect(0, 0, 1080, 1920); ink.save(); ink.globalAlpha = 0.9; ink.drawImage(stains, 0, 0, 1080, 1920); ink.restore(); },
+    object: (list) => {
+      const box = boxOf(list), big = box[2] > 1500; painted(() => list.forEach((op) => {
+        if (op.kind !== 'shape') return detail(op); const [x, y, w, h] = bounds(op.points), own = op.color && op.color[0] === '#', c = own ? op.color : op.color; trace(op.points, true, op.soft); fill(color(c)); if (w < 6 || h < 6) return;
+        const [dx, dy] = toLight(x + w / 2, y + h / 2), r = Math.max(w, h) * 0.62, g = ink.createLinearGradient(x + w / 2 + dx * r, y + h / 2 + dy * r, x + w / 2 - dx * r, y + h / 2 - dy * r); g.addColorStop(0, 'rgba(255,236,204,0.16)'); g.addColorStop(0.45, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(8,5,10,0.42)'); ink.fillStyle = g; ink.fill();
+      }), { box, side: big ? 0 : 0.35, rim: big ? 0.12 : 0.4, thick: 3 });
+    },
+    /* thinner than the cartoon people, with a small head and tired eyes */
+    person: (j, who, p) => {
+      const h = onHead(j), W = 0.84 - 0.24 * abs(j.d), x0 = j.d * 24, limb = (i) => { bar([j.elbow[i], j.hand[i]], 24, who.skin); oval(...j.hand[i], 15, 19, who.skin); bar([j.shoulder[i], j.elbow[i]], 34, who.shirt); };
+      if (who.extra.includes('cape')) shape([[j.neck[0] - 46, j.neck[1] + 8], [j.neck[0] + 46, j.neck[1] + 8], [j.hips[1][0] + 60 - j.side * 50, j.hips[1][1] + 130], [j.hips[0][0] - 60 - j.side * 50, j.hips[0][1] + 130]], who.cape || 'red');
+      if (who.cut === 'long') shape([[-70, -20], [-58, -82], [0, -106], [58, -82], [70, -20], [76, 110], [52, 170], [-52, 170], [-76, 110]].map(([a, b]) => h(a - j.d * 16, b)), who.hair, { soft: true });
+      limb(0); [0, 1].forEach((i) => { bar([j.foot[i], [j.foot[i][0] + (abs(j.d) > 0.3 ? j.side : i ? 1 : -1) * 24, j.foot[i][1]]], 28, who.shoe || 'dark'); bar([j.knee[i], j.foot[i]], 32, who.pants); bar([j.hips[i], j.knee[i]], 40, who.pants); });
+      shape([[j.neck[0] - 62 * W, j.neck[1] + 34], [j.neck[0] - 30 * W, j.neck[1] + 2], [j.neck[0] + 30 * W, j.neck[1] + 2], [j.neck[0] + 62 * W, j.neck[1] + 34], [j.hips[1][0] + 24, j.hips[1][1] + 14], [j.hips[0][0] - 24, j.hips[0][1] + 14]], who.shirt);
+      bar([[j.neck[0], j.neck[1] + 8], h(0, 40)], 34, who.skin); if (who.cut === 'bun') oval(...h(-j.d * 58, -96 + 20 * abs(j.d)), 30, 28, who.hair);
+      const nose = j.d * 74; shape([[-62, -22], [-54, -76], [0, -100], [54, -76], [62, -22], [58 + (j.d > 0.3 ? 12 : 0), 16], [44, 52], [16, 86], [-16, 86], [-44, 52], [-58 - (j.d < -0.3 ? 12 : 0), 16]].map(([a, b]) => h(a, b)), who.skin, { soft: true }); if (abs(j.d) > 0.3) shape([[nose * 0.7, -14], [nose * 1.05, 18], [nose * 0.7, 26]].map(([a, b]) => h(a, b)), who.skin, { soft: true });
+      if (who.cut === 'curly') [[-58, -40], [-46, -76], [-18, -98], [18, -98], [46, -76], [58, -40]].forEach(([a, b]) => oval(...h(a, b), 27, 26, who.hair)); else if (who.cut !== 'bald') shape([[-68, 8], [-70, -44], [-48, -92], [0, -112], [48, -92], [70, -44], [68, 8], [56, -30], [30 + j.d * 20, -56], [-10 + j.d * 24, -48], [-40 + j.d * 10, -58], [-56, -28]].map(([a, b]) => h(a, b)), who.hair);
+      [-1, 1].forEach((s) => { const x = x0 + s * 24 + p.look[0] * 0.5, y = -8 + p.look[1] * 0.5; if (p.open > 0.5) { oval(...h(x, y), 13, 8 + (p.mouth === 'o' ? 4 : 0), '#E9DFC9', { plain: true }); dot(...h(x + p.look[0] * 0.5 + j.d * 3, y), 5.5, 'ink'); } else mark([h(x - 11, y), h(x, y + 4), h(x + 11, y)], 4); mark([h(x - s * 14, y - 20 - p.brows * 0.5), h(x + s * 14, y - 20 + p.brows * 0.4)], 5, who.hair); });
+      if (abs(j.d) <= 0.3) mark([h(x0 - 3, 6), h(x0 - 6, 26), h(x0 + 5, 28)], 3, shade(who.skin, -0.45)); const m = { grin: [22, 14], smile: [16, 5], sad: [15, -9], flat: [14, 0] }[p.mouth], y1 = 50;
+      if (m) mark([-1, 0, 1].map((n) => h(x0 + n * m[0], y1 + (1 - abs(n)) * m[1] - m[1] / 2)), 5); else oval(...h(x0, y1 + 2), 10, p.mouth === 'o' ? 16 : 3 + 13 * j.talk, 'ink', { plain: true }); wear(j, who); limb(1);
+    },
+    end: (t) => {
+      const g = onGlow, all = lights.length ? lights : [[430, 420, 1150, 0.8]], hex = (c, a) => { const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); return `rgba(${v},${a})`; };
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = gloom[0]; g.fillRect(0, 0, 270, 480); g.globalCompositeOperation = 'screen'; /* never too bright, so the colour stays */
+      all.forEach(([x, y, r, s, c]) => { const q = g.createRadialGradient(x / 4, y / 4, 0, x / 4, y / 4, r / 4), k = c || gloom[1]; q.addColorStop(0, hex(k, clamp(s))); q.addColorStop(0.35, hex(k, 0.72 * clamp(s))); q.addColorStop(0.7, hex(k, 0.24 * clamp(s))); q.addColorStop(1, hex(k, 0)); g.fillStyle = q; g.fillRect(0, 0, 270, 480); });
+      ink.save(); if (faded) { ink.globalCompositeOperation = 'saturation'; ink.globalAlpha = faded; ink.fillStyle = '#777'; ink.fillRect(0, 0, 1080, 1920); ink.globalAlpha = 1; }
+      ink.globalCompositeOperation = 'multiply'; ink.imageSmoothingQuality = 'high'; ink.drawImage(glow, 0, 0, 1080, 1920); ink.globalCompositeOperation = 'screen'; ink.globalAlpha = 0.07; ink.drawImage(glow, 0, 0, 1080, 1920); ink.globalAlpha = 1; ink.globalCompositeOperation = 'source-over';
+      const v = ink.createRadialGradient(540, 860, 430, 540, 900, 1180); v.addColorStop(0, 'rgba(4,2,2,0)'); v.addColorStop(1, 'rgba(4,2,2,0.9)'); ink.fillStyle = v; ink.fillRect(0, 0, 1080, 1920); ink.translate(-256 * rand(Math.floor(t * 12)), -256 * rand(Math.floor(t * 12) + 50)); ink.globalAlpha = 0.16; ink.fillStyle = ink.createPattern(noise, 'repeat'); ink.fillRect(0, 0, 1400, 2200); ink.restore();
+      if (look.last) look.last(t);
+    },
+  });
+  /* the lower part sinks into black, where the words stand */
+  const sink = (y = 1180) => { look.last = () => { const g = ink.createLinearGradient(0, y - 260, 0, y + 60); g.addColorStop(0, 'rgba(6,4,3,0)'); g.addColorStop(1, 'rgba(6,4,3,1)'); ink.fillStyle = g; ink.fillRect(0, y - 260, 1080, 2200 - y); }; };
+</script>
+<part name="portrait">

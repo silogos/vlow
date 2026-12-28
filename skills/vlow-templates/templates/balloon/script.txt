@@ -1,0 +1,5 @@
+// Put the name of the birthday child in the first scene.
+# birthday
+Happy|*birthday!*
+# wish
+Make|_a wish._

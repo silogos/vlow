@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="wrong" at="at('not')">
+<script>
+  animate((t) => { view(540, 820); orbit(-6 + 3 * t, 0, -0.05); shelf3(); pack('MONDAY', 'HERO', 1); figure3.act(t, [[0, 'stand'], [at('not') - 0.1, 'sleep']]); figure3.act(t > at('not') - 0.1 ? 1 : 0, [[0, 'stand'], [0.4, 'dizzy']]); hold(figure3); item('cup', 0, 0.62, 1); item('laptop', 1, 0.36, 1); item('cat', 2, 0.44, 1, { t, closed: t > at('not') }); });
+</script>

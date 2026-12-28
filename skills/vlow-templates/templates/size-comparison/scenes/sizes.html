@@ -1,0 +1,8 @@
+<part name="scale">
+<sfx name="whoosh" at="at('bus') - 0.3"><sfx name="whoosh" at="at('whale') - 0.3">
+<script>
+  animate((t) => {
+    const a = smooth(t, at('A') - 0.2, 0.9), b = smooth(t, at('A', 2) - 0.2, 1); const zoom = mix(mix(1.15, 0.22, a), 0.066, b), x = mix(mix(0, 2000, a), 6600, b);
+    world(t, x, zoom, a > 0.02, b > 0.02);
+  });
+</script>

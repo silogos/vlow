@@ -1,0 +1,5 @@
+<part name="place">
+<sfx name="chime" at="at('coffee')">
+<script>
+  rank(1); animate((t) => { thing('cup', [640, 1610], 2.9, { k: linear(t, at('coffee') - 0.1, 0.4), hot: t, color: 'red' }); confetti(t, at('coffee'), 60); });
+</script>

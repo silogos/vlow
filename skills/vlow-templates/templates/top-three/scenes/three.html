@@ -1,0 +1,5 @@
+<part name="place">
+<sfx name="fall" at="0">
+<script>
+  rank(3); animate((t) => { [[300, 1500, 'red', 1.9], [780, 1520, 'yellow', 1.9], [540, 1640, 'pink', 2.6]].forEach(([x, y, c, s], i) => thing('flower', [x, y], s, { color: c, k: linear(t, at('flowers') + i * 0.1, 0.35), turn: 4 * sin(t * 3 + i) })); });
+</script>

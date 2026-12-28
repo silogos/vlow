@@ -1,0 +1,28 @@
+{
+  "about": "A news studio in blue and red.",
+  "format": "vertical",
+  "font": "Montserrat",
+  "font_code": "JetBrains Mono",
+  "radius": 8,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#16305F",
+    "card": "#2B436D",
+    "tile": "#364C74",
+    "code": "#3A5077",
+    "line": "#495E82",
+    "text": "#FFFFFF",
+    "text-2": "#C5CBD7",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#FFD23F",
+    "accent-1-text": "#FFD23F",
+    "accent-1-background": "#495767",
+    "accent-2": "#9FD1FF",
+    "accent-2-text": "#A2D2FF",
+    "accent-2-background": "#3B5781"
+  }
+}

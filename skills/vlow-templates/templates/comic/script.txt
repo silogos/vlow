@@ -1,0 +1,7 @@
+// Two great powers, then one small weakness. The weakness is the joke.
+# lift
+She can|*lift a car.*
+# fly
+She can fly|_across the city._
+# cat
+But the sofa|belongs to *the cat.*

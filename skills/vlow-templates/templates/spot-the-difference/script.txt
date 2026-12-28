@@ -1,0 +1,6 @@
+// Three differences: draw them in scenes/parts/pair.html and circle them in the last scene.
+# look
+Find|*three differences.*
+(pause 5.6)
+# answer
+The bird,|_the chimney,_|*and the cat.*

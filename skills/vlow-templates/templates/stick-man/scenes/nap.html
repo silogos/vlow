@@ -1,0 +1,9 @@
+<part name="cast">
+<script>
+  const sleeper = new Actor({ at: [1000, 1236], size: 0.92, shirt: 'red' });
+  animate((t) => {
+    room(false); thing('clock', [820, 800], 0.95, { turns: 2 + 7 * smooth(t, at('quiet'), DUR - at('quiet')) });
+    thing('bed', [700, 1400], 1.05); sleeper.act(t, [[0, 'sleep left']]);
+    [0, 1, 2].forEach((i) => { const n = (t * 0.55 + i / 3) % 1; object([430 + 60 * i + 50 * n, 1040 - 230 * n], 0.6 + 0.6 * n, 1, () => words('z', 0, 0, 100, 'gray')); });
+  });
+</script>

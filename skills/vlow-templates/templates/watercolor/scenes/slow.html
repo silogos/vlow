@@ -1,0 +1,5 @@
+<part name="cast">
+<script>
+  const calm = new Actor({ at: [560, 1420], size: 0.95, shirt: 'yellow', pants: 'blue', cut: 'long' });
+  animate((t) => { sky('#FFD9B0', '#FFF1DC'); thing('sun', [540, 1000], 1.5, { spin: t * 6 }); thing('mountain', [250, 1420], 0.7, { color: 'purple' }); thing('mountain', [860, 1420], 0.6, { color: 'blue' }); ground(1420, 'grass', 30); calm.act(t, [[0, 'sit']]); thing('bird', [900 - 90 * t, 760 + 20 * sin(t * 3)], 0.5, { flap: t * 0.4 }); thing('cup', [800, 1470], 0.6, { hot: t }); });
+</script>

@@ -1,0 +1,9 @@
+<style>
+  #you-cork { position: absolute; inset: 0; background: #C28C58; background-image: radial-gradient(#A8743F 2px, transparent 3px), radial-gradient(#D7A673 2px, transparent 3px); background-size: 34px 34px, 26px 26px; background-position: 0 0, 13px 17px; }
+  #you-photo { position: absolute; left: 240px; top: 556px; width: 600px; height: 650px; background: #FFFDF6; box-shadow: 0 20px 40px rgba(50, 25, 5, 0.45); } #you-photo i { position: absolute; left: 34px; top: 34px; width: 532px; height: 460px; background: #20242C; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 900; font-size: 370px; color: #FFFFFF; } #you-photo b { position: absolute; left: 0; top: 508px; width: 600px; text-align: center; font-weight: 900; font-size: 94px; color: #C8202B; }
+</style>
+<sfx name="crash" at="at('you')" volume="0.4">
+<div id="you-cork"></div><div id="you-photo" data-layout-allow-overflow><i data-layout-allow-overflow>?</i><b id="you-name">YOU</b></div>
+<script>
+  tl.fromTo('#you-photo', { rotation: -12, y: -1500 }, { rotation: -3, y: 0, duration: 0.45, ease: 'power3.out' }, 0.1); pop('#you-name', at('you')); tl.to('#you-photo', { scale: 1.08, duration: 1.2, ease: 'power1.out' }, at('you'));
+</script>

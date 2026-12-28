@@ -1,0 +1,45 @@
+<!-- Surfaces for the 3D looks, calculated in the shader, so no pictures are needed: wood, planks, cardboard, plaster, cloth, marble, clay, ceramic, and fur. Include it after "solid".
+     surface(material, kind, { size, bump, world }): size is how large the pattern is, world: true lets it lie still in the world (for floors and walls).
+     fur(mesh, { length, density, layers, comb, pattern, bald }): hair on every point of a mesh. bald: up to two places [x, y, z, radius] without hair, such as eyes -->
+<script>
+  const NOISE = `
+    float hash3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+    float value3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(hash3(i), hash3(i + vec3(1,0,0)), f.x), mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y), mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x), mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+    float cloud3(vec3 p) { float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * value3(p); p = p * 2.03 + 11.7; a *= .5; } return s; }`;
+  /* each kind: height(p) for the bumps, and paint(p, h, colour, roughness) */
+  const SURFACES = {
+    wood: ['float w = cloud3(p * vec3(1.6, 14., 14.) + 3.) * .7 + .3 * sin((p.z * 22. + cloud3(p * vec3(.8, 3., 3.)) * 14.)); return w * .5;', 'c *= .74 + .5 * h; c = mix(c, c * vec3(.62, .5, .42), smoothstep(.55, .95, cloud3(p * vec3(1.2, 9., 9.) + 9.)) * .7); r = .62 - .2 * h;'],
+    planks: ['float n = floor(p.x / .62), l = p.y / 4.2 + hash3(vec3(n, 3., 1.)) * 7.; vec2 e = abs(vec2(fract(p.x / .62) - .5, (fract(l) - .5))); float gap = smoothstep(.482, .497, e.x) + smoothstep(.4965, .4985, e.y); vec3 q = vec3(p.x * 9., p.y * .9, n * 7. + floor(l)); return cloud3(q * 1.6) * .34 + .1 * value3(vec3(p.x * 70., p.y * 3., n)) - gap * 1.3;', 'float n = floor(p.x / .62), m = floor(p.y / 4.2 + hash3(vec3(n, 3., 1.)) * 7.), k = hash3(vec3(n, m, 5.)); vec3 q = vec3(p.x * 9., p.y * .9, n * 7. + m); float g = cloud3(q * 1.6 + 4.), f = value3(vec3(p.x * 70., p.y * 3., n)); c *= .62 + .34 * k + .34 * g + .12 * f; c = mix(c, c * vec3(.72, .55, .42), smoothstep(.5, .75, cloud3(q * .8)) * .65); c *= 1. - .8 * smoothstep(-.1, -.7, h); r = .42 + .3 * g;'],
+    cardboard: ['return .5 * value3(p * vec3(6., 60., 60.)) + .5 * value3(p * 55.) + .25 * sin(p.x * 60.);', 'c *= .86 + .2 * cloud3(p * 7.); c = mix(c, c * .7, step(.86, hash3(floor(p * 90.))) * .35); r = .93;'],
+    plaster: ['return cloud3(p * 9.) + .4 * value3(p * 60.);', 'c *= .95 + .1 * cloud3(p * 1.3); r = .95;'], ceramic: ['return .15 * cloud3(p * 3.);', 'c *= .97 + .06 * cloud3(p * 2.); r = .16;'],
+    cloth: ['return .5 + .25 * (sin(p.x * 170.) * sin((p.z + p.y) * 170.)) + .4 * cloud3(p * 6.);', 'c *= .88 + .24 * cloud3(p * 5.); r = .95;'],
+    marble: ['return .08 * cloud3(p * 6.);', 'float v = abs(sin(p.x * 2.2 + p.z * 3.1 + 7. * cloud3(p * 1.6))); float w = abs(sin(p.z * 5.2 - p.x * 3. + 9. * cloud3(p * 2.4 + 5.))); c = mix(c * vec3(.55, .57, .62), c, smoothstep(.0, .24, v)); c = mix(c * vec3(.78, .78, .8), c, smoothstep(.0, .12, w)); c *= .93 + .12 * cloud3(p * 4.); r = .28 + .15 * v;'],
+    clay: ['float f = sin(length(fract(p * 1.15 + .3 * cloud3(p * 2.)) - .5) * 95. + 3. * cloud3(p * 5.)) * smoothstep(.5, .1, length(fract(p * 1.15) - .5)); return .8 * cloud3(p * 4.5) + .06 * f + .12 * value3(p * 38.);', 'c *= .9 + .2 * cloud3(p * 3.); r = .72;'],
+  };
+  const surface = (m, kind, { size = 1, bump = 0.02, world: still = false } = {}) => {
+    const [height, paint3d] = SURFACES[kind], before = m.onBeforeCompile;
+    m.onBeforeCompile = (s, x) => {
+      if (before) before.call(m, s, x); s.uniforms.surfaceLook = { value: new THREE.Vector2(size, bump) };
+      s.vertexShader = 'varying vec3 surfaceSpot;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nsurfaceSpot = ${still ? '(modelMatrix * vec4(position, 1.)).xyz' : 'position'};`);
+      s.fragmentShader = `varying vec3 surfaceSpot; uniform vec2 surfaceLook; ${NOISE}\nfloat surfaceHeight(vec3 p) { ${height} }\n` + s.fragmentShader
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nvec3 sp = surfaceSpot / surfaceLook.x; float sh = surfaceHeight(sp); { vec3 p = sp; float h = sh, r = roughnessFactor; vec3 c = diffuseColor.rgb; ${paint3d} diffuseColor.rgb = c; roughnessFactor = r; }`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ vec3 a = dFdx(-vViewPosition), b = dFdy(-vViewPosition); float ha = dFdx(sh), hb = dFdy(sh); vec3 u = cross(b, normal), v = cross(normal, a); float d = dot(a, u); vec3 g = sign(d) * (ha * u + hb * v); normal = normalize(abs(d) * normal - surfaceLook.y * g); }`);
+    };
+    const key = m.customProgramCacheKey; m.customProgramCacheKey = () => key.call(m) + 'surface' + kind + still; return m;
+  };
+  /* hair: many thin skins over each other, with a strand in every little cell. pattern: shader code that changes c, the colour, at p, a place on the mesh; h is 0 at the root and 1 at the tip */
+  const fur = (o, { length = 0.09, density = 60, layers = 26, comb = [0, 0.25, -1], pattern = '', thick = 1, bend = 0.7, color = null, bald = [] } = {}) => {
+    const g = o.geometry, base = o.material, m = new THREE.MeshStandardMaterial({ color: color || base.color, roughness: 0.85, side: THREE.DoubleSide }), many = new THREE.InstancedMesh(new THREE.InstancedBufferGeometry().copy(g), m, layers), x = new THREE.Matrix4();
+    many.geometry.setAttribute('layer', new THREE.InstancedBufferAttribute(new Float32Array(layers).map((_, i) => (i + 1) / layers), 1)); for (let i = 0; i < layers; i++) many.setMatrixAt(i, x);
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, { furLook: { value: new THREE.Vector4(length, density, thick, bend) }, furComb: { value: new THREE.Vector3(...comb) }, furBald: { value: [0, 1].map((i) => new THREE.Vector4(...(bald[i] || [0, 0, 0, 0]))) } });
+      s.vertexShader = 'attribute float layer; varying float furLayer; varying vec3 furSpot, furSide; varying float furHere; uniform vec4 furLook, furBald[2]; uniform vec3 furComb;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        furLayer = layer; furSpot = position; furSide = normal; furHere = 1.; for (int i = 0; i < 2; i++) if (furBald[i].w > 0.) furHere *= smoothstep(furBald[i].w * .92, furBald[i].w * 1.5, distance(position, furBald[i].xyz)); vec3 flow = furComb - normal * dot(furComb, normal) * .85; transformed += normalize(normal + flow * furLook.w * layer) * furLook.x * layer * furHere;`);
+      s.fragmentShader = `varying float furLayer; varying vec3 furSpot, furSide; varying float furHere; uniform vec4 furLook; ${NOISE}\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 a = abs(furSide); vec2 q = (a.x > a.y && a.x > a.z ? furSpot.yz : a.y > a.z ? furSpot.xz : furSpot.xy) * furLook.y; vec2 cell = floor(q); float tall = .45 + .55 * hash3(vec3(cell, 1.7)); vec2 off = vec2(hash3(vec3(cell, 4.)), hash3(vec3(cell, 9.))) * .5 + .25;
+        if (furHere < .06) discard; float h = furLayer, near = length(fract(q) - off); if (h > tall || near > furLook.z * .62 * (1.05 - h / tall)) discard;
+        vec3 c = diffuseColor.rgb, p = furSpot; ${pattern} diffuseColor.rgb = c * mix(.38, 1.16, pow(h, .8)) * (.82 + .36 * hash3(vec3(cell, 2.)));`);
+    };
+    m.customProgramCacheKey = () => 'fur' + pattern.length + pattern.slice(0, 40); many.receiveShadow = true; many.castShadow = false; many.frustumCulled = false; o.add(many); return many;
+  };
+</script>

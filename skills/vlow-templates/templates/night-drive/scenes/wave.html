@@ -1,0 +1,6 @@
+<part name="car">
+<sfx name="whoosh" at="at('drove') + 0.15" volume="0.6">
+<script>
+  const she = new Actor({ at: [540, 1300], cut: 'long', hair: '#0B0A0C', shirt: 'white', pants: 'white', shoe: '#8C7B66', skin: '#A9A6A0' });
+  animate((t) => { const a = at('drove') + 0.45, z = Math.max(0.42, 0.75 + (a - t) * 3.6); road(t, 1, z < 0.5 ? 0 : 1); if (z > 0.43) { const [x, y] = spot2(1.22, z); she.at = [x, y]; she.size = 1.28 / z; she.act(t, [[0, 'wave']]); } cockpit(t); });
+</script>

@@ -1,0 +1,12 @@
+// Four sentences, made up. The phone tells one half, the door the other. Messages are in the scenes; the words below them say what one cannot see.
+# silent
+Dad's phone has been off|for *two years.*
+(pause 0.3)
+# typing
+Tonight, at 2:14,|he was _typing._
+(pause 0.4)
+# message
+"Do not open|*the door.*"
+(pause 0.4)
+# knock
+Then a knock.|*"It's me, Dad."*

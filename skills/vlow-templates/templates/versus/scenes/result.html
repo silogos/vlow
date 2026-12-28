@@ -1,0 +1,6 @@
+<part name="ring">
+<sfx name="chime" at="at('Both')">
+<script>
+  point('a', 1, 2, at('Both')); point('b', 1, 2, at('Both')); tl.to('#result-vs', { rotation: 360, scale: 1.15, duration: 0.5, ease: 'power2.inOut' }, at('Both')); tl.set('#result-vs', { textContent: '=' }, at('Both') + 0.25);
+  animate((t) => { rivals(t, hop(t, at('Both'), 0.7, 1), hop(t, at('Both') + 0.1, 0.7, 1)); confetti(t, at('Both'), 50); });
+</script>

@@ -1,0 +1,28 @@
+{
+  "about": "Cork, paper and red string.",
+  "format": "vertical",
+  "font": "Archivo Black",
+  "font_code": "JetBrains Mono",
+  "radius": 4,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#C28C58",
+    "card": "#EDDCCD",
+    "tile": "#E3D2C3",
+    "code": "#DFCEBF",
+    "line": "#9F7247",
+    "text": "#21140A",
+    "text-2": "#49321E",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#8E1018",
+    "accent-1-text": "#5F0B10",
+    "accent-1-background": "#E0BFB4",
+    "accent-2": "#0F3D5C",
+    "accent-2-text": "#0C3049",
+    "accent-2-background": "#CEC6BD"
+  }
+}

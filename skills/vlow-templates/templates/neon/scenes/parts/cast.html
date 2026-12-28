@@ -1,0 +1,5 @@
+<part name="look">
+<script>
+  /* a tube that flickers when it is switched on at second t0 */
+  const flicker = (t, t0) => (t < t0 ? 0 : t < t0 + 0.5 ? (sin((t - t0) * 70) > -0.2 ? 1 : 0) : 1);
+</script>

@@ -1,0 +1,8 @@
+<part name="cast">
+<sfx name="pop" at="at('house')">
+<script>
+  animate((t) => {
+    garden(t); thing('house', [650, 1360], 1.25, { k: 0.55 + 0.45 * linear(t, at('house'), 0.4) }); thing('flower', [930, 1430], 0.9); thing('flower', [1010, 1470], 0.8, { color: 'red' });
+    me.act(t, [[0, 'wave'], [at('house'), 'present right']]);
+  });
+</script>

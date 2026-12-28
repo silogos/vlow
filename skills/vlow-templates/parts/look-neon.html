@@ -1,0 +1,21 @@
+<!-- Neon signs: glowing tubes on a dark brick wall. -->
+<part name="drawing">
+<script>
+  const glow = (c, width) => { ink.save(); ink.shadowColor = c; ink.shadowBlur = 34; stroke(c, width * 1.5); ink.shadowBlur = 14; stroke(c, width); ink.restore(); stroke(shade(c, 0.78), width * 0.42); };
+  const lit = (name) => { const v = channels(name), top = Math.max(...v), low = Math.min(...v); if (top < 90 || top - low < 26) return top < 130 ? '#7C6BFF' : '#E8F4FF'; const m = v.map((n) => Math.round(255 * ((n - low) / (top - low)) ** 0.9 * 0.86 + 34)); return '#' + m.map((n) => n.toString(16).padStart(2, '0')).join(''); };
+  Object.assign(look, {
+    paint: { ink: '#F4FBFF', skin: '#FFB36B', hair: '#C77BFF', brown: '#FF9D4D', gray: '#8FD3FF' },
+    begin: () => {
+      ink.fillStyle = C.background; ink.fillRect(0, 0, 1080, 1920); ink.strokeStyle = 'rgba(255,255,255,0.05)'; ink.lineWidth = 3; ink.beginPath();
+      for (let r = 0; r < 28; r++) { ink.moveTo(0, r * 70); ink.lineTo(1080, r * 70); for (let i = 0; i < 9; i++) { const x = i * 150 + (r % 2) * 75; ink.moveTo(x, r * 70); ink.lineTo(x, r * 70 + 70); } } ink.stroke();
+    },
+    sky: () => {},
+    object: (list, k, seed) => list.forEach((op) => {
+      const off = k < 1 && rand(seed + Math.floor(clock.t * 30)) > k, c = off ? '#3A3550' : lit(op.color);
+      if (op.kind === 'words') { ink.save(); ink.shadowColor = c; ink.shadowBlur = 40; detail({ ...op, color: c }); detail({ ...op, color: shade(c, 0.5) }); ink.restore(); return; }
+      if (op.kind === 'dot') return detail({ ...op, color: c });
+      if (op.kind === 'mark') { trace(op.points, false, true); return glow(c, Math.max(5, op.width * 0.8)); }
+      if (!(op.plain && bounds(op.points)[2] > 1500)) { trace(op.points, true, op.soft); fill(shade(C.background, 0.04)); } if (!op.inner) { trace(op.points, true, op.soft); glow(c, 9); }
+    }),
+  });
+</script>

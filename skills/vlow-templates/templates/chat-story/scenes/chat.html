@@ -1,0 +1,10 @@
+<part name="phone">
+<sfx name="pop" at="at('Are')"><sfx name="pop" at="at('Yes')"><sfx name="pop" at="at('Who')"><sfx name="pop" at="at('Nobody')"><sfx name="pop" at="at('Then')">
+<script>
+  message('them', 'Are you home?', 0.05);
+  message('me', 'Yes. Why?', at('Yes'));
+  message('them', 'Who is in the kitchen?', at('Who'));
+  message('me', 'Nobody.', at('Nobody'));
+  typing(at('Nobody') + 0.45, at('Then') - 0.02, 1056);
+  message('them', 'Then who is cooking?', at('Then'));
+</script>

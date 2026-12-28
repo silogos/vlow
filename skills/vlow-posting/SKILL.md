@@ -81,8 +81,8 @@ The first is `00:00`, there are at least three, and each lasts 10 seconds or mor
 
 | Platform | Title | Text | Hashtags | Links |
 | --- | --- | --- | --- | --- |
-| YouTube | 100 | 5,000 | above 60 all are ignored; three show next to the title | work in the description |
-| YouTube Shorts | 100 | 5,000 | same | cannot be clicked: give the source by name too |
+| YouTube | 100 | 5,000 | above 60 all are ignored; three show next to the title | work in the description once the channel has [advanced features](https://support.google.com/youtube/answer/9891124) |
+| YouTube Shorts | 100 | 5,000 | same | cannot be clicked: give the source by name too. If the upload refuses the text, take the addresses out, say what to search for, and put the link on the channel profile |
 | Instagram Reels | - | 2,200 | 5 | cannot be clicked |
 | TikTok | - | 2,200 for posts made through other programs; more in the app | 5 | cannot be clicked |
 

@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="ding" at="at('start')">
+<script>
+  animate((t) => { orbit(t * 45 - 40, 2, 0.12); level(t); hero.at = [540, 1500]; hero.act(t, [[0, 'stand'], [at('start'), 'wave']]); bar3(0); });
+</script>

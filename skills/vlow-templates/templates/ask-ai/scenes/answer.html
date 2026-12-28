@@ -1,0 +1,7 @@
+<part name="window">
+<sfx name="pop" at="at('looked')"><sfx name="pop" at="at('One')"><sfx name="ding" at="at('Good')">
+<div class="answer-line" id="answer-l1" style="top: 768px; left: 245px; color: var(--text-2)">Looking in your fridge ...</div><div class="answer-line" id="answer-l2" style="top: 868px; left: 245px">I found: 1 egg.</div><div class="answer-line" id="answer-l3" style="top: 968px; left: 245px; color: var(--accent-1-text)">Good luck.</div>
+<script>
+  tl.set('#answer-ask, #answer-spark', { opacity: 1 }, 0); tl.fromTo('#answer-spark', { rotation: 0 }, { rotation: 360, duration: Math.max(0.5, at('One') - 0.2), ease: 'none' }, 0.1);
+  enter('#answer-l1', at('looked')); enter('#answer-l2', at('One')); enter('#answer-l3', at('Good'));
+</script>

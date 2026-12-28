@@ -1,0 +1,11 @@
+<part name="cast">
+<sfx name="crash" at="at('bomb')">
+<script>
+  const parts = Array.from({ length: 26 }, (_, i) => [rand(i) * 2 - 1, 0.6 + rand(i + 40), rand(i + 80)]);
+  animate((t) => {
+    const u = t - at('bomb'), shake = u > 0 && u < 0.5 ? 26 * sin(t * 80) * (1 - u * 2) : 0; view(540 + shake, 960 + shake / 2); meadow(t); view();
+    if (u < 0) { thing('house', [620, 1370], 1.05); pal.at = [620, 1500]; pal.act(t, [[0, 'stand'], [at('found'), 'present left']]); if (t > at('found')) thing('bomb', [pal.hands[0][0], 1500], 0.8 + 0.08 * sin(t * 30)); }
+    else { pal.at = [700, 1500]; pal.act(t, [[0, 'dizzy']]); parts.forEach(([x, y, r], i) => thing('box', [620 + 560 * x * Math.min(1, u * 1.6), 1380 + 140 * r - Math.max(0, hop(u, 0, 0.9 + r * 0.3, 560 * y))], 0.32 + 0.2 * r, { color: ['cream', 'red', 'brown'][i % 3], turn: u < 1 ? 300 * u * x : 0 })); burst(620, 1200, linear(u, 0, 0.45), { size: 460, width: 40, color: 'orange' }); thing('fire', [600, 1420], 0.5); }
+    max.act(t, [[0, 'stand'], [at('found'), 'scared'], [at('bomb') + 0.6, 'shrug']]);
+  });
+</script>

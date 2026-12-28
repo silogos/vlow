@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="chime" at="at('night')">
+<script>
+  animate((t) => { earth(t, 180 * smooth(t, 0, at('night')), t > at('night') ? 'read' : 'stand'); [[90, 700], [170, 1330], [70, 1500], [330, 690]].forEach(([x, y], i) => thing('star', [x, y], 0.55, { k: linear(t, at('night') + i * 0.1, 0.35) })); object([390, 1430], 1, linear(t, at('night'), 0.35), () => words('NIGHT', 0, 0, 120, 'glass')); });
+</script>

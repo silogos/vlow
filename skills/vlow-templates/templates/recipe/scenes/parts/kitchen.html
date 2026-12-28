@@ -1,0 +1,15 @@
+<style>
+  #@-step { position: absolute; left: 90px; top: 560px; width: 170px; height: 170px; border-radius: 50%; background: var(--accent-1); color: var(--on-accent-1); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 110px; opacity: 0; z-index: 3; }
+</style>
+<div id="@-step"></div>
+<part name="look-watercolor">
+<script>
+  const table = () => { sky('#FFF3DC', '#FBE6C4'); ground(1480, '#E2B98A'); };
+  /* a tall glass. tea: how full, 0 to 1. cubes: how many. slice: lemon there or not */
+  const glass = (x, y, size, tea, cubes, slice, t = 0) => {
+    object([x, y], size, 1, () => { shape([[-120, -400], [120, -400], [96, 0], [-96, 0]], '#DDF1F6', { plain: true }); if (tea > 0.02) { const top = -20 - 330 * tea, w = 97 + 21 * tea; shape([[-w, top], [w, top], [92, -14], [-92, -14]], '#C8692B', { plain: true }); } });
+    for (let i = 0; i < cubes; i++) object([x + [-42, 40, -10, 46][i] * size, y + ([-120, -190, -280, -330][i] + 6 * sin(t * 2 + i)) * size], size, 1, () => rect(-38, -38, 76, 76, '#EAF8FF', 14), [12, -20, 30, 8][i]);
+    if (slice > 0) object([x + 120 * size, y - 400 * size], size, slice, () => { oval(0, 0, 82, 82, 'yellow'); oval(0, 0, 62, 62, '#FFF3B0'); [0, 60, 120].forEach((a) => mark([[56 * cos(rad(a)), 56 * sin(rad(a))], [-56 * cos(rad(a)), -56 * sin(rad(a))]], 8, 'yellow')); });
+  };
+  const step = (n, t) => { tl.set('#@-step', { textContent: n }, t); tl.fromTo('#@-step', { opacity: 1, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(3)' }, t); };
+</script>

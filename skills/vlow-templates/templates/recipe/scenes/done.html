@@ -1,0 +1,6 @@
+<part name="kitchen">
+<sfx name="ding" at="at('Done')">
+<script>
+  const guest = new Actor({ at: [400, 1560], size: 1.2, shirt: 'yellow', cut: 'curly' });
+  animate((t) => { table(); thing('chair', [350, 1640], 1.25); guest.act(t, [[0, 'sit']]); glass(840, 1620, 0.95, 0.85, 4, 1, t); });
+</script>

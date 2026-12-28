@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="pop" at="at('same')">
+<script>
+  animate((t) => { office(); tom.act(t, [[0, 'walk', 210, at('asks')], [at('asks'), 'talk']]); ida.act(t, [[0, 'stand'], [at('same'), 'talk']]); lea.act(t, [[0, 'stand'], [at('question'), 'surprised']]); bubble('How?', tom.top, { k: linear(t, at('asks'), 0.3), dx: 40 }); bubble('How?', ida.top, { k: linear(t, at('same'), 0.3), dx: -30 }); });
+</script>

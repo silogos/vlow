@@ -1,0 +1,5 @@
+<part name="tree">
+<sfx name="ding" at="at('wait')"><sfx name="whoosh" at="at('ask') - 0.1" volume="0.6">
+<script>
+  shown(['q1', 'y1', 'n1', 'w1', 'w2', 'buy', 'q2']); tl.set('#wait-n1', { stroke: C.accent1 }, 0); draw('y2', 0.05); draw('n2', 0.05); enter('#wait-w3', 0.12); enter('#wait-w4', 0.12); pop('#wait-done', 0.25); choose('y2', at('wait') - 0.1); pop('#wait-wait', at('wait')); pulse('#wait-q1', at('ask'), 1.15);
+</script>

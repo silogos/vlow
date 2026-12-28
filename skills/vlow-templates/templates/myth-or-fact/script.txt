@@ -1,0 +1,8 @@
+// Source: the wall is not visible from the Moon, NASA, "China's Wall Less Great in View from Space", nasa.gov
+# claim
+You can see|the Great Wall|*from the Moon.*
+# stamp
+*Myth.*
+(pause 0.5)
+# truth
+It is far too thin,|_says NASA._

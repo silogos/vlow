@@ -1,0 +1,5 @@
+<part name="studio">
+<sfx name="boing" at="at('sofa')">
+<script>
+  headline('SOFA: NO COMMENT', at('sofa') - 0.1); animate((t) => { studio(t + 6); thing('sofa', [540, 1255 - hop(t, at('sofa'), 0.3, 60)], 1.45, { color: 'orange' }); thing('face', [540, 1000 - hop(t, at('sofa'), 0.3, 60)], 1.5, { mood: 'flat', look: [6 * sin(t * 2), 0] }); });
+</script>

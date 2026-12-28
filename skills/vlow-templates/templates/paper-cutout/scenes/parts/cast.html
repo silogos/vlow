@@ -1,0 +1,12 @@
+<part name="look">
+<script>
+  /* rows of paper waves; high: how rough the sea is. The boat sails between the second and the third row */
+  const sea = (t, high, boat) => {
+    [['#7FC4DE', 1180], ['#56A9CF', 1270], ['#3288B8', 1370], ['#1F6C9C', 1490], ['#15547F', 1620]].forEach(([c, y], i) => {
+      if (i === 2) boat();
+      const drift = (t * (40 + 14 * i) * (i % 2 ? -1 : 1)) % 180;
+      object([540 + drift, y + 10 * sin(t * 1.5 + i)], 1, 1, () => shape([[-800, 700], ...Array.from({ length: 73 }, (_, n) => [-800 + n * 22.5, -high * (0.5 + 0.5 * cos(n * pi / 4))]), [840, 700]], c, { soft: true }));
+    });
+  };
+  const sail = (t, x, rough) => thing('boat', [x, 1330 + rough * 0.5 * sin(t * 2.4)], 1, { turn: rough * 0.16 * sin(t * 2.4 + 1), color: 'red' });
+</script>

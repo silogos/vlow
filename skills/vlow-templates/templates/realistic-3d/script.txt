@@ -1,0 +1,5 @@
+// Everybody knows this cat. The words stay calm, the picture makes the joke.
+# sofa
+Milo has|_a sofa_|and *a ball.*
+# box
+He sleeps|*in the box.*

@@ -1,0 +1,6 @@
+<part name="look">
+<script>
+  const lab = (t) => { sky('#030817', '#0A2342'); ground(1330, 'grass'); };
+  /* corners of a scanner around the middle */
+  const frame3 = (u, c = 'accent-1') => overlay.push(() => { const k = 1 + 0.5 * Math.max(0, 1 - u * 4), w = 390 * k, h = 420 * k; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { rect(540 + a * w - (a > 0 ? 90 : 0), 1150 + b * h - 5, 90, 10, c); rect(540 + a * w - 5, 1150 + b * h - (b > 0 ? 90 : 0), 10, 90, c); }); });
+</script>

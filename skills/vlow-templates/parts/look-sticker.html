@@ -1,0 +1,16 @@
+<!-- Stickers: every object is one sticker with a thick white edge and a soft shadow. -->
+<part name="drawing">
+<script>
+  Object.assign(look, {
+    object: (list) => {
+      const solid = list.filter((op) => op.kind === 'shape'), free = solid.length < 1;
+      ink.save(); ink.shadowColor = 'rgba(30,10,60,0.3)'; ink.shadowBlur = 16; ink.shadowOffsetY = 9;
+      if (!solid.some((op) => bounds(op.points)[2] > 1500)) [1, 0].forEach((first) => { if (!first) ink.shadowColor = 'transparent'; solid.forEach((op) => { trace(op.points, true, op.soft); stroke('#FFFFFF', 34); }); }); ink.restore();
+      list.forEach((op) => {
+        if (op.kind !== 'shape') { if (free && op.kind === 'mark') { trace(op.points, false, true); stroke('#FFFFFF', op.width + 26); } return detail(op); }
+        trace(op.points, true, op.soft); fill(color(op.color)); if (op.plain) return;
+        const [x, y, w, h] = bounds(op.points); ink.save(); ink.clip(); ink.fillStyle = 'rgba(255,255,255,0.25)'; ink.beginPath(); ink.ellipse(x + w * 0.3, y + h * 0.16, w * 0.5, h * 0.24, -0.5, 0, 2 * pi); ink.fill(); ink.fillStyle = 'rgba(40,10,80,0.1)'; ink.fillRect(x, y + h * 0.78, w, h); ink.restore();
+      });
+    },
+  });
+</script>

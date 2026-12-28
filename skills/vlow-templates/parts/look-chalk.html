@@ -1,0 +1,14 @@
+<!-- Chalk on a blackboard: light lines, a thin layer of chalk inside, dust. -->
+<part name="look-crayon">
+<script>
+  const chalky = (name) => { const c = channels(name); return c[0] + c[1] + c[2] < 330 && color(name) !== C.background ? shade(name, 0.72) : shade(name, 0.35); };
+  Object.assign(look, {
+    boil: 4, wax: 0.7, sky: () => {}, paint: { dark: '#E9EEE6', ink: '#F6F4E8', hair: '#E9D7B0', brown: '#D8B48A', gray: '#C9D2CC' },
+    object: (list) => list.forEach((op) => {
+      if (op.kind !== 'shape') return detail(op, 2);
+      const p = shaky(op.points, true, 4, op.seed);
+      trace(p, true, op.soft); fill(C.background); trace(p, true, op.soft); scribble({ ...op, color: chalky(op.color) }, 17, 8, op.plain ? 0.16 : 0.42);
+      if (!op.inner) { trace(p, true, op.soft); stroke(chalky(op.color), op.line * 1.05); }
+    }),
+  });
+</script>

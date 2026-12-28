@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="tap" at="at('waited')"><sfx name="tap" at="at('and')">
+<script>
+  animate((t) => { stageset(); gardener.at = [360, 1560]; gardener.act(t, [[0, 'sit'], [at('and'), 'sleep']]); soil(); thing('sun', [160 + 300 * t, 820 - 150 * sin(t * 1.1)], 0.7); });
+</script>

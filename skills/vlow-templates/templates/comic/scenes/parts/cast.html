@@ -1,0 +1,6 @@
+<part name="look">
+<script>
+  const hero = new Actor({ at: [540, 1460], size: 1, shirt: 'blue', pants: 'red', hair: 'dark', cut: 'long', extra: ['cape'] });
+  /* a sound word on a spiky star */
+  const boom = (word, x, y, n, fillColor = 'yellow') => object([x, y], 1, n, () => { star(0, 0, 230, fillColor, 13, 0.7); words(word, 0, 6, 400 / Math.max(3, word.length), 'red'); }, -10);
+</script>

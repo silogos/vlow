@@ -1,0 +1,23 @@
+<!-- Flat signs in front of a 3D picture: bubble, burst, confetti, and the flat drawings of the 2D looks (words, mark, shape, object). Included by the 3D looks, after the part "three". -->
+<style>
+  #@-front { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+<canvas id="@-front" width="1080" height="1920" data-layout-allow-overflow data-layout-allow-occlusion></canvas>
+<script>
+  const front = $('#@-front').getContext('2d'), FONT = getComputedStyle(canvas).fontFamily;
+  let lens = [540, 960, 1], overlay = [];
+  const onPage = ([x, y]) => [(x - lens[0]) * lens[2] + 540, (y - lens[1]) * lens[2] + 960];
+  /* whoever draws the 3D picture, the signs come after it */
+  let paint3 = stage.paint; Object.defineProperty(stage, 'paint', { get: () => (t) => { paint3(t); front.clearRect(0, 0, 1080, 1920); overlay.forEach((f) => f()); }, set: (f) => { paint3 = f; } });
+  /* ---------- flat signs in front of the picture ---------- */
+  const write = (s, x, y, size, c) => { front.font = `900 ${size}px ${FONT}`; front.textAlign = 'center'; front.textBaseline = 'middle'; front.fillStyle = COLORS[c] || c; const rows = String(s).split('\n'); rows.forEach((r, i) => front.fillText(r, x, y + (i - (rows.length - 1) / 2) * size * 1.12)); };
+  const bubble = (content, at, { k = 1, dx = 0, dy = -70, size = 60, fill = 'white', letters = 'black' } = {}) => { if (k > 0) overlay.push(() => { const rows = String(content).split('\n'), w = Math.max(...rows.map((s) => s.length)) * size * 0.58 + 70, h = rows.length * size * 1.12 + 56, n = k < 1 ? 1 - exp(-6 * k) * cos(11 * k) : 1; front.save(); front.translate(...at); front.scale(n, n); front.fillStyle = COLORS[fill] || fill; front.beginPath(); front.roundRect(dx - w / 2, dy - h, w, h, 18); front.fill(); front.beginPath(); front.moveTo(0, 0); front.lineTo(dx - 30, dy - 4); front.lineTo(dx + 30, dy - 4); front.fill(); write(content, dx, dy - h / 2 + 4, size, letters); front.restore(); }); };
+  /* flat drawings from the 2D looks, such as a word or an arrow: always in front of the 3D picture */
+  const flat = (points, closed, soft) => { const n = points.length, half = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; front.beginPath(); if (soft && n > 2 && closed) { front.moveTo(...half(points[n - 1], points[0])); points.forEach((p, i) => front.quadraticCurveTo(...p, ...half(p, points[(i + 1) % n]))); } else points.forEach((p, i) => (i ? front.lineTo(...p) : front.moveTo(...p))); if (closed) front.closePath(); };
+  const inside = (c) => { front.fillStyle = COLORS[c] || c; front.fill(); }, along = (c, w) => { front.strokeStyle = COLORS[c] || c; front.lineWidth = w; front.lineCap = front.lineJoin = 'round'; front.stroke(); };
+  const shape = (points, c, o = {}) => { flat(points, true, o.soft); inside(c); }, oval = (x, y, a, b, c) => { front.beginPath(); front.ellipse(x, y, a, b, 0, 0, 2 * pi); inside(c); }, rect = (x, y, w, h, c, r = 0) => { front.beginPath(); front.roundRect(x, y, w, h, r); inside(c); };
+  const blob = (points, c) => shape(points, c, { soft: true }), bar = (points, w, c) => { flat(points, false); along(c, w); }, mark = (points, w = 8, c = 'ink') => bar(points, w, c), dot = (x, y, r, c = 'ink') => oval(x, y, r, r, c), words = (s, x, y, size, c = 'ink') => write(s, x, y, size, c);
+  const object = (at, size, k, draw, turn = 0) => { if (k > 0) { const [x, y] = onPage(at), n = size * lens[2] * (k < 1 ? 1 - exp(-6 * k) * cos(11 * k) : 1); overlay.push(() => { front.save(); front.translate(x, y); front.rotate(rad(turn)); front.scale(n, n); draw(); front.restore(); }); } };
+  const burst = (x, y, n, { rays = 12, size = 220, color: c = 'yellow', width = 16 } = {}) => { if (n > 0 && n < 1) overlay.push(() => { front.strokeStyle = COLORS[c] || c; front.lineWidth = width * (1 - n) + 3; front.lineCap = 'round'; const q = 1 - (1 - n) ** 3; for (let i = 0; i < rays; i++) { const a = i * 2 * pi / rays + 0.2; front.beginPath(); front.moveTo(x + size * (0.35 + 0.65 * q * n) * cos(a), y + size * (0.35 + 0.65 * q * n) * sin(a)); front.lineTo(x + size * (0.35 + 0.65 * q) * cos(a), y + size * (0.35 + 0.65 * q) * sin(a)); front.stroke(); } }); };
+  const confetti = (t, t0, pieces = 70) => { if (t > t0) overlay.push(() => { for (let i = 0; i < pieces; i++) { const u = t - t0, y = -80 - 700 * rand(i) + 760 * u * (0.7 + 0.6 * rand(i + 9)); front.fillStyle = COLORS[['red', 'yellow', 'blue', 'green', 'pink'][i % 5]]; front.save(); front.translate(1080 * rand(i * 3) + 40 * sin(u * 3 + i), y); front.rotate(rand(i) * 6 + u * 2); front.fillRect(-13, -12, 26, 24 * abs(cos(u * 5 + i)) + 3); front.restore(); } }); };
+</script>

@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="whoosh" at="0"><sfx name="ding" at="at('cat')">
+<script>
+  animate((t) => { orbit(-20 + 10 * t, 3, 0.18); lab(t); put('cat', [0, 0, 0.45 + 0.05 * sin(t * 2.4)], 1.7, { t, k: linear(t, 0.1, 0.8), face: 30 - t * 24 }); if (t > at('cat')) frame3(t - at('cat')); });
+</script>

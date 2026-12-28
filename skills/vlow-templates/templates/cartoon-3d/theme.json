@@ -1,0 +1,28 @@
+{
+  "about": "A sunny animated film.",
+  "format": "vertical",
+  "font": "Nunito",
+  "font_code": "JetBrains Mono",
+  "radius": 28,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#EAF7FF",
+    "card": "#F7FCFF",
+    "tile": "#DEEBF4",
+    "code": "#DAE7F0",
+    "line": "#BDCAD6",
+    "text": "#1F2A44",
+    "text-2": "#485369",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#DA353C",
+    "accent-1-text": "#B1333E",
+    "accent-1-background": "#E8DEE6",
+    "accent-2": "#1C77C9",
+    "accent-2-text": "#1D65A9",
+    "accent-2-background": "#CFE6F8"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "about": "A light stage for an app.",
+  "format": "vertical",
+  "font": "Outfit",
+  "font_code": "JetBrains Mono",
+  "radius": 36,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#EEF0FB",
+    "card": "#FAFAFE",
+    "tile": "#EFEFF3",
+    "code": "#EAEAEF",
+    "line": "#BFC1CD",
+    "text": "#191C28",
+    "text-2": "#4E515D",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#4F46E5",
+    "accent-1-text": "#4F46E5",
+    "accent-1-background": "#E2E1FA",
+    "accent-2": "#C2255C",
+    "accent-2-text": "#B62356",
+    "accent-2-background": "#F2DCE7"
+  }
+}

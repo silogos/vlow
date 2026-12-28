@@ -1,0 +1,4 @@
+<part name="cast">
+<script>
+  animate((t) => { orbit(-9 + 3 * t); park(t); const u = Math.max(0, t - at('lost')); leo.at = [330, 1530]; leo.act(t, [[0, 'wave'], [at('lost'), 'surprised']]); thing('balloon', [440 + 90 * sin(u * 1.4), 1270 - Math.min(400, 300 * u * u)], 1.0, { up: 230 + 300 * u * u, turn: 5 * sin(t * 2) }); });
+</script>

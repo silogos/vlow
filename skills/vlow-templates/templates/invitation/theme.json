@@ -1,0 +1,28 @@
+{
+  "about": "Paper, red and gold.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 24,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FBE7D8",
+    "card": "#FEF8F3",
+    "tile": "#F5EDE9",
+    "code": "#F1E9E5",
+    "line": "#D4BBB2",
+    "text": "#4A1F2B",
+    "text-2": "#765156",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#B3362E",
+    "accent-1-text": "#B3362E",
+    "accent-1-background": "#F4DDD7",
+    "accent-2": "#7A5410",
+    "accent-2-text": "#7A5410",
+    "accent-2-background": "#ECE1D3"
+  }
+}

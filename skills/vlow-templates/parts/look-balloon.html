@@ -1,0 +1,12 @@
+<!-- Balloons: everything blown up, tight and shiny. -->
+<part name="solid">
+<script>
+  Object.assign(STYLE, {
+    name: 'balloon', melt: true, cell: 0.055, blend: 0.025, grow: 0.045, eyes: 'bead', out: 0.13, whiskers: false,
+    stuff: (name, hex) => { const c = new THREE.Color(hex); return new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.16, metalness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04, sheen: 0.4, sheenColor: c, emissive: c, emissiveIntensity: 0.06 }); },
+    floor: (name, hex) => new THREE.MeshPhysicalMaterial({ color: hex, roughness: 0.55, sheen: 0.3 }),
+    light: (dark) => mood({ ambient: dark ? 0.2 : 0.35, sun: dark ? 1.2 : 2.3 }),
+  });
+  setup({ direction: [40, 0, 40], range: 8 }); reflections(0.95);
+  photo({ samples: 6, sky: 0.7, opening: 0.03, focus: () => focus3 || MIDDLE, softness: 5, contrast: 0.15, saturation: 1.15, bloom: 0.12 });
+</script>

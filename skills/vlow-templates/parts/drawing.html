@@ -1,0 +1,199 @@
+<!-- 2D drawing engine: characters and things as shapes. HOW a shape is drawn belongs to the look (look-*.html), which includes this file. Pixels of the 1080×1920 picture, y down.
+     Usage: the vlow-templates skill. -->
+<style>
+  #@-drawing { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+</style>
+<canvas id="@-drawing" width="1080" height="1920" data-layout-allow-overflow data-layout-allow-occlusion></canvas>
+<script>
+  const { sin, cos, abs, exp, PI: pi } = Math, rad = (d) => d * pi / 180;
+  /* ---------- timing: the same helpers as in the 3D engine ---------- */
+  const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
+  const linear = (t, t0, duration) => clamp((t - t0) / duration);
+  const smooth = (t, t0, duration) => { const n = linear(t, t0, duration); return n * n * (3 - 2 * n); };
+  const spring = (t, t0, duration = 0.45) => { const n = linear(t, t0, duration); return n <= 0 ? 0 : n < 1 ? 1 - exp(-6 * n) * cos(11 * n) : 1; };
+  const hop = (t, t0, duration, height) => { const n = (t - t0) / duration; return n > 0 && n < 1 ? 4 * height * n * (1 - n) : 0; };
+  const mix = (a, b, n) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], n)) : a + (b - a) * n);
+  const keys = (t, points) => {
+    const i = points.findIndex((k) => k[0] > t);
+    if (i < 0) return points[points.length - 1][1];
+    return i === 0 ? points[0][1] : mix(points[i - 1][1], points[i][1], smooth(t, points[i - 1][0], points[i][0] - points[i - 1][0]));
+  };
+  const rand = (i) => { const n = sin(i * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); };
+
+  /* ---------- colours: names, so a look can change them. Also theme colours (C.accent1) and #RRGGBB ---------- */
+  const PAINT = {
+    ink: C.text, paper: C.background, 'accent-1': C.accent1, 'accent-2': C.accent2, skin: '#F4BE92', skin2: '#B9774C', skin3: '#7A4A2E', hair: '#4A2E20', red: '#E5484D', orange: '#F5822A', yellow: '#FFC93C',
+    green: '#3FA35B', leaf: '#4FB06C', blue: '#2F7DE1', sky: '#A6DAF5', purple: '#8A5BE0', pink: '#F58FB4', brown: '#8B5A34', wood: '#BE8550', gray: '#8C95A3', dark: '#2B3140', white: '#FFFFFF', cream: '#FFF1D6',
+    grass: '#86CB73', sand: '#EFD29A', water: '#4BA3E3', night: '#1B2347', metal: '#C3CBD6', glass: '#C9EBF8', street: '#5B6473', wall: '#F3DFC1', floor: '#D9A873',
+  };
+  const color = (name) => (look.paint && look.paint[name]) || PAINT[name] || name;
+  const channels = (name) => { const c = color(name); return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); };
+  /* n < 0 darker, n > 0 lighter */
+  const shade = (name, n) => '#' + channels(name).map((v) => Math.round(n < 0 ? v * (1 + n) : v + (255 - v) * n).toString(16).padStart(2, '0')).join('');
+  const veil = (name, alpha) => `rgba(${channels(name)},${alpha})`;
+
+  /* ---------- the picture ---------- */
+  const page = $('#@-drawing'), clock = { t: 0 }, steps = [];
+  let ink = page.getContext('2d'), beat = 0, drawn = 0, lens = [540, 960, 1];
+  const FONT = getComputedStyle(page).fontFamily;
+  /* moves the camera for everything drawn after it: the point in the middle, and the zoom */
+  const view = (x = 540, y = 960, zoom = 1) => { lens = [x, y, zoom]; };
+  const onPage = ([x, y]) => [(x - lens[0]) * lens[2] + 540, (y - lens[1]) * lens[2] + 960];
+  const render = () => {
+    if (!steps.length) return; /* called once before the look below exists */
+    const t = look.steps ? Math.floor(clock.t * look.steps + 1e-6) / look.steps : clock.t;
+    beat = Math.floor(clock.t * (look.boil || look.steps || 0)) % 4; drawn = 0; view(); look.begin(t); if (!behind) readBehind('page'); steps.forEach((f) => { view(); f(t); }); look.end(t);
+  };
+  tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: 'none', onUpdate: render }, 0);
+  /* looks at the page behind the big words, only when it has changed */
+  let behind = ''; const probe = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const readBehind = (key) => { if (look.behind) key = 'look'; if (key === behind) return; behind = key; if (look.behind) return legible(look.behind); const m = ink.getTransform(); probe.clearRect(0, 0, 1, 1); probe.drawImage(ink.canvas || page, Math.floor(540 * m.a), Math.floor(430 * m.d), 1, 1, 0, 0, 1, 1); const p = probe.getImageData(0, 0, 1, 1).data, a = p[3] / 255, page0 = channels('paper'); legible([0, 1, 2].map((i) => p[i] * a + page0[i] * (1 - a))); };
+  /* f(t) draws the whole picture at second t */
+  const animate = (f) => { steps.push(f); render(); };
+  window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {};
+  window.__hf.buildReady['@-drawing'] = Promise.all(['900 60px ' + FONT, '700 24px ' + getComputedStyle(page).getPropertyValue('--font-code')].map((f) => document.fonts.load(f, 'Aa'))).catch(() => {}).then(render);
+
+  /* ---------- shapes. They are collected per object, then drawn by the look ---------- */
+  let ops = [];
+  const shape = (points, fill, o) => { ops.push({ kind: 'shape', points, color: fill, ...o }); };
+  const oval = (x, y, rx, ry, fill, o) => shape(Array.from({ length: 24 }, (_, i) => [x + rx * cos(i * pi / 12), y + ry * sin(i * pi / 12)]), fill, { soft: true, ...o });
+  const rect = (x, y, w, h, fill, r = 0, o) => shape(r ? [[x + w - r, y + r, -90], [x + w - r, y + h - r, 0], [x + r, y + h - r, 90], [x + r, y + r, 180]].flatMap(([a, b, d]) => [0, 30, 60, 90].map((e) => [a + r * cos(rad(d + e)), b + r * sin(rad(d + e))])) : [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], fill, o);
+  /* a thick stick with round ends: limbs, poles */
+  const bar = (points, width, fill, o) => { for (let i = 1; i < points.length; i++) shape(thick(points[i - 1], points[i], width / 2), fill, { stick: [points[i - 1], points[i]], width, ...o }); };
+  const thick = (a, b, r) => { const d = Math.atan2(b[1] - a[1], b[0] - a[0]); return [[b, -pi / 2], [a, pi / 2]].flatMap(([c, e]) => Array.from({ length: 9 }, (_, i) => [c[0] + r * cos(d + e + i * pi / 8), c[1] + r * sin(d + e + i * pi / 8)])); };
+  /* a drawn line, such as a mouth or a crack */
+  const mark = (points, width = 8, fill = 'ink', o) => { ops.push({ kind: 'mark', points, width, color: fill, ...o }); };
+  const dot = (x, y, r, fill = 'ink') => { ops.push({ kind: 'dot', points: [[x, y]], width: r, color: fill }); };
+  const words = (text, x, y, size, fill = 'ink', o) => { ops.push({ kind: 'words', text: String(text), points: [[x, y]], width: size, color: fill, ...o }); };
+  /* everything drawn in `draw` becomes one object standing at `at`. k: 0 not there yet, 1 there */
+  const object = (at, size, k, draw, turn = 0) => {
+    const outer = ops, seed = ++drawn; ops = []; draw(); const list = ops; ops = outer;
+    if (k <= 0) return;
+    const n = clamp(k), grow = look.draws || n === 1 ? 1 : Math.max(0.01, 1 - exp(-6 * n) * cos(11 * n)), a = rad(turn), s = size * grow;
+    const local = (p) => onPage([at[0] + s * (p[0] * cos(a) - p[1] * sin(a)), at[1] + s * (p[0] * sin(a) + p[1] * cos(a))]);
+    const zoom = size * grow * lens[2];
+    look.object(list.map((op, i) => ({ ...op, points: op.points.map(local), stick: op.stick && op.stick.map(local), width: op.width * zoom, line: Math.max(3, 9 * zoom ** 0.5), turn: a, seed: seed * 40 + i })), n, seed);
+  };
+
+  /* ---------- helpers for looks ---------- */
+  const trace = (points, closed = true, soft = false) => {
+    const n = points.length, half = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    ink.beginPath();
+    if (soft && n > 2) {
+      if (closed) { ink.moveTo(...half(points[n - 1], points[0])); points.forEach((p, i) => ink.quadraticCurveTo(...p, ...half(p, points[(i + 1) % n]))); ink.closePath(); }
+      else { ink.moveTo(...points[0]); for (let i = 1; i < n - 1; i++) ink.quadraticCurveTo(...points[i], ...(i === n - 2 ? points[n - 1] : half(points[i], points[i + 1]))); }
+    } else { points.forEach((p, i) => (i ? ink.lineTo(...p) : ink.moveTo(...p))); if (closed) ink.closePath(); }
+  };
+  /* the same points as if drawn by an unsteady hand; changes a little with every `beat` */
+  const shaky = (points, closed, amount, seed) => {
+    const out = [], n = points.length;
+    for (let i = 0; i < (closed ? n : n - 1); i++) {
+      const a = points[i], b = points[(i + 1) % n], length = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(length / 80)), size = amount * Math.min(1, length / 34);
+      for (let j = 0; j < m; j++) { const s = seed * 97 + i * 13 + j * 7 + beat * 31, p = mix(a, b, j / m); out.push([p[0] + size * (rand(s) * 2 - 1), p[1] + size * (rand(s + 5) * 2 - 1)]); }
+    }
+    if (!closed) out.push(points[n - 1]);
+    return out;
+  };
+  const bounds = (points) => { const x = points.map((p) => p[0]), y = points.map((p) => p[1]), l = Math.min(...x), t = Math.min(...y); return [l, t, Math.max(...x) - l, Math.max(...y) - t]; };
+  const stroke = (style, width, dash = []) => { ink.lineCap = 'round'; ink.lineJoin = 'round'; ink.strokeStyle = style; ink.lineWidth = width; ink.setLineDash(dash); ink.stroke(); ink.setLineDash([]); };
+  const fill = (style) => { ink.fillStyle = style; ink.fill(); };
+  /* draws lettering, a dot or a line. Looks call it for everything that is not a shape */
+  const detail = (op, wobble = 0) => {
+    const [[x, y]] = op.points, c = color(op.color);
+    if (op.kind === 'dot') { ink.beginPath(); ink.arc(x, y, op.width, 0, 2 * pi); fill(c); }
+    if (op.kind === 'mark') { trace(wobble ? shaky(op.points, false, wobble, op.seed) : op.points, false, true); stroke(c, Math.max(3, op.width)); }
+    if (op.kind === 'words') {
+      ink.save(); ink.translate(x, y); ink.rotate(op.turn); ink.font = `900 ${op.width}px ${FONT}`; ink.textAlign = op.align || 'center'; ink.textBaseline = 'middle'; ink.fillStyle = c;
+      const lines = op.text.split('\n'); lines.forEach((s, i) => ink.fillText(s, 0, (i - (lines.length - 1) / 2) * op.width * 1.12)); ink.restore();
+    }
+  };
+  const canvas2 = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+  /* fine noise for paper, chalk and wax */
+  const noise = (() => { const c = canvas2(256, 256), g = c.getContext('2d'), d = g.createImageData(256, 256); for (let i = 0; i < 65536; i++) d.data.set([0, 0, 0, 255 * rand(i * 0.37) ** 3], i * 4); g.putImageData(d, 0, 0); return c; })();
+  const grain = (alpha, mode = 'destination-out') => { ink.save(); ink.globalCompositeOperation = mode; ink.globalAlpha = alpha; ink.fillStyle = ink.createPattern(noise, 'repeat'); ink.fillRect(0, 0, 1080, 1920); ink.restore(); };
+
+  /* ---------- the look. This one is a clean flat cartoon; the look-* parts replace what they do differently.
+     behind: [r, g, b] when the look itself decides how bright the page is. steps: pictures per second, for a stop-motion feel. boil: how often hand-drawn lines change. draws: things are drawn instead of growing ---------- */
+  const look = {
+    paint: {}, steps: 0, boil: 0, draws: false,
+    begin: () => ink.clearRect(0, 0, 1080, 1920), end: () => {},
+    sky: (top, bottom) => { const g = ink.createLinearGradient(0, 0, 0, 1500); g.addColorStop(0, color(top)); g.addColorStop(1, color(bottom)); ink.fillStyle = g; ink.fillRect(0, 0, 1080, 1920); },
+    object: (list) => list.forEach((op) => {
+      if (op.kind !== 'shape') return detail(op);
+      trace(op.points, true, op.soft); fill(color(op.color));
+      if (op.plain) return;
+      const [x, , w] = bounds(op.points); if (w > 560) return; ink.save(); ink.clip(); ink.fillStyle = 'rgba(20,20,60,0.1)'; ink.fillRect(x + w * 0.62, 0, w, 1920); ink.restore();
+    }),
+  };
+
+  /* ---------- background ---------- */
+  const sky = (top = 'sky', bottom = top) => { look.sky(top, bottom); readBehind(top + bottom); };
+  /* everything below y. bumps: height of hills */
+  const ground = (y, fillColor = 'grass', bumps = 0, seed = 1) => object([540, y], 1, 1, () => shape([[-1400, 900], ...Array.from({ length: 29 }, (_, i) => [-1400 + i * 100, bumps ? -bumps * (0.5 + 0.5 * sin(i * 0.8 + seed * 2)) : 0]), [1400, 900]], fillColor, { soft: bumps > 0, plain: true }));
+
+  /* ---------- characters ---------- */
+  let actors = 0;
+  class Actor {
+    /* at: where the feet stand. size 1 is about 600 px tall. cut: short, long, bun, curly, bald. extra: cap, crown, helmet, chef, party, glasses, beard, tie, cape, in a list. roll: degrees the whole character is turned, such as when standing on a planet */
+    constructor(options = {}) { Object.assign(this, { at: [540, 1400], size: 1, shirt: 'accent-1', pants: 'blue', skin: 'skin', hair: 'hair', cut: 'short', extra: [], roll: 0, seed: actors++, hands: [[0, 0], [0, 0]] }, options); }
+    /* list: [[when, action, where, seconds], ...]. k: 0 not there yet, 1 there */
+    act(t, list, k = 1) { const { pose, spot } = staged(t, list, this); this.spot = spot; this.draw(pose, spot, k, t); return this; }
+    draw(p, spot, k, t) {
+      const go = (from, angle, n) => [from[0] + n * sin(rad(angle)), from[1] + n * cos(rad(angle))], d = p.side * p.turn, f = p.side, slim = 1 - 0.55 * abs(p.turn), lean = p.lean * f;
+      const hips = [-1, 1].map((s) => [s * 30 * slim, 0]), thigh = [0, 1].map((i) => [-1, 1][i] * p.stance + f * p.legs[i]), shin = [0, 1].map((i) => thigh[i] - f * p.knees[i]);
+      const knee = hips.map((h, i) => go(h, thigh[i], 124)), foot = knee.map((h, i) => go(h, shin[i], 124)), low = Math.max(foot[0][1], foot[1][1]) + 18;
+      const neck = go([0, 0], 180 - lean, 168), shoulder = [-1, 1].map((s) => [neck[0] + s * 56 * slim, neck[1] + 22]), upper = [0, 1].map((i) => [-1, 1][i] * p.spread[i] + f * p.arms[i]), lower = [0, 1].map((i) => upper[i] + [-1, 1][i] * p.bend[i] + f * p.fold[i]);
+      const elbow = shoulder.map((h, i) => go(h, upper[i], 82)), hand = elbow.map((h, i) => go(h, lower[i], 82)), tilt = lean * 0.6 + p.tilt, head = go(neck, 180 - tilt, 88);
+      const talk = p.mouth === 'talk' ? clamp(typeof loud === 'function' ? loud(t) : 0.5 + 0.5 * sin(t * 20)) : 0, up = -low - p.lift;
+      const all = { hips, knee, foot, neck, shoulder, elbow, hand, head, tilt, d, side: f, up, talk, thigh, shin }, move = (o) => (Array.isArray(o) ? (typeof o[0] === 'number' ? [o[0], o[1] + up] : o.map(move)) : o);
+      Object.keys(all).forEach((n) => { if (Array.isArray(all[n]) && typeof all[n][0] !== 'number' || ['neck', 'head'].includes(n)) all[n] = move(all[n]); });
+      const a = rad(p.roll * f + this.roll), s = this.size, place = ([x, y]) => [spot[0] + s * (x * cos(a) - y * sin(a)), spot[1] + s * (x * sin(a) + y * cos(a))];
+      this.hands = all.hand.map(place); this.top = place([all.head[0], all.head[1] - 110]); this.middle = place([all.neck[0] / 2, all.neck[1] + 80]);
+      object(spot, s, k, () => (look.person || body)(all, this, p), p.roll * f + this.roll);
+    }
+  }
+  /* a point on the head, from its middle, turned with it */
+  const onHead = (j) => (x, y) => { const a = rad(j.tilt); return [j.head[0] + x * cos(a) - y * sin(a), j.head[1] + x * sin(a) + y * cos(a)]; };
+  const face = (j, who, p) => {
+    const h = onHead(j), x0 = j.d * 26 + p.look[0], y0 = p.look[1], e = who.eyes || 'ink';
+    [-1, 1].forEach((s) => {
+      if (p.open > 0.5) dot(...h(x0 + s * 30, y0 - 4), 10, e); else mark([h(x0 + s * 30 - 12, y0 - 4), h(x0 + s * 30, y0 + 1), h(x0 + s * 30 + 12, y0 - 4)], 7, e);
+      if (abs(p.brows) > 1) mark([h(x0 + s * 46, y0 - 34 + p.brows * 0.45), h(x0 + s * 16, y0 - 34 - p.brows * 0.45)], 7, e);
+    });
+    const arc = (w, b) => [-1, -0.5, 0, 0.5, 1].map((n) => h(x0 + n * w, y0 + 36 + b * (1 - n * n) - b / 2)), open = p.mouth === 'talk' ? 4 + 22 * j.talk : 0;
+    if (p.mouth === 'smile') mark(arc(24, 16), 8, e); else if (p.mouth === 'sad') mark(arc(22, -16), 8, e); else if (p.mouth === 'flat') mark(arc(18, 0), 8, e);
+    else if (p.mouth === 'o') oval(...h(x0, y0 + 42), 13, 17, e, { plain: true });
+    else if (p.mouth === 'grin') shape([...Array.from({ length: 9 }, (_, i) => h(x0 + 30 * cos(i * pi / 8), y0 + 28 + 28 * sin(i * pi / 8)))], e, { plain: true });
+    else oval(...h(x0, y0 + 40), 20, Math.max(4, open), e, { plain: true });
+  };
+  const wear = (j, who) => {
+    const h = onHead(j), has = (x) => who.extra.includes(x), x = j.d * 14, s = j.side;
+    if (has('beard')) shape([[-74, 16], [-40, 34], [0, 26], [40, 34], [74, 16], [58, 74], [0, 104], [-58, 74]].map(([a, b]) => h(a + x * 0.6, b)), who.hair, { soft: true });
+    if (has('glasses')) { [-1, 1].forEach((k) => mark(Array.from({ length: 13 }, (_, i) => h(j.d * 26 + k * 31 + 23 * cos(i * pi / 6), -4 + 21 * sin(i * pi / 6))), 6)); mark([h(j.d * 26 - 8, -6), h(j.d * 26 + 8, -6)], 6); }
+    if (has('cap')) { shape([[-84, -34], [-78, -76], [-40, -108], [0, -116], [40, -108], [78, -76], [84, -34]].map(([a, b]) => h(a, b)), who.hat || 'red'); bar([h(s * 20, -38), h(s * 122, -34)], 20, who.hat || 'red'); }
+    if (has('helmet')) { shape([[-94, -30], [-84, -84], [-40, -118], [0, -126], [40, -118], [84, -84], [94, -30]].map(([a, b]) => h(a, b)), who.hat || 'yellow'); bar([h(-106, -30), h(106, -30)], 18, who.hat || 'yellow'); }
+    if (has('crown')) shape([[-60, -70], [-72, -140], [-34, -108], [0, -152], [34, -108], [72, -140], [60, -70]].map(([a, b]) => h(a, b)), 'yellow');
+    if (has('chef')) { shape([[-62, -110], [-104, -140], [-84, -196], [-34, -190], [0, -216], [34, -190], [84, -196], [104, -140], [62, -110]].map(([a, b]) => h(a, b)), 'white', { soft: true }); shape([[-62, -64], [-62, -124], [62, -124], [62, -64]].map(([a, b]) => h(a, b)), 'white'); }
+    if (has('party')) { shape([h(-46, -74), h(14, -196), h(56, -70)], 'pink'); oval(...h(14, -196), 18, 18, 'yellow'); }
+    if (has('tie')) shape([[j.neck[0] - 12, j.neck[1] + 14], [j.neck[0] + 12, j.neck[1] + 14], [j.neck[0] * 0.6 + 18, j.neck[1] + 92], [j.neck[0] * 0.6, j.neck[1] + 116], [j.neck[0] * 0.6 - 18, j.neck[1] + 92]], who.tie || 'red');
+  };
+  const body = (j, who, p) => {
+    const h = onHead(j), W = 1 - 0.3 * abs(j.d), shoe = who.shoe || 'dark', limb = (i) => { bar([j.elbow[i], j.hand[i]], 32, who.skin); oval(...j.hand[i], 21, 21, who.skin); bar([j.shoulder[i], j.elbow[i]], 40, who.shirt); };
+    if (who.extra.includes('cape')) shape([[j.neck[0] - 50, j.neck[1] + 12], [j.neck[0] + 50, j.neck[1] + 12], [j.hips[1][0] + 70 - j.side * 60, j.hips[1][1] + 130], [j.hips[0][0] - 70 - j.side * 60, j.hips[0][1] + 130]], who.cape || 'red');
+    if (who.cut === 'long') shape([[-96, -30], [-70, -96], [0, -118], [70, -96], [96, -30], [104, 84], [60, 118], [-60, 118], [-104, 84]].map(([a, b]) => h(a - j.d * 14, b)), who.hair, { soft: true });
+    limb(0);
+    [0, 1].forEach((i) => { bar([j.foot[i], [j.foot[i][0] + (abs(j.d) > 0.3 ? j.side : i ? 1 : -1) * 24, j.foot[i][1]]], 36, shoe); bar([j.knee[i], j.foot[i]], 38, who.pants); bar([j.hips[i], j.knee[i]], 46, who.pants); });
+    shape([[j.neck[0] - 62 * W, j.neck[1] + 34], [j.neck[0] - 42 * W, j.neck[1] + 4], [j.neck[0] + 42 * W, j.neck[1] + 4], [j.neck[0] + 62 * W, j.neck[1] + 34], [j.hips[1][0] + 28, j.hips[1][1] + 14], [j.hips[0][0] - 28, j.hips[0][1] + 14]], who.shirt);
+    if (who.cut === 'bun') oval(...h(-j.d * 30, -118), 40, 36, who.hair);
+    oval(...j.head, 88, 92, who.skin);
+    if (who.cut === 'curly') [[-78, -40], [-52, -84], [0, -104], [52, -84], [78, -40]].forEach(([a, b]) => oval(...h(a, b), 40, 38, who.hair));
+    else if (who.cut !== 'bald') shape([[-92, 2], [-94, -46], [-62, -92], [0, -112], [62, -92], [94, -46], [92, 2], [78, -36], [44 + j.d * 24, -60], [-10 + j.d * 30, -44], [-52 + j.d * 14, -58], [-78, -30]].map(([a, b]) => h(a, b)), who.hair);
+    face(j, who, p); wear(j, who); limb(1);
+  };
+</script>
+<part name="acting">
+<part name="things">
+<script>
+  /* the extra commands of the 3D looks, so their videos can wear this look too: no turning camera, and a place in the world becomes a place on the page */
+  const orbit = () => {}, sharp = () => {}, put = (name, [x, y, z = 0], size = 1, o = {}) => thing(name, [540 + x * 203, 1450 - y * 75 - z * 203], size, o);
+</script>

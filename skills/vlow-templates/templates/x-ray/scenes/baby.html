@@ -1,0 +1,6 @@
+<part name="cast">
+<sfx name="pop" at="at('baby')">
+<script>
+  const big = new Actor({ at: [330, 1600], size: 1.15 }), small = new Actor({ at: [780, 1600], size: 0.62 });
+  animate((t) => { big.act(t, [[0, 'stand'], [at('more'), 'surprised']]); small.act(t, [[0, 'stand'], [at('even'), 'cheer']], linear(t, at('baby') - 0.1, 0.3)); });
+</script>

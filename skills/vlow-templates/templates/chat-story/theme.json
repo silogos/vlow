@@ -1,0 +1,28 @@
+{
+  "about": "A quiet chat screen.",
+  "format": "vertical",
+  "font": "Inter",
+  "font_code": "JetBrains Mono",
+  "radius": 40,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#ECE7F2",
+    "card": "#FFFFFF",
+    "tile": "#F4F4F5",
+    "code": "#EFEFF0",
+    "line": "#BFBAC7",
+    "text": "#1F1B2E",
+    "text-2": "#524E5F",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#2563EB",
+    "accent-1-text": "#235DDD",
+    "accent-1-background": "#E0E9FC",
+    "accent-2": "#7C3AED",
+    "accent-2-text": "#7C3AED",
+    "accent-2-background": "#EDE3FC"
+  }
+}

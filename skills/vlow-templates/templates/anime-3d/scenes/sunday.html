@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="ding" at="at('sunday')">
+<script>
+  animate((t) => { orbit(4 - t, 0, 0.12); sky('#FFD7A8', '#FFF3DF'); ground(1240, 'leaf', 60); ground(1330, '#E9E2D2'); thing('door', [780, 1370], 1.2, { color: 'blue' }); sheet3([780, 1130], 'CLOSED'); mika.at = [380, 1560]; mika.act(t, [[0, 'stand'], [at('sunday'), 'cry']]); thing('cat', [740, 1600], 0.8, { t }); });
+</script>

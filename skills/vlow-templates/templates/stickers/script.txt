@@ -1,0 +1,7 @@
+// A list that ends with a joke. Things land on the word that names them.
+# three
+Three things|for *every trip.*
+# list
+A camera,|a book,|_and snacks._
+# friend
+And one friend|*who lost the map.*

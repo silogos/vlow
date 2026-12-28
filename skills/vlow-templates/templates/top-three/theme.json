@@ -1,0 +1,28 @@
+{
+  "about": "A clean page with big numbers.",
+  "format": "vertical",
+  "font": "Archivo Black",
+  "font_code": "JetBrains Mono",
+  "radius": 24,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFF1D8",
+    "card": "#FFFBF3",
+    "tile": "#F4F0E8",
+    "code": "#F0EBE3",
+    "line": "#D1C2AC",
+    "text": "#2C1B12",
+    "text-2": "#615044",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#C2410C",
+    "accent-1-text": "#B13B0B",
+    "accent-1-background": "#F6E1D3",
+    "accent-2": "#0F766E",
+    "accent-2-text": "#0E6F67",
+    "accent-2-background": "#DDE8E0"
+  }
+}

@@ -1,0 +1,5 @@
+// 24 x 60 x 60 = 86,400
+# count
+Every day has|*eighty-six thousand*|*four hundred seconds.*
+# used
+You just used|_eight of them._

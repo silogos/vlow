@@ -1,0 +1,7 @@
+// A joke, and it has to look like one: no real channel, no real people, nothing people could take for true news.
+# headline
+Breaking news:|*it is Friday.*
+# expert
+Experts say|_the weekend is near._
+# sofa
+Back to you,|*sofa.*

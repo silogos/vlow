@@ -1,0 +1,6 @@
+<part name="ring">
+<sfx name="ding" at="at('Tea')"><sfx name="ding" at="at('Coffee')">
+<script>
+  point('a', 0, 1, at('Tea')); point('b', 0, 1, at('Coffee'));
+  animate((t) => rivals(t, hop(t, at('Tea'), 0.7, 1), hop(t, at('Coffee'), 0.7, 1)));
+</script>

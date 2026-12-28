@@ -1,0 +1,28 @@
+<!-- Pixel game: the picture is drawn 180×320 small, without soft edges, and shown six times larger. -->
+<part name="drawing">
+<script>
+  const small = canvas2(180, 320), smallInk = small.getContext('2d', { willReadFrequently: true }), bigInk = ink; let used = new Map();
+  const use = (c) => { const v = channels(c), key = v.join(); if (!used.has(key)) used.set(key, v); return c; };
+  Object.assign(look, {
+    steps: 12, paint: { ink: '#1A1C2C' },
+    begin: () => { used = new Map(); ink = smallInk; ink.setTransform(1 / 6, 0, 0, 1 / 6, 0, 0); ink.clearRect(0, 0, 1080, 1920); },
+    sky: (top, bottom) => { for (let i = 0; i < 9; i++) { const c = '#' + mix(channels(top), channels(bottom), i / 8).map((v) => Math.round(v).toString(16).padStart(2, '0')).join(''); ink.fillStyle = use(c); ink.fillRect(0, i * 180, 1080, 1920); } },
+    object: (list) => list.forEach((op) => {
+      if (op.kind === 'words') { use(color(op.color)); return detail(op); }
+      if (op.kind !== 'shape') { use(color(op.color)); return detail({ ...op, width: Math.max(op.kind === 'dot' ? 9 : 8, op.width) }); }
+      const c = color(op.color), dark = shade(op.color, -0.28), light = shade(op.color, 0.3), [x, y, w, h] = bounds(op.points);
+      trace(op.points, true, op.soft); fill(use(c)); if (op.plain || w < 40) return;
+      ink.save(); ink.clip(); ink.fillStyle = use(dark); ink.fillRect(x + w * 0.7, y, w, h); ink.fillStyle = use(light); ink.fillRect(x, y, w, 12); ink.restore();
+    }),
+    end: () => {
+      const d = smallInk.getImageData(0, 0, 180, 320), p = d.data, list = [...used.values()], seen = {};
+      for (let i = 0; i < p.length; i += 4) {
+        if (p[i + 3] < 128) { p[i + 3] = 0; continue; }
+        const key = (p[i] << 16) | (p[i + 1] << 8) | p[i + 2]; let best = seen[key];
+        if (!best) { let far = 1e9; for (const c of list) { const e = (c[0] - p[i]) ** 2 + (c[1] - p[i + 1]) ** 2 + (c[2] - p[i + 2]) ** 2; if (e < far) { far = e; best = c; } } seen[key] = best; }
+        [p[i], p[i + 1], p[i + 2]] = best; p[i + 3] = 255;
+      }
+      smallInk.putImageData(d, 0, 0); ink = bigInk; ink.imageSmoothingEnabled = false; ink.clearRect(0, 0, 1080, 1920); ink.drawImage(small, 0, 0, 1080, 1920);
+    },
+  });
+</script>

@@ -40,6 +40,8 @@ python3 studio.py new <p> type=promo
 <full><div id="cta-colour"></div></full>
 ```
 
+- 3D or a 3D model over the whole screen: put `<part name="three">` inside `<full>`, and it is drawn in the size of the video. See `vlow-threejs`.
+- Showing real results often says more than describing the product: open with one as a clip in `<full>`. In the first scene, `<full>` is there from the first frame.
 - Product image: save it in `assets/`, then `<img id="main-product" src="assets/product.png" alt="">`.
 - Blender output has the `card` colour as its background. Give it `border-radius: var(--radius)`, or match the video: set `"background"` to the theme's `background` colour.
 

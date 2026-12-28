@@ -1,0 +1,7 @@
+// An invented paper with an invented story. For a joke it has to stay obvious that it is one.
+# extra
+Extra, extra!|*Man finds sock.*
+# where
+It was|_on his foot._
+# end
+All day.

@@ -1,0 +1,10 @@
+<part name="pen">
+<sfx name="click" at="at('Together')">
+<style>#together-line { position: absolute; inset: 0; }</style>
+<svg id="together-line" viewBox="-180 -107 1440 2560"><path id="together-ink" d="M180 1560 C 260 1400 330 1400 330 1500 S 250 1640 330 1640 S 480 1440 520 1500 S 500 1640 580 1600 S 700 1420 740 1500 S 760 1640 900 1560" fill="none" stroke="var(--accent-2-text)" stroke-width="14" stroke-linecap="round"/></svg>
+<script>
+  ['body', 'tube', 'spring', 'ball'].forEach((name) => tl.fromTo('#together-' + name, { x: APART[name][0], y: APART[name][1] }, { x: 0, y: 0, duration: 0.4, ease: 'power3.in' }, 0));
+  const way = $('#together-ink'), length = way.getTotalLength(), pen = { n: 0 }, t0 = at('they') - 0.1; way.style.strokeDasharray = length;
+  const write = () => { const p = way.getPointAtLength(length * pen.n); way.style.strokeDashoffset = length * (1 - pen.n); gsap.set('#together-all', { x: p.x - 540, y: p.y - 1386, rotation: 24, svgOrigin: '540 1386' }); };
+  tl.fromTo('#together-all', { x: 0, y: 0, rotation: 0, svgOrigin: '540 1386' }, { x: 180 - 540, y: 1560 - 1386, rotation: 24, duration: 0.3, ease: 'power2.inOut' }, t0 - 0.35); tl.fromTo(pen, { n: 0 }, { n: 1, duration: DUR - t0 - 0.2, ease: 'power1.inOut', onUpdate: write }, t0); way.style.strokeDashoffset = length;
+</script>

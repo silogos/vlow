@@ -1,0 +1,5 @@
+<part name="look">
+<script>
+  const leo = new Actor({ at: [330, 1530], shirt: 'yellow', cut: 'curly', skin: 'skin2', pants: 'jeans' });
+  const park = (t) => { sky('#7CC7F2', '#E6F6FF'); thing('sun', [900, 620], 0.7, { turn: t * 6 }); thing('cloud', [230 + 14 * t, 760], 0.9); ground(1240, 'leaf', 110); ground(1330, 'grass'); thing('tree', [930, 1350], 0.95); thing('bush', [80, 1370], 0.7); [[120, 1660], [980, 1640], [890, 1720]].forEach(([x, y], i) => thing('flower', [x, y], 0.55, { color: ['pink', 'white', 'purple'][i] })); };
+</script>

@@ -1,0 +1,28 @@
+{
+  "about": "A toy shop shelf.",
+  "format": "vertical",
+  "font": "Archivo Black",
+  "font_code": "JetBrains Mono",
+  "radius": 28,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFF1D9",
+    "card": "#FFF9F0",
+    "tile": "#F2E4D0",
+    "code": "#EEE0CD",
+    "line": "#D0C2B7",
+    "text": "#2A1B3D",
+    "text-2": "#55465C",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#D7392B",
+    "accent-1-text": "#B1322F",
+    "accent-1-background": "#FAD9C2",
+    "accent-2": "#2563C9",
+    "accent-2-text": "#255DBE",
+    "accent-2-background": "#E3DFD7"
+  }
+}

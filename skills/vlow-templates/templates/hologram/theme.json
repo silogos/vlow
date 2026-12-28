@@ -1,0 +1,28 @@
+{
+  "about": "A dark laboratory with blue light.",
+  "format": "vertical",
+  "font": "Space Mono",
+  "font_code": "JetBrains Mono",
+  "radius": 28,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0.5,
+  "colors": {
+    "background": "#050B1C",
+    "card": "#1E2333",
+    "tile": "#232A3A",
+    "code": "#272E3E",
+    "line": "#373F4E",
+    "text": "#E9F7FF",
+    "text-2": "#BBC8D2",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#45D3FF",
+    "accent-1-text": "#45D3FF",
+    "accent-1-background": "#0D253A",
+    "accent-2": "#FFB347",
+    "accent-2-text": "#FFB347",
+    "accent-2-background": "#262122"
+  }
+}

@@ -1,0 +1,17 @@
+<!-- Hologram: glowing blue see-through figures of light, with moving lines. It needs a dark sky, so a light one becomes night by itself. -->
+<part name="solid">
+<script>
+  const beam = { value: 0 }, HOLO = {};
+  Object.assign(STYLE, {
+    name: 'hologram', cell: 0.05, blend: 0.08, whiskers: true, fog: false, eyes: 'bead', night: ['#03101E', '#0A2A40'],
+    stuff: (name) => HOLO[name] || (HOLO[name] = new THREE.ShaderMaterial({
+      uniforms: { beam, tint: { value: ['stripe', 'photon', 'yellow'].includes(name) ? new THREE.Color('#FF8A2B') : new THREE.Color(hexOf(name)).lerp(new THREE.Color('#2FC2FF'), 0.9) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: 'varying vec3 n, v, w; uniform float beam; void main() { vec4 p = modelMatrix * vec4(position, 1.); float k = step(.985, fract(sin(floor(p.z * 9.) * 91.7 + floor(beam * 9.) * 13.1) * 437.5)); p.x += k * .09; w = p.xyz; vec4 q = viewMatrix * p; v = -q.xyz; n = normalMatrix * normal; gl_Position = projectionMatrix * q; }',
+      fragmentShader: 'varying vec3 n, v, w; uniform vec3 tint; uniform float beam; void main() { float e = pow(1. - abs(dot(normalize(n), normalize(v))), 1.8), l = .55 + .45 * smoothstep(.2, .8, .5 + .5 * sin(w.z * 95. - beam * 9.)), b = smoothstep(.12, 0., abs(fract(w.z * .28 - beam * .35) - .5)); gl_FragColor = vec4(tint * (.12 + e * 1.25 + b * .5) * l * (.94 + .06 * sin(beam * 41.)), 1.); }',
+    })),
+    floor: () => { const m = new THREE.ShaderMaterial({ uniforms: { beam }, transparent: true, vertexShader: 'varying vec3 w; void main() { vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }', fragmentShader: 'varying vec3 w; uniform float beam; void main() { vec2 g = abs(fract(w.xy * .9) - .5), d = fwidth(w.xy * .9); float far = exp(-length(w.xy) * .16), a = max(smoothstep(.5 - d.x * 1.6, .5, g.x), smoothstep(.5 - d.y * 1.6, .5, g.y)), r = smoothstep(.09, 0., abs(length(w.xy) - mod(beam * 2.6, 9.))); gl_FragColor = vec4(vec3(.012, .03, .07) + vec3(.1, .55, .9) * (a * .55 + r * .5) * far, far); }' }); return m; },
+    light: () => mood({ ambient: 0, sun: 0 }),
+  });
+  stage.before.push(() => { beam.value = clock.t; });
+  setup({ range: 8 }); photo({ samples: 4, shutter: 0, softness: 0.1, tone: 'none', bloom: 0.55, vignette: 0.3 });
+</script>

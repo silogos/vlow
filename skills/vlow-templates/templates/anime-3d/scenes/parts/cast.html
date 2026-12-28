@@ -1,0 +1,9 @@
+<part name="look">
+<script>
+  const mika = new Actor({ at: [480, 1540], shirt: 'white', pants: 'accent-2', cut: 'long', hair: '#3B2A6B', extra: ['tie'], tie: 'accent-1' });
+  /* lines from the edges to the middle: a shock */
+  const rush = (t, strength) => overlay.push(() => { for (let i = 0; i < 46; i++) { const a = i / 46 * 2 * pi + 0.05 * rand(i + Math.floor(t * 12)), r = 620 + 260 * rand(i * 3 + Math.floor(t * 12)), p = (d, w) => [540 + d * 0.72 * cos(a + w), 1080 + d * sin(a + w)]; shape([p(r, 0), p(1700, -0.035 * strength * 2), p(1700, 0.035 * strength * 2)], 'white'); } });
+  /* lines that fly past: speed */
+  const streaks = (t) => overlay.push(() => { for (let i = 0; i < 16; i++) { const f = Math.floor(t * 15), y = 760 + 1000 * rand(i * 7 + f), w = 200 + 480 * rand(i + f), x = 1080 * rand(i * 5 + f) - 200; rect(x, y, w, 3 + 7 * rand(i), 'rgba(255,255,255,.8)', 4); } });
+  const sheet3 = (at3, s) => object(at3, 0.9, 1, () => { rect(-120, -46, 240, 92, 'white', 10); write(s, 0, 4, 50, 'red'); }, -4);
+</script>

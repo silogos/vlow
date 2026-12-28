@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="pop" at="at('jumped')"><sfx name="whoosh" at="at('waved')">
+<script>
+  animate((t) => { orbit(8 - 2 * t, 0, 0.12); park(t); leo.at = [500, 1560]; leo.act(t, [[0, 'jump'], [at('waved'), 'wave'], [at('asked'), 'present right']]); thing('balloon', [690, 930 + 20 * sin(t * 2)], 0.95, { up: 560, turn: 4 * sin(t * 1.7) }); });
+</script>

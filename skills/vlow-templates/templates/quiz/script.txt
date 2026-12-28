@@ -1,0 +1,6 @@
+// Source: Jupiter has more than twice the mass of all other planets together, science.nasa.gov/jupiter
+# question
+Which planet|is *the biggest?*
+(pause 3.4)
+# answer
+*Jupiter.*|Heavier than|_all the others together._

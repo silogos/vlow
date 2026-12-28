@@ -1,0 +1,15 @@
+<style>
+  #@-plan { position: absolute; inset: 0; overflow: visible; fill: none; stroke: var(--text); stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; } #@-plan text { font-family: var(--font-code); font-weight: 700; font-size: 64px; fill: var(--accent-1-text); stroke: none; }
+  .@-name { opacity: 0; }
+</style>
+<svg id="@-plan" data-layout-allow-overflow viewBox="-180 -107 1440 2560"><g id="@-all" data-layout-allow-overflow>
+  <g id="@-body"><path d="M480 660 h120 v610 l-34 90 h-52 l-34 -90 z M480 760 h120 M480 1180 h120 M600 690 h44 v230 h-22 v-190"/></g>
+  <g id="@-tube"><path d="M522 700 h36 v520 h-36 z M532 1220 h16 v70 h-16 z M522 860 h36"/><path d="M522 860 h36 v360 h-36 z" fill="var(--accent-2)" fill-opacity="0.35" stroke="none"/></g>
+  <g id="@-spring"><path d="M516 1200 l48 14 l-48 14 l48 14 l-48 14 l48 14 l-48 14 l48 14"/></g>
+  <g id="@-ball"><circle cx="540" cy="1372" r="14" fill="var(--accent-1)"/></g>
+</g></svg>
+<script>
+  /* where the parts go when the pen comes apart: x, y */
+  const APART = { body: [-250, 0], tube: [0, 40], spring: [180, -160], ball: [270, 40] };
+  const label = (name, x, y) => { const el = document.createElementNS('http://www.w3.org/2000/svg', 'text'); el.setAttribute('class', '@-name'); el.setAttribute('x', x); el.setAttribute('y', y); el.setAttribute('text-anchor', 'middle'); el.textContent = name; $('#@-plan').append(el); return el; };
+</script>

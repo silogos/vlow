@@ -1,0 +1,28 @@
+{
+  "about": "Warm and soft, like a table by the window.",
+  "format": "vertical",
+  "font": "Nunito",
+  "font_code": "JetBrains Mono",
+  "radius": 30,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFE4CC",
+    "card": "#FFF7F0",
+    "tile": "#F5EDE5",
+    "code": "#F2E9E1",
+    "line": "#D5BBA5",
+    "text": "#40291C",
+    "text-2": "#705848",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#B5451B",
+    "accent-1-text": "#AA4119",
+    "accent-1-background": "#F5DED2",
+    "accent-2": "#2B6CB0",
+    "accent-2-text": "#2866A5",
+    "accent-2-background": "#E1E4E7"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "about": "A clean board for yes and no.",
+  "format": "vertical",
+  "font": "Outfit",
+  "font_code": "JetBrains Mono",
+  "radius": 40,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#F2F5F1",
+    "card": "#FBFCFB",
+    "tile": "#F0F2F0",
+    "code": "#ECEDEC",
+    "line": "#C4C8C4",
+    "text": "#1F2A24",
+    "text-2": "#545D57",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#DB531D",
+    "accent-1-text": "#B23B0C",
+    "accent-1-background": "#F6E3DA",
+    "accent-2": "#1F7A5C",
+    "accent-2-text": "#1D7356",
+    "accent-2-background": "#DCEAE5"
+  }
+}

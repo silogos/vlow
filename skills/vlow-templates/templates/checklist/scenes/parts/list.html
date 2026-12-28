@@ -1,0 +1,10 @@
+<style>
+  #@-sheet { position: absolute; left: 130px; top: 572px; width: 820px; height: 690px; border-radius: 40px; background: var(--card); box-shadow: 0 24px 50px rgba(40, 30, 10, 0.18); } #@-sheet i { position: absolute; left: 320px; top: -36px; width: 180px; height: 76px; border-radius: 24px; background: var(--text-2); }
+  .@-item { position: absolute; left: 200px; width: 700px; height: 140px; font-weight: 800; font-size: 84px; line-height: 140px; padding-left: 176px; } .@-item svg { position: absolute; left: 0; top: 16px; width: 108px; height: 108px; overflow: visible; }
+</style>
+<div id="@-sheet"><i></i></div>
+<script>
+  const ITEMS = ['keys', 'phone', 'wallet', 'stove'];
+  const items = ITEMS.map((name, i) => { const el = document.createElement('div'); el.className = '@-item'; el.style.top = 622 + i * 152 + 'px'; el.innerHTML = '<svg viewBox="0 0 120 120"><rect x="6" y="6" width="108" height="108" rx="26" fill="none" stroke="var(--text-2)" stroke-width="10"/><path d="M26 62 L52 88 L112 14" fill="none" stroke="var(--accent-2)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="140" stroke-dashoffset="140"/></svg>' + name; $('#@-picture').append(el); return el; });
+  const tick = (i, t) => tl.to(items[i].querySelector('path'), { strokeDashoffset: 0, duration: t ? 0.22 : 0.001, ease: 'power2.out' }, t);
+</script>

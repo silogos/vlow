@@ -1,0 +1,28 @@
+{
+  "about": "Lamplight behind a cloth, in a dark room.",
+  "format": "vertical",
+  "font": "Playfair Display",
+  "font_code": "JetBrains Mono",
+  "radius": 8,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#1A0B05",
+    "card": "#2F211C",
+    "tile": "#392C25",
+    "code": "#3E3029",
+    "line": "#4C3E33",
+    "text": "#FFF3D6",
+    "text-2": "#C6B9A2",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#FFC45E",
+    "accent-1-text": "#FFC45E",
+    "accent-1-background": "#4C3825",
+    "accent-2": "#FF9A6B",
+    "accent-2-text": "#FF9A6B",
+    "accent-2-background": "#4C3227"
+  }
+}

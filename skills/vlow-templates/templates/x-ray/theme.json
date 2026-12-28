@@ -1,0 +1,28 @@
+{
+  "about": "A dark film on a light box.",
+  "format": "vertical",
+  "font": "Outfit",
+  "font_code": "JetBrains Mono",
+  "radius": 10,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#050D18",
+    "card": "#1C232D",
+    "tile": "#262E38",
+    "code": "#2A323C",
+    "line": "#37404B",
+    "text": "#EAF6FF",
+    "text-2": "#B1BCC5",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#86DBFF",
+    "accent-1-text": "#86DBFF",
+    "accent-1-background": "#2B3D4A",
+    "accent-2": "#FFD27D",
+    "accent-2-text": "#FFD27D",
+    "accent-2-background": "#3C3C38"
+  }
+}

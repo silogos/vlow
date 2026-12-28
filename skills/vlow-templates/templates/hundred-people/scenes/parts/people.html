@@ -1,0 +1,9 @@
+<style>
+  #@-crowd { position: absolute; left: 90px; top: 580px; width: 900px; height: 1080px; } .@-one { opacity: 0; }
+</style>
+<svg id="@-crowd" viewBox="0 0 900 1080"></svg>
+<script>
+  const people = Array.from({ length: 100 }, (_, i) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', '@-one'); g.setAttribute('transform', `translate(${(i % 10) * 90 + 45} ${Math.floor(i / 10) * 108 + 54})`); g.innerHTML = '<circle cy="-30" r="16"/><path d="M-24 44 V6 Q-24 -10 0 -10 Q24 -10 24 6 V44 Z" stroke-linejoin="round" stroke-width="6"/>'; $('#@-crowd').append(g); g.style.fill = C.line; return g; });
+  /* which of the hundred it is about, spread over the crowd */
+  const CHOSEN = [7, 13, 28, 36, 41, 55, 62, 79, 84, 90];
+</script>

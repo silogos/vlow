@@ -1,0 +1,28 @@
+{
+  "about": "A little stage under a warm lamp.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 28,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#F6E7CF",
+    "card": "#FBF5EC",
+    "tile": "#EBDBC4",
+    "code": "#E7D7C0",
+    "line": "#CDBCA7",
+    "text": "#3A2417",
+    "text-2": "#604B3C",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#C4421A",
+    "accent-1-text": "#A03A19",
+    "accent-1-background": "#F0D2B7",
+    "accent-2": "#2B7A4B",
+    "accent-2-text": "#2E6740",
+    "accent-2-background": "#DCD9BE"
+  }
+}

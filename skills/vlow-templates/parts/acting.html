@@ -1,0 +1,73 @@
+<!-- What characters can do. The same list for every look, 2D and 3D, so a scene can change its look without rewriting the motion. Included by the look-* parts. -->
+<script>
+  /* A pose. Degrees; left first, then right, as seen on screen. arms, legs: forward. spread: away from the body. fold, bend: the elbow, forward and outward.
+     turn: 0 to the viewer, 1 to the side. lean: forward. lift: pixels above the ground. roll: the whole body falls over */
+  const STILL = { turn: 0, roll: 0, lean: 0, lift: 0, arms: [0, 0], fold: [0, 0], spread: [12, 12], bend: [6, 6], legs: [0, 0], knees: [0, 0], stance: 5, tilt: 0, brows: 0, look: [0, 0], open: 1 };
+  /* name -> pose at u seconds after the action began */
+  const ACTIONS = {
+    stand: (u) => ({ lift: 0, tilt: 1.5 * sin(u * 1.7), mouth: 'smile' }),
+    walk: (u) => { const s = sin(u * 9.5); return { turn: 0.75, lean: 4, arms: [-34 * s, 34 * s], fold: [22, 22], spread: [4, 4], bend: [0, 0], legs: [30 * s, -30 * s], knees: [clamp(-cos(u * 9.5)) * 42, clamp(cos(u * 9.5)) * 42], stance: 0, mouth: 'smile' }; },
+    run: (u) => { const s = sin(u * 17); return { turn: 0.85, lean: 14, lift: 26 * abs(cos(u * 17)), arms: [-62 * s, 62 * s], fold: [80, 80], spread: [4, 4], bend: [0, 0], legs: [52 * s, -52 * s], knees: [20 + clamp(-cos(u * 17)) * 70, 20 + clamp(cos(u * 17)) * 70], stance: 0, mouth: 'grin' }; },
+    sneak: (u) => { const s = sin(u * 5); return { turn: 0.8, lean: 20, arms: [40, 70], fold: [70, 70], spread: [0, 0], legs: [34 * s + 14, -34 * s + 14], knees: [40 + 20 * s, 40 - 20 * s], stance: 0, brows: -8, mouth: 'flat', look: [6, 0] }; },
+    jump: (u) => { const n = u % 0.75; return { lift: hop(n, 0.12, 0.55, 190), knees: n < 0.12 || n > 0.68 ? [50, 50] : [14, 14], legs: n < 0.12 || n > 0.68 ? [25, 25] : [0, 0], spread: [135, 135], bend: [10, 10], stance: 12, mouth: 'grin' }; },
+    wave: (u) => ({ spread: [12, 142], bend: [6, 22 * sin(u * 11)], tilt: 4, mouth: 'grin' }),
+    talk: (u) => ({ spread: [18 + 14 * abs(sin(u * 2.1)), 22 + 22 * abs(sin(u * 2.9))], bend: [50 + 20 * sin(u * 2.7), 62 + 26 * sin(u * 3.3)], tilt: 3 * sin(u * 2.2), mouth: 'talk' }),
+    point: (u) => ({ turn: 0.45, arms: [0, 86 + 3 * sin(u * 8)], spread: [10, 0], bend: [6, 0], look: [10, 0], mouth: 'smile' }),
+    present: (u) => ({ spread: [14, 74], bend: [6, 16 + 5 * sin(u * 4)], tilt: 3, look: [8, 0], mouth: 'grin' }),
+    cheer: (u) => ({ lift: 60 * abs(sin(u * 8)), spread: [148 + 9 * sin(u * 16), 148 - 9 * sin(u * 16)], bend: [8, 8], stance: 9, mouth: 'grin' }),
+    think: (u) => ({ spread: [16, 26], bend: [-74, -164], tilt: 7, look: [5, -9], brows: 6, mouth: 'flat', lift: 0 }),
+    idea: (u) => ({ spread: [14, 156], bend: [6, 6], lift: hop(u, 0, 0.3, 60), brows: 10, look: [6, -8], mouth: 'grin' }),
+    shrug: (u) => { const n = smooth(u, 0, 0.25); return { spread: [12 + 22 * n, 12 + 22 * n], bend: [84 * n, 84 * n], tilt: 9 * n, brows: 12, mouth: 'flat' }; },
+    no: (u) => ({ spread: [24, 24], bend: [-96, -96], turn: 0.35 * sin(u * 9), brows: -10, mouth: 'sad' }),
+    yes: (u) => ({ spread: [14, 60], bend: [6, 100], look: [0, 7 * sin(u * 10)], mouth: 'grin' }),
+    sad: (u) => ({ lean: 7, spread: [4, 4], bend: [0, 0], look: [0, 10], tilt: 3 * sin(u * 1.5), brows: 16, mouth: 'sad' }),
+    cry: (u) => ({ spread: [30, 30], bend: [-150, -150], lift: 5 * abs(sin(u * 14)), brows: 20, open: 0.1, mouth: 'sad' }),
+    angry: (u) => ({ spread: [36, 36], bend: [-62, -62], tilt: 1.6 * sin(u * 40), stance: 12, brows: -20, mouth: 'sad' }),
+    scared: (u) => ({ spread: [48 + 2 * sin(u * 50), 48 - 2 * sin(u * 50)], bend: [-165, -165], knees: [16, 16], legs: [8, 8], brows: 18, mouth: 'o' }),
+    surprised: (u) => ({ lift: hop(u, 0, 0.26, 70), spread: [58, 58], bend: [48, 48], brows: 16, mouth: 'o' }),
+    love: (u) => ({ spread: [34, 34], bend: [-128, -128], tilt: 6 * sin(u * 4), open: 0.1, mouth: 'smile' }),
+    dance: (u) => { const s = sin(u * 8); return { spread: [90 + 50 * s, 90 - 50 * s], bend: [40 * s, -40 * s], lean: 9 * s, tilt: -10 * s, lift: 18 * abs(s), stance: 13, mouth: 'grin' }; },
+    dizzy: (u) => ({ lean: 9 * sin(u * 5), tilt: 14 * cos(u * 5), spread: [40, 40], bend: [20 * sin(u * 5), 20 * cos(u * 5)], stance: 12, brows: 12, mouth: 'o' }),
+    sit: (u) => ({ turn: 0.7, legs: [86, 86], knees: [86, 86], arms: [28, 28], fold: [38, 38], spread: [4, 4], bend: [0, 0], stance: 0, tilt: 2 * sin(u * 1.7), mouth: 'smile' }),
+    type: (u) => ({ turn: 0.7, legs: [86, 86], knees: [86, 86], arms: [38 + 5 * sin(u * 23), 38 + 5 * cos(u * 19)], fold: [54, 54], spread: [0, 0], bend: [0, 0], stance: 0, lean: 5, look: [5, 5], mouth: 'flat' }),
+    read: () => ({ spread: [22, 22], bend: [-104, -104], look: [0, 9], mouth: 'smile' }),
+    call: (u) => ({ spread: [14, 40], bend: [6, -160], tilt: 6 + 2 * sin(u * 3), mouth: 'talk' }),
+    carry: (u) => { const s = sin(u * 9); return { turn: 0.6, arms: [74, 74], fold: [16, 16], spread: [0, 0], bend: [0, 0], legs: [24 * s, -24 * s], knees: [clamp(-cos(u * 9)) * 34, clamp(cos(u * 9)) * 34], lean: -6, stance: 0, mouth: 'flat' }; },
+    push: (u) => { const s = sin(u * 7); return { turn: 0.85, lean: 28, arms: [84, 84], fold: [8, 8], spread: [0, 0], bend: [0, 0], legs: [-22 + 26 * s, -22 - 26 * s], knees: [16, 16], stance: 0, brows: -12, mouth: 'flat' }; },
+    fly: (u) => ({ turn: 0.6, lean: 58, lift: 330 + 26 * sin(u * 3), arms: [168, -20], fold: [0, 0], spread: [0, 0], bend: [0, 0], legs: [-24, -34], knees: [6, 14], stance: 0, mouth: 'grin' }),
+    fall: (u) => { const n = clamp(u / 0.45); return { roll: 88 * n * n, lift: 40 * n, spread: [60 * n + 12, 60 * n + 12], bend: [20, 20], stance: 5 + 9 * n, brows: 14, mouth: u < 0.45 ? 'o' : 'flat' }; },
+    sleep: (u) => ({ roll: 88, lift: 42 + 3 * sin(u * 2), open: 0.1, spread: [6, 6], mouth: 'flat' }),
+  };
+  const poseOf = ({ name, t0, face, goal }, t, seed) => {
+    if (!ACTIONS[name]) throw new Error('There is no action "' + name + '". Choose from: ' + Object.keys(ACTIONS).join(', '));
+    const p = { ...STILL, ...ACTIONS[name](Math.max(0, t - t0), t) };
+    p.side = face || 1; if (!face && p.turn && !goal) p.side = 1;
+    return p;
+  };
+  /* list: [[when, action, where, seconds], ...]. An action may name a side: "point left". where: x, or [x, y], reached when the next action starts or after `seconds`.
+     -> { pose, spot } at second t */
+  const staged = (t, list, { at: start, seed = 0 }) => {
+    let from = start, now = null, before = null, spot = start, face = 0;
+    for (let i = 0; i < list.length; i++) {
+      const [t0, words, to, seconds] = list[i], [name, side] = words.split(' ');
+      if (i && t < t0) break;
+      const goal = to === undefined || to === null ? from : Array.isArray(to) ? to : [to, from[1]], until = seconds || (list[i + 1] ? list[i + 1][0] : DUR) - t0;
+      face = side ? (side === 'left' ? -1 : 1) : goal[0] !== from[0] ? Math.sign(goal[0] - from[0]) : face;
+      before = now; now = { name, t0, face, goal: goal !== from }; spot = mix(from, goal, linear(t, t0, until)); from = goal;
+    }
+    const a = poseOf(now, t, seed), n = before ? smooth(t, now.t0, 0.2) : 1, pose = { ...a };
+    if (n < 1) { const b = poseOf(before, t, seed); Object.keys(STILL).concat('side').forEach((k) => { pose[k] = mix(b[k], a[k], n); }); }
+    if ((t + seed * 1.37) % 3.3 < 0.12) pose.open = 0.1; /* blinking */
+    return { pose, spot, side: a.side };
+  };
+  /* The big words stay readable when the picture behind them is darker or lighter than the theme. rgb: the colour behind them, [r, g, b]. Colours that already work are kept */
+  const legible = (rgb) => {
+    const light = (c) => c.map((v) => (v / 255 <= 0.04045 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0), hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+    const back = light(rgb), works = (c, least = 3.2) => { const l = light(c); return (Math.max(l, back) + 0.05) / (Math.min(l, back) + 0.05) > least; }, el = $('#@-subtitle').style;
+    [['--text', C.text], ['--accent-1-text', C.accent1Text], ['--accent-2-text', C.accent2Text]].forEach(([name, theme], i) => {
+      let c = [1, 3, 5].map((k) => parseInt(theme.slice(k, k + 2), 16)); const kept = works(c), goal = back <= 0.18 ? [255, 255, 255] : i && c[0] > c[2] + 60 ? [120, 24, 0] : [10, 14, 24]; /* yellow turns to brown-red, not to olive */
+      for (let n = 0; n < 24 && !kept && !works(c, 4); n++) c = c.map((v, k) => v + (goal[k] - v) * (i ? 0.12 : 0.6));
+      el.setProperty(name, kept ? theme : hex(c)); if (!i) { el.color = kept ? theme : hex(c); el.setProperty('--background', kept ? C.background : hex(rgb)); }
+    });
+  };
+</script>

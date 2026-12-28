@@ -1,0 +1,5 @@
+<part name="scale">
+<sfx name="whoosh" at="0.1">
+<script>
+  animate((t) => { const n = smooth(t, at('you') - 0.2, 0.9); world(t, mix(6600, 0, n), mix(0.066, 0.75, n), true, true); });
+</script>

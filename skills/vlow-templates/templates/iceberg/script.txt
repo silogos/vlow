@@ -1,0 +1,5 @@
+// Above the water one thing, below it at least three.
+# above
+People see|*the result.*
+# below
+They do not see|_the practice,_|the mistakes,|and *the boring days.*

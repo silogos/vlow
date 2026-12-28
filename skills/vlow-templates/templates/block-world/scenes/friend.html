@@ -1,0 +1,4 @@
+<part name="cast">
+<script>
+  animate((t) => { meadow(t); thing('house', [620, 1370], 1.05); thing('dog', [540, 1580], 0.8); max.act(t, [[0, 'wave'], [at('friend'), 'dance']]); pal.act(t, [[0, 'walk', 1150, 0.01], [0.02, 'run', 760, at('friend') - 0.1], [at('friend') - 0.08, 'dance']]); bubble('Hi!', max.top, { k: t < at('friend') ? linear(t, 0.2, 0.3) : 0, dx: 60 }); });
+</script>

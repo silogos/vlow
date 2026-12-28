@@ -1,0 +1,24 @@
+<part name="look">
+<style>
+  /* a night camera: no colours, a green tint, lines, a dark edge */
+  #@-three { filter: grayscale(1) contrast(1.45) brightness(1.02) blur(0.8px); }
+  .@-night { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  #@-tint { background: #9fd9ae; mix-blend-mode: multiply; }
+  #@-lines { background: repeating-linear-gradient(0deg, rgba(0,0,0,0.26) 0 3px, transparent 3px 7px), radial-gradient(circle at 50% 46%, transparent 38%, rgba(0,0,0,0.82) 100%); }
+  #@-snow { opacity: 0; background: #C9D6CC; }
+  .@-stamp { position: absolute; z-index: 2; font-family: var(--font-code); font-weight: 700; font-size: 40px; color: #E6F2E8; letter-spacing: 0.02em; }
+  #@-subtitle { left: 192px; width: 696px; top: 1050px; height: 196px; } #@-subtitle .kb { font-size: 72px; -webkit-text-stroke: 12px rgba(4,8,6,0.8); }
+</style>
+<div class="@-night" id="@-tint"></div><div class="@-night" id="@-lines"></div><canvas class="@-night" id="@-snow" width="108" height="192" style="width: 1080px; height: 1920px" data-layout-allow-overflow data-layout-allow-occlusion></canvas>
+<div class="@-stamp" style="left: 130px; top: 300px">CAM 2</div><div class="@-stamp" id="@-time" style="left: 130px; top: 354px">02:14:05</div><div class="@-stamp" id="@-rec" style="right: 200px; top: 300px">REC &#9679;</div>
+<script>
+  /* the time in the corner runs from here: hour, minute, second */
+  const since = (h, m, s) => animate((t) => { const n = Math.floor(s + t), two = (v) => String(v).padStart(2, '0'); $('#@-time').textContent = `${two(h)}:${two(m + Math.floor(n / 60))}:${two(n % 60)}`; $('#@-rec').style.opacity = t % 1 < 0.6 ? 1 : 0.15; });
+  /* the picture breaks up: at second t0, for so many seconds */
+  const screen2 = $('#@-snow').getContext('2d'), dust = screen2.createImageData(108, 192);
+  const static2 = (t, t0, seconds, most = 1) => { const n = t >= t0 && t < t0 + seconds ? most * (0.55 + 0.45 * rand(Math.floor(t * 24))) : 0; $('#@-snow').style.opacity = n; if (n) { const f = Math.floor(t * 24); for (let i = 0; i < 108 * 192; i++) { const v = 255 * rand(i * 0.731 + f * 3.17); dust.data[i * 4] = dust.data[i * 4 + 1] = dust.data[i * 4 + 2] = v; dust.data[i * 4 + 3] = 255; } screen2.putImageData(dust, 0, 0); } };
+  /* the shop: three figures on a stage, a shelf, a door */
+  const dolls = [['blue', 'short'], ['purple', 'long'], ['red', 'bun']].map(([shirt, cut], i) => new Actor({ at: [250 + 290 * i, 1330], size: 0.92, shirt, cut }));
+  const shop = () => { orbit(16, 17, -0.12); view(540, 1210); sky('#2A322D'); ground(1060, 'floor'); put('door', [3.0, 4.4, 0], 1.5); put('shelf', [-1.9, 4.2, 0], 1.25); put('chair', [0.8, 3.6, 0], 1, { face: 30 }); put('plant', [-2.7, 1.2, 0], 1); };
+  const poses = ['present left', 'stand', 'point right'];
+</script>

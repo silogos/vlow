@@ -1,0 +1,15 @@
+<style>
+  #@-left, #@-right { position: absolute; top: 0; width: 540px; height: 1920px; } #@-left { left: 0; background: #1F7A5C; } #@-right { left: 540px; background: #8A4B2B; }
+  #@-vs { position: absolute; left: 440px; top: 650px; width: 200px; height: 200px; border-radius: 50%; background: #FFFFFF; color: #1D1712; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 92px; z-index: 3; }
+  .@-points { position: absolute; top: 1040px; width: 540px; text-align: center; font-weight: 900; font-size: 180px; line-height: 1; color: #FFFFFF; } .@-label { position: absolute; top: 952px; width: 540px; text-align: center; font-weight: 800; font-size: 62px; line-height: 1; color: #FFFFFF; }
+</style>
+<div id="@-left"></div><div id="@-right"></div>
+<part name="look-flat">
+<div id="@-vs">VS</div>
+<div class="@-label" style="left: 0">TEA</div><div class="@-label" style="left: 476px">COFFEE</div>
+<div class="@-points" id="@-a" style="left: 0">0</div><div class="@-points" id="@-b" style="left: 476px">0</div>
+<script>
+  /* a, b: how much each one jumps now, 0 to 1 */
+  const rivals = (t, a = 0, b = 0) => { thing('cup', [250, 905 - 60 * a], 1.45 + 0.3 * a, { hot: t, color: '#BFE8C9', turn: 5 * sin(t * 9) * a }); thing('cup', [776, 905 - 60 * b], 1.45 + 0.3 * b, { hot: t + 1, color: '#FFD9A8', turn: 5 * sin(t * 9) * b }); };
+  const point = (side, from, to, t) => { const el = $('#@-' + side); el.textContent = from; tl.set(el, { textContent: to }, t); tl.fromTo(el, { scale: 1 }, { scale: 1.45, duration: 0.14, yoyo: true, repeat: 1 }, t); };
+</script>

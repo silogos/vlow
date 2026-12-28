@@ -1,0 +1,6 @@
+<sfx name="crickets" at="0.2" volume="0.5">
+<part name="look-flat">
+<script>
+  const man = new Actor({ at: [540, 1640], size: 1.6, shirt: 'dark', cut: 'bald', extra: ['beard', 'tie'], hair: 'gray', shoe: 'red' });
+  animate((t) => { sky('#EDE4D2'); ground(1600, '#B79C7B'); man.act(t, [[0, 'stand'], [at('day'), 'shrug']]); });
+</script>

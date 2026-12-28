@@ -1,0 +1,7 @@
+// Sample prices, and the receipt says so. Put in real ones with their source, and take the note away.
+# costs
+What does|*one party* cost?
+# lines
+A cake.|Drinks.|_Balloons._|Friends?|*Free.*
+# total
+Worth|*every cent.*

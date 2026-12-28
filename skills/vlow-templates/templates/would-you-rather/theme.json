@@ -1,0 +1,28 @@
+{
+  "about": "Two strong colours, one choice.",
+  "format": "vertical",
+  "font": "Montserrat",
+  "font_code": "JetBrains Mono",
+  "radius": 30,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#1C1B2E",
+    "card": "#303041",
+    "tile": "#3A3A4A",
+    "code": "#3E3E4E",
+    "line": "#4E4D5C",
+    "text": "#FFFFFF",
+    "text-2": "#C6C6CB",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#FFD23F",
+    "accent-1-text": "#FFD23F",
+    "accent-1-background": "#4D4741",
+    "accent-2": "#8BE0FF",
+    "accent-2-text": "#8BE0FF",
+    "accent-2-background": "#3D495C"
+  }
+}

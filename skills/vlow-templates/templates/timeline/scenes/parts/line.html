@@ -1,0 +1,12 @@
+<style>
+  #@-road { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+  #@-rail { position: absolute; left: 214px; top: -600px; width: 12px; height: 5200px; background: var(--line); border-radius: 6px; }
+  .@-stop { position: absolute; left: 0; width: 1080px; height: 420px; opacity: 0; }
+  .@-stop i { position: absolute; left: 180px; top: 150px; width: 80px; height: 80px; border-radius: 50%; background: var(--accent-1); border: 14px solid var(--background); }
+  .@-stop b { position: absolute; left: 320px; top: 60px; font-weight: 900; font-size: 190px; line-height: 1; letter-spacing: -0.03em; } .@-stop span { position: absolute; left: 326px; top: 262px; font-weight: 700; font-size: 62px; color: var(--text-2); }
+</style>
+<div id="@-road" data-layout-allow-overflow><div id="@-rail" data-layout-allow-overflow></div></div>
+<script>
+  const STOPS = [['1844', 'The telegraph'], ['1876', 'The telephone'], ['1971', 'Email'], ['1992', 'Text messages'], ['?', 'You decide']];
+  const stops = STOPS.map(([year, name], i) => { const el = document.createElement('div'); el.className = '@-stop'; el.setAttribute('data-layout-allow-overflow', ''); el.style.top = 860 + i * 560 + 'px'; el.innerHTML = '<i></i><b>' + year + '</b><span>' + name + '</span>'; $('#@-road').append(el); return el; });
+</script>

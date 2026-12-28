@@ -1,0 +1,15 @@
+<!-- 3D cartoon: round characters with big eyes under soft light, like an animated film. -->
+<part name="solid">
+<script>
+  Object.assign(STYLE, {
+    name: 'cartoon', cell: 0.045, blend: 0.1,
+    stuff: (name, hex) => {
+      const c = new THREE.Color(hex), cloth = ['accent-1', 'accent-2', 'red', 'blue', 'jeans', 'green', 'purple', 'pink', 'white'].includes(name), m = new THREE.MeshPhysicalMaterial({ color: c, roughness: name === 'metal' ? 0.25 : cloth ? 0.75 : 0.5, metalness: name === 'metal' ? 0.8 : 0, sheen: cloth ? 0.6 : 0.25, sheenRoughness: 0.5, sheenColor: c.clone().lerp(new THREE.Color('#ffffff'), 0.5), clearcoat: ['glass', 'nose', 'yellow'].includes(name) ? 0.7 : 0, clearcoatRoughness: 0.2 });
+      /* light that shines a little through skin, fur and leaves: a warm edge */
+      const warm = /^(skin|orange|stripe|cream|pink|nose|leaf|green|grass)/.test(name) ? 0.34 : 0.1; m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `float rim = pow(1. - saturate(dot(normal, normalize(vViewPosition))), 2.6); outgoingLight += diffuseColor.rgb * vec3(1.25, .82, .62) * rim * ${warm.toFixed(2)} * 1.6;\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'cartoon' + warm; return m;
+    },
+    light: (dark) => mood({ ambient: dark ? 0.2 : 0.3, sun: dark ? 1.4 : 2.7, tint: dark ? '#9db4ff' : '#fff4e6' }),
+  });
+  setup({ direction: [44, 0, 34], range: 8 }); reflections(0.35);
+  photo({ samples: 6, sky: 0.95, opening: 0.035, focus: () => focus3 || MIDDLE, softness: 5, tone: 'neutral', exposure: 1.02, contrast: 0.18, saturation: 1.12, bloom: 0.08, vignette: 0.12 });
+</script>

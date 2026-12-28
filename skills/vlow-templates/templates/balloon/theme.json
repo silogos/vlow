@@ -1,0 +1,28 @@
+{
+  "about": "A pink party.",
+  "format": "vertical",
+  "font": "Poppins",
+  "font_code": "JetBrains Mono",
+  "radius": 28,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFE6F0",
+    "card": "#FFF5F9",
+    "tile": "#F4D9E5",
+    "code": "#F0D5E1",
+    "line": "#D6B8C8",
+    "text": "#46153A",
+    "text-2": "#6B3F5E",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#D92671",
+    "accent-1-text": "#AD2160",
+    "accent-1-background": "#FACDDF",
+    "accent-2": "#2B62D9",
+    "accent-2-text": "#2F56C0",
+    "accent-2-background": "#E3D5ED"
+  }
+}

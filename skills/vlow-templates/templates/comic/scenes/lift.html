@@ -1,0 +1,9 @@
+<part name="cast">
+<sfx name="crash" at="at('lift')" volume="0.4">
+<script>
+  animate((t) => {
+    const up = spring(t, at('lift'), 0.4); sky('yellow', 'orange'); [120, 960].forEach((x, i) => thing('building', [x, 1430], 1, { floors: 5 + i, color: 'purple' })); ground(1430, 'street');
+    hero.act(t, [[0, 'angry'], [at('lift'), 'cheer']]); thing('car', [540, mix(1500, 910, up)], 1.25, { turn: 5 * sin(t * 6) * up });
+    boom('HNGH!', 840, 1240, linear(t, at('car'), 0.3));
+  });
+</script>

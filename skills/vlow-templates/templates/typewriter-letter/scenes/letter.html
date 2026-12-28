@@ -1,0 +1,6 @@
+<part name="letter">
+<sfx name="tap" at="at('Dear')" volume="0.7"><sfx name="ding" at="at('please') - 0.12" volume="0.5"><sfx name="tap" at="at('please')" volume="0.7"><sfx name="ding" at="at('The') - 0.12" volume="0.5"><sfx name="tap" at="at('The')" volume="0.7">
+<script>
+  typeOn('Dear future me,', 150, 0.05, end('me')); typeOn('please sleep more.', 330, at('please'), end('more'), true); typeOn('The work will wait.', 510, at('The'), end('wait'));
+  tl.fromTo('#letter-sheet', { y: 760 }, { y: 580, duration: 0.18, ease: 'power2.out' }, at('please') - 0.2); tl.to('#letter-sheet', { y: 400, duration: 0.18, ease: 'power2.out' }, at('The') - 0.2); keysMove(0.05, DUR - 0.2);
+</script>

@@ -1,0 +1,7 @@
+<part name="desktop">
+<sfx name="click" at="at('No')"><sfx name="wrong" at="at('No', 1) + 0.12" volume="0.5"><sfx name="wrong" at="at('No', 2) + 0.12" volume="0.5"><sfx name="wrong" at="at('No', 3) + 0.12" volume="0.5"><sfx name="crumble" at="at('No', 3) + 0.4" volume="0.4">
+<script>
+  popup(160, 780, 'Update', 'Update now?', ['Yes', 'No'], 0); popup(60, 620, 'Update', 'Are you sure?', ['Yes', 'No'], at('No', 1) + 0.12); popup(260, 800, 'Update', 'Really sure?', ['Yes', 'No'], at('No', 2) + 0.12);
+  [[120, 1160], [280, 640], [40, 900], [250, 1300], [60, 1420], [200, 1040], [90, 700], [230, 790]].forEach(([x, y], i) => popup(x, y, 'Update', 'Please?', ['Yes', 'OK'], at('No', 3) + 0.12 + i * 0.09, true));
+  tl.fromTo('#no-cursor', { x: 760, y: 1130 }, { x: 660, y: 970, duration: 0.2 }, at('No', 1) + 0.2); tl.to('#no-cursor', { x: 860, y: 1150, duration: 0.2 }, at('No', 2) + 0.2);
+</script>

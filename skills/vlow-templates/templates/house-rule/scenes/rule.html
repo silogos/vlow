@@ -1,0 +1,9 @@
+<part name="cast">
+<style>
+  #rule-subtitle { top: 768px; height: 390px; } #rule-subtitle .kb { font-size: 128px; line-height: 0.98; letter-spacing: -0.02em; text-transform: uppercase; }
+</style>
+<sfx name="fall" at="0" volume="0.6">
+<script>
+  animate((t) => { view(540, 1150, 1.04 + 0.03 * t); chamber({ y: 1240 }); light([880, 420], 950, 1.15); shadowOf(() => claw([1080, -160], [880, 330], 1.5, { dir: 118, flip: -1 }), 18, 0.75); her.draw(t, { at: [450, 610], view: 'side', look: [0.5, -0.4], open: 1.2, brows: 0.9 }); sink(830); });
+  animate(() => small('HOUSE RULES  ·  PART 1', 1214));
+</script>

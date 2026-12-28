@@ -1,0 +1,28 @@
+{
+  "about": "Calm paper with one line.",
+  "format": "vertical",
+  "font": "Outfit",
+  "font_code": "JetBrains Mono",
+  "radius": 20,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#F6F1E7",
+    "card": "#FCFBF8",
+    "tile": "#F1F0ED",
+    "code": "#EDECE9",
+    "line": "#C8C3BA",
+    "text": "#23201B",
+    "text-2": "#58544E",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#B4381C",
+    "accent-1-text": "#B4381C",
+    "accent-1-background": "#F2E0D9",
+    "accent-2": "#1D5C8F",
+    "accent-2-text": "#1D5C8F",
+    "accent-2-background": "#DDE5E9"
+  }
+}

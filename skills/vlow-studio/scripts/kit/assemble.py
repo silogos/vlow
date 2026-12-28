@@ -5,7 +5,7 @@ import json
 import re
 import shutil
 
-from . import formats, kinds, settings, paths, media, script, voice, themes, timing
+from . import formats, kinds, settings, paths, media, script, templates, voice, themes, timing
 from .paths import KIT
 
 AVATAR = ("closed", "half", "open")
@@ -66,14 +66,18 @@ def reserved(kind):
     return set(re.findall(r'id="%%ID%%-([a-z0-9-]+)"', (kind["dir"] / "scene.html").read_text(encoding="utf-8")))
 
 
-def parts(project, sid, source, where):
-    """<part name="system"> becomes the content of scenes/parts/system.html, or of a shared part in a skill (<skill>/parts/). Inside it, @- becomes the id prefix of the scene using it."""
+def parts(project, sid, source, where, inside=()):
+    """<part name="system"> becomes the content of scenes/parts/system.html, or of a shared part in a skill (<skill>/parts/). Inside it, @- becomes the id prefix of the scene using it.
+    A part may include other parts."""
     def load(m):
+        if m[1] in inside:
+            raise AssembleError(f"{where}: the part \"{m[1]}\" includes itself ({' -> '.join((*inside, m[1]))})")
         own = project / "scenes" / "parts" / f"{m[1]}.html"
         path = own if own.exists() else paths.part(m[1])
         if not path:
             raise AssembleError(f"{where}: there is no part \"{m[1]}\". Create it at scenes/parts/{m[1]}.html")
-        return path.read_text(encoding="utf-8").replace("@-", f"{sid}-")
+        text = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8"), flags=re.S)  # a comment may mention a part
+        return parts(project, sid, text.replace("@-", f"{sid}-"), where, (*inside, m[1]))
     return re.sub(r"""<part\s+name=["']([a-z0-9-]+)["']\s*/?>(?:\s*</part>)?""", load, source)
 
 
@@ -86,6 +90,28 @@ def libraries(source, where):
             raise AssembleError(f"{where}: no skill has the library \"{name}\" (<skill>/lib/{name}.min.js)")
         found.append(path)
     return re.sub(r"<library\b[^>]*>(?:\s*</library>)?\s*", "", source), found
+
+
+def dress(source, project, where):
+    """<theme name="chalkboard"> gives one scene its own colours and fonts. -> (source without the tag, theme or None)"""
+    found = re.findall(r"""<theme\s+name=["']([a-z0-9-]+)["']""", source)
+    try:
+        theme = templates.colours(project, found[-1]) if found else None
+    except (templates.TemplateError, themes.ThemeError) as e:
+        raise AssembleError(f"{where}: {e}")
+    return re.sub(r"<theme\b[^>]*>(?:\s*</theme>)?\s*", "", source), theme
+
+
+def backdrop(page, sid, theme, look):
+    """A scene with a theme of its own also has that background: its colour, and its pattern if there is one"""
+    page = page.replace("#root {", "#root { background: var(--background);", 1)
+    # HyperFrames only brings fonts whose names it can read: of a variable it knows the value of the whole video, not that of one scene
+    page = page.replace("font-family: var(--font)", f"font-family: '{theme['font']}', sans-serif").replace("font-family: var(--font-code)", f"font-family: '{theme['font_code']}', monospace")
+    if theme.get("pattern", "plain") == "plain":
+        return page
+    code = fill((KIT / "patterns.js").read_text(encoding="utf-8"), {**look, "PATTERN": theme["pattern"], "INK": rgb(theme["colors"]["text"]), "STRENGTH": theme.get("pattern_strength", 0.15)}).replace("background-grid", f"{sid}-backdrop")
+    page = re.sub(r'(<div id="root"[^>]*>)', lambda m: f'{m[1]}\n    <canvas id="{sid}-backdrop" width="{look["W"]}" height="{look["H"]}" style="position: absolute; left: 0; top: 0"></canvas>', page, count=1)
+    return page.replace("      window.__timelines = ", f"      {{\n{code.rstrip()}\n      const now = {{ t: 0 }}; tl.fromTo(now, {{ t: 0 }}, {{ t: DUR, duration: DUR, ease: 'none', onUpdate: () => draw(now.t) }}, 0); draw(0);\n      }}\n      window.__timelines = ", 1)
 
 
 def split_scene(source, where):
@@ -301,6 +327,7 @@ def read(project, force_script=False):
             s["write"], source = True, skeleton(blank, s["id"], s["words"])
         s["source"] = source
         source, s["libs"] = libraries(parts(project, s["id"], source, where), where)
+        source, s["theme"] = dress(source, project, where)
         s["css"], body, s["full"], s["script"] = split_scene(source, where)
         if s["full"] and not kind["full"]:
             raise AssembleError(f"{where}: type {kind['name']} has no <full>")
@@ -356,10 +383,13 @@ def build(project, force_script=False):
         box = shape["subtitle-only"] if not body and "subtitle-only" in shape else shape["subtitle"]
         box = {**box, "size": round(box["size"] * zoom)}
         blocks = [b for x in s["sentences"] for b in x["blocks"]]
+        own = {"THEME": themes.css(s["theme"]), "COLORS": themes.js(s["theme"])} if s["theme"] else {}
         pages[sid] = fill(tpl["scene"], {
-            **look, **formats.slots("subtitle", box), "FULL": full, "ID": sid, "CSS": s["css"], "BODY": body, "SCRIPT": models(s["models"], items, where, notes, project) + speech(s, r["loud"]) + s["script"], "SUBTITLES": subtitles(sid, blocks, box), "DUR": s["dur"],
+            **look, **own, **formats.slots("subtitle", box), "FULL": full, "ID": sid, "CSS": s["css"], "BODY": body, "SCRIPT": models(s["models"], items, where, notes, project) + speech(s, r["loud"]) + s["script"], "SUBTITLES": subtitles(sid, blocks, box), "DUR": s["dur"], "FIRST": js(s is scenes[0]),
             "WORDS": js([[key(w["w"]), w["t0"], w["t1"]] for w in s["words"]]),
             "BLOCKS": js([[b[0]["t0"], b[-1]["t1"]] for b in blocks])})
+        if s["theme"]:
+            pages[sid] = backdrop(pages[sid], sid, s["theme"], look)
         for name, t, volume in s["sfx"]:
             item = items.get(("sfx", name))
             if item and item["ready"]: clips.append((round(s["start"] + t, 3), item["file"], volume))

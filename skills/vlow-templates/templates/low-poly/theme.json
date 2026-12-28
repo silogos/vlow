@@ -1,0 +1,28 @@
+{
+  "about": "Mountains in the morning.",
+  "format": "vertical",
+  "font": "Outfit",
+  "font_code": "JetBrains Mono",
+  "radius": 28,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#E8F1F5",
+    "card": "#F6F9FB",
+    "tile": "#DCE5EA",
+    "code": "#D8E1E6",
+    "line": "#BCC6CC",
+    "text": "#1E2F3B",
+    "text-2": "#465660",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#D9541E",
+    "accent-1-text": "#994728",
+    "accent-1-background": "#E6DDD9",
+    "accent-2": "#1F7A78",
+    "accent-2-text": "#1F6A6B",
+    "accent-2-background": "#CEE2E5"
+  }
+}

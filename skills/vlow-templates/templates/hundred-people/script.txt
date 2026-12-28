@@ -1,0 +1,7 @@
+// Source: 10.6% of people are left-handed (range 9.3 to 18.1% by definition), Papadatou-Pastou and others 2020, "Human handedness: A meta-analysis", Psychological Bulletin
+# all
+Take|*a hundred people.*
+# some
+About _ten_|are left-handed.
+# you
+Are *you*|one of them?

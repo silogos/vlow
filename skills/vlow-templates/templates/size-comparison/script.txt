@@ -1,0 +1,5 @@
+// Sources: a blue whale reaches about 30 m, guinnessworldrecords.com and discovermagazine.com; 12 m is a common length for a city bus. One metre is 300 px in the scene.
+# sizes
+You are|*this tall.*|A city bus:|_twelve metres._|A blue whale:|*about thirty.*
+# small
+Suddenly|_you look small._

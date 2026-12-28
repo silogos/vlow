@@ -1,0 +1,9 @@
+<part name="cast">
+<sfx name="whoosh" at="at('fly')">
+<script>
+  animate((t) => {
+    sky('sky', 'white'); [0, 1, 2].forEach((i) => thing('cloud', [1350 - ((t * 700 + i * 520) % 1650), 700 + i * 190], 1.1)); [0, 1, 2, 3, 4].forEach((i) => thing('building', [1300 - ((t * 520 + i * 320) % 1600), 1760], 1.15, { floors: 3 + (i % 3), color: i % 2 ? 'purple' : 'blue' }));
+    for (let i = 0; i < 9; i++) object([1200 - ((t * 2300 + i * 431) % 1500), 760 + i * 75], 1, 1, () => mark([[0, 0], [170, 0]], 9, 'white'));
+    hero.at = [430, 1600 + 20 * sin(t * 5)]; hero.size = 1.15; hero.act(t, [[0, 'fly right']]); boom('WOOSH', 800, 1330, linear(t, at('across'), 0.3));
+  });
+</script>

@@ -1,0 +1,14 @@
+<style>
+  .@-row { position: absolute; left: 60px; width: 960px; height: 160px; border-radius: 26px; background: var(--card); overflow: hidden; }
+  .@-row b { position: absolute; left: 0; top: 0; width: 170px; height: 160px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 104px; color: #1B1B22; }
+</style>
+<script>
+  ['#FF7B7B', '#FFB65C', '#FFE066', '#8FE388'].forEach((c, i) => { const el = document.createElement('div'); el.className = '@-row'; el.style.top = 566 + i * 172 + 'px'; el.innerHTML = '<b style="background: ' + c + '">' + 'SABC'[i] + '</b>'; $('#@-picture').append(el); });
+</script>
+<part name="look-sticker">
+<script>
+  /* shown big at second t0, then put into its row (0 is S) at place `n` at second t1 */
+  const SLOT = (row, n) => [340 + n * 170, 700 + row * 172];
+  const ranked = (t, name, size, row, n, t0, t1) => { const m = smooth(t, t1, 0.35), k = linear(t, t0, 0.3); if (k) thing(name, mix([610, 1150], SLOT(row, n), m), mix(size * 2.2, size * 0.62, m), { k, turn: 10 * sin(t * 6) * (1 - m) }); };
+  document.querySelector('#@-picture').append(page); page.style.zIndex = 2;
+</script>

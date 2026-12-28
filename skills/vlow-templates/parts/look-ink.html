@@ -1,0 +1,33 @@
+<!-- Black ink: the dark pictures of look-horror drawn with a pen. Light becomes paper, half shadow becomes hatching, night becomes solid black. One colour is left, red, for what red() draws. All commands of look-horror and portrait.html work here too. -->
+<part name="look-horror">
+<script>
+  const tones = canvas2(1080, 1920), halo = canvas2(270, 480), onTones = tones.getContext('2d'), PAPER = '#EFE8DA', BLACK = '#0B0A0B';
+  /* the pen: how dark a spot must be before this pixel turns black. One set of lines for half shadow, a second across it for deep shadow, both a little shaky */
+  const pen = (() => {
+    const c = canvas2(1080, 1920), g = c.getContext('2d'), d = g.createImageData(1080, 1920), wave = (v) => abs(((v % 1) + 1) % 1 * 2 - 1);
+    for (let y = 0; y < 1920; y++) for (let x = 0; x < 1080; x++) {
+      const s = 2.2 * sin(x * 0.013 + y * 0.004) + 1.6 * sin(y * 0.021 - x * 0.007) + 0.8 * sin(x * 0.09 + y * 0.05), a = wave((x * 0.52 + y * 0.85 + s) / 9.5), b = wave((x * 0.88 - y * 0.47 + s) / 10.5), rough = 0.06 * sin(x * 0.7 + y * 1.3) * sin(x * 0.31 - y * 0.17);
+      const v = 255 * (1 - clamp(Math.max(0.15 + 0.61 * a, 0.14 + 0.3 * b) + rough)), i = (y * 1080 + x) * 4; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255;
+    }
+    g.putImageData(d, 0, 0); return c;
+  })();
+  /* what is drawn inside red() stays red: red(() => thing('balloon', [300, 700], 0.6)). A few things at most, it is the only colour */
+  Object.assign(look, { tone: 2.3, line: 6, behind: [12, 11, 12] }); const darkEnd = look.end, darkBegin = look.begin;
+  look.begin = (t) => { look.reds = []; darkBegin(t); };
+  look.end = (t) => {
+    darkEnd(t); const g = onTones, h = halo.getContext('2d'); ink.save(); ink.setTransform(1, 0, 0, 1, 0, 0);
+    /* grey, brighter, and with stronger edges: every spot is compared with the blur around it */
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = `grayscale(1) brightness(${look.tone})`; g.drawImage(ink.canvas, 0, 0, 1080, 1920); g.filter = 'none';
+    h.filter = 'blur(4px)'; h.drawImage(tones, 0, 0, 270, 480); h.filter = 'invert(1)'; h.globalCompositeOperation = 'copy'; h.drawImage(halo, 0, 0); h.globalCompositeOperation = 'source-over'; h.filter = 'none';
+    ink.globalCompositeOperation = 'source-over'; ink.globalAlpha = 1; ink.drawImage(tones, 0, 0); ink.globalAlpha = 0.5; ink.drawImage(halo, 0, 0, 1080, 1920); ink.globalAlpha = 1;
+    g.globalCompositeOperation = 'hard-light'; g.filter = 'contrast(1.9)'; g.drawImage(ink.canvas, 0, 0, 1080, 1920); g.filter = 'none';
+    /* the pen decides: half picture, half lines, and everything above the middle is paper */
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.5; g.drawImage(pen, 0, 0); g.globalAlpha = 1;
+    ink.filter = 'contrast(9)'; ink.drawImage(tones, 0, 0); ink.filter = 'none'; ink.globalCompositeOperation = 'multiply'; ink.fillStyle = PAPER; ink.fillRect(0, 0, 1080, 1920); ink.globalCompositeOperation = 'lighten'; ink.fillStyle = BLACK; ink.fillRect(0, 0, 1080, 1920); ink.restore();
+    /* red comes last: its own sheet, two tones of red and a black line around */
+    if (look.reds.length) {
+      const out = ink; g.clearRect(0, 0, 1080, 1920); ink = g; look.reds.forEach((f) => f()); ink = out; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(214,40,34,0.86)'; g.fillRect(0, 0, 1080, 1920); g.restore();
+      ink.save(); ink.setTransform(1, 0, 0, 1, 0, 0); ink.filter = [[3, 0], [-3, 0], [0, 3], [0, -3]].map(([x, y]) => `drop-shadow(${x}px ${y}px 0 ${BLACK})`).join(' '); ink.drawImage(tones, 0, 0); ink.restore();
+    }
+  };
+</script>

@@ -1,0 +1,7 @@
+// Big feelings, short sentences, and a small truth at the end.
+# late
+She woke up|*at eight.*
+# run
+She ran|*like the wind.*
+# sunday
+It was|_Sunday._

@@ -1,0 +1,28 @@
+{
+  "about": "Morning paper and a red sun.",
+  "format": "vertical",
+  "font": "Playfair Display",
+  "font_code": "JetBrains Mono",
+  "radius": 10,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#F8EFE0",
+    "card": "#FDFAF6",
+    "tile": "#F2F0EC",
+    "code": "#EDEBE9",
+    "line": "#C8C4BB",
+    "text": "#1E2A38",
+    "text-2": "#545B62",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#C8361D",
+    "accent-1-text": "#B6311A",
+    "accent-1-background": "#F6DFD8",
+    "accent-2": "#8A5A18",
+    "accent-2-text": "#8A5A18",
+    "accent-2-background": "#EDE4D7"
+  }
+}

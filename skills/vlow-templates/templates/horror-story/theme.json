@@ -1,0 +1,28 @@
+{
+  "about": "Cream and gold letters in a dark room.",
+  "format": "vertical",
+  "font": "Playfair Display",
+  "font_code": "JetBrains Mono",
+  "radius": 8,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#080605",
+    "card": "#1C1713",
+    "tile": "#241E19",
+    "code": "#2A231D",
+    "line": "#3A3129",
+    "text": "#F4E9D4",
+    "text-2": "#BFB29B",
+    "on-accent-1": "#14100B",
+    "on-accent-2": "#14100B",
+    "accent-1": "#F2BF5E",
+    "accent-1-text": "#F2BF5E",
+    "accent-1-background": "#3B2E19",
+    "accent-2": "#E5806A",
+    "accent-2-text": "#E5806A",
+    "accent-2-background": "#3B211B"
+  }
+}

@@ -1,0 +1,7 @@
+<part name="timer">
+<part name="hidden">
+<style>#guess-timer { top: 1052px; }</style>
+<sfx name="tap" at="end('is') + 0.4"><sfx name="tap" at="end('is') + 1.4"><sfx name="tap" at="end('is') + 2.4">
+<script>
+  countdown(end('is') + 0.4, 3); animate((t) => { size = [180, 150, 120, 96, 80, 68][Math.min(5, Math.floor(6 * t / DUR))]; secret(t); });
+</script>

@@ -1,0 +1,28 @@
+{
+  "about": "Drawing paper and wax crayons.",
+  "format": "vertical",
+  "font": "Nunito",
+  "font_code": "JetBrains Mono",
+  "radius": 24,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFFAEC",
+    "card": "#FFFEF9",
+    "tile": "#F5F3EE",
+    "code": "#F1EFEA",
+    "line": "#D4CCBF",
+    "text": "#3B2A1E",
+    "text-2": "#6C5E52",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#C2410C",
+    "accent-1-text": "#B63D0B",
+    "accent-1-background": "#F6E4D8",
+    "accent-2": "#1D6FB8",
+    "accent-2-text": "#1B68AD",
+    "accent-2-background": "#DFEAF0"
+  }
+}

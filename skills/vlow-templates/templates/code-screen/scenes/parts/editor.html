@@ -1,0 +1,13 @@
+<style>
+  #@-editor { position: absolute; left: 60px; top: 566px; width: 960px; height: 290px; border-radius: 32px; background: var(--card); border: 3px solid var(--line); overflow: hidden; } #@-editor em, #@-terminal em { position: absolute; left: 0; top: 0; width: 954px; height: 76px; background: var(--tile); font-style: normal; font-weight: 700; font-size: 40px; line-height: 74px; text-align: center; color: var(--text-2); }
+  #@-editor em i { position: absolute; top: 25px; width: 26px; height: 26px; border-radius: 50%; }
+  .@-code { position: absolute; left: 64px; font-family: var(--font-code); font-weight: 700; font-size: 56px; line-height: 1; white-space: pre; } .@-code b { color: var(--accent-1-text); font-weight: 700; } .@-code u { color: var(--accent-2-text); text-decoration: none; }
+  #@-terminal { position: absolute; left: 60px; top: 880px; width: 960px; height: 372px; border-radius: 32px; background: var(--code); border: 3px solid var(--line); overflow: hidden; }
+</style>
+<div id="@-editor"><em><i style="left: 34px; background: #FF5F57"></i><i style="left: 74px; background: #FEBC2E"></i><i style="left: 114px; background: #28C840"></i>hello.py</em>
+  <div class="@-code" id="@-c1" style="top: 104px"><b>for</b> i <b>in</b> range(3):</div><div class="@-code" id="@-c2" style="top: 192px">    print(<u>"hello"</u>)</div></div>
+<div id="@-terminal"><em>terminal</em>
+  <div class="@-code" id="@-t0" style="top: 98px">$ python hello.py</div><div class="@-code" id="@-t1" style="top: 167px"><u>hello</u></div><div class="@-code" id="@-t2" style="top: 233px"><u>hello</u></div><div class="@-code" id="@-t3" style="top: 299px"><u>hello</u></div></div>
+<script>
+  const typeLine = (sel, letters, t0, t1) => tl.fromTo(sel, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: t1 - t0, ease: `steps(${letters})` }, t0);
+</script>

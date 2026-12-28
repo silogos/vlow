@@ -1,0 +1,7 @@
+// Like the start of a game. Swap the box for the problem of your topic.
+# start
+Press|*start.*
+# jump
+Jump|_over the box._
+# coin
+Get|*the coin.*

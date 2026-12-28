@@ -1,0 +1,28 @@
+{
+  "about": "A museum with red walls.",
+  "format": "vertical",
+  "font": "Playfair Display",
+  "font_code": "JetBrains Mono",
+  "radius": 28,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#2A1614",
+    "card": "#3F2D2C",
+    "tile": "#45332F",
+    "code": "#493734",
+    "line": "#584742",
+    "text": "#FBF3E6",
+    "text-2": "#D1C7BC",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#E0A63C",
+    "accent-1-text": "#E0A63C",
+    "accent-1-background": "#422919",
+    "accent-2": "#E9C9B0",
+    "accent-2-text": "#E9C9B0",
+    "accent-2-background": "#432D28"
+  }
+}

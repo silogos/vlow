@@ -1,0 +1,5 @@
+<part name="desktop">
+<sfx name="ding" at="at('one')">
+<script>
+  popup(160, 780, 'Update', 'Update now?', ['Yes', 'No'], at('one') - 0.05); tl.fromTo('#ask-cursor', { x: 300, y: 1600 }, { x: 760, y: 1130, duration: 0.6, ease: 'power2.inOut' }, at('question') - 0.1);
+</script>

@@ -1,0 +1,13 @@
+<style>
+  #@-gap { position: absolute; left: 0; top: 1130px; width: 1080px; height: 24px; background: var(--background); z-index: 2; } #@-head { position: absolute; left: 0; top: 0; width: 1080px; height: 520px; background: var(--background); z-index: 2; }
+</style>
+<part name="look-flat">
+<div id="@-gap"></div><div id="@-head"></div>
+<script>
+  /* one picture whose ground is at y. other: true draws the changed one */
+  const garden = (t, y, other) => {
+    ink.save(); ink.beginPath(); ink.rect(0, y - 460, 1080, 620); ink.clip(); object([540, y - 460], 1, 1, () => rect(-540, 0, 1080, 700, 'sky')); ground(y, 'grass');
+    thing('sun', [120, y - 350], 0.42); thing('cloud', [430, y - 370], 0.5); thing('tree', [850, y + 20], 0.72); thing('house', [480, y + 20], 0.78); if (other) object([571, y - 262], 0.78, 1, () => shape([[-36, -76], [36, -76], [36, 38], [-36, -20]], 'sky', { plain: true, soft: false }));
+    thing('fence', [190, y + 60], 0.55); if (!other) thing('bird', [850, y - 310], 0.5); thing('cat', [700, y + 120], 0.62, { color: other ? 'gray' : 'orange' }); thing('flower', [930, y + 120], 0.55); thing('flower', [330, y + 120], 0.55, { color: 'yellow' }); ink.restore();
+  };
+</script>

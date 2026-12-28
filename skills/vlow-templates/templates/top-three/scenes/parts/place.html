@@ -1,0 +1,10 @@
+<style>
+  #@-number { position: absolute; left: 70px; top: 590px; width: 940px; text-align: left; font-weight: 900; font-size: 640px; line-height: 0.95; letter-spacing: -0.05em; color: color-mix(in srgb, var(--accent-2) 62%, var(--background)); }
+  #@-drawing { z-index: 2; }
+</style>
+<div id="@-number"></div>
+<part name="look-sticker">
+<script>
+  /* the place behind the picture. The picture is drawn in the scene */
+  const rank = (n) => { $('#@-number').textContent = n; tl.fromTo('#@-number', { scale: 1.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'power4.out' }, 0); };
+</script>

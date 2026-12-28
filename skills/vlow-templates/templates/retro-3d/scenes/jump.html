@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="pop" at="at('over')">
+<script>
+  animate((t) => { orbit(-28, 3); level(t); const u = clamp((t - at('over') + 0.15) / 0.7); thing('box', [900 - 620 * linear(t, 0, at('over') + 0.9), 1560], 0.85); hero.at = [420, 1550]; hero.act(t, [[0, 'run'], [at('over') - 0.1, 'fly'], [at('over') + 0.55, 'run']]); hero.o.position.z += 1.5 * 4 * u * (1 - u); bar3(0); });
+</script>

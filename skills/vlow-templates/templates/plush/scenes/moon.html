@@ -1,0 +1,4 @@
+<part name="cast">
+<script>
+  animate((t) => { orbit(-5 + 2 * t); night(t); thing('moon', [680, 850 + 10 * sin(t * 1.4)], 1.6, { turn: 4 * sin(t) }); thing('house', [330, 1420], 0.95); thing('tree', [860, 1450], 0.8); });
+</script>

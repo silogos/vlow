@@ -1,0 +1,7 @@
+// Two questions are enough for a short video. Every path should end somewhere.
+# need
+Do you|*need it?*
+# want
+No? But do you|_want it?_
+# wait
+Then wait|*one week.*|And ask again.

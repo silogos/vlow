@@ -1,0 +1,5 @@
+<part name="bars">
+<sfx name="chime" at="at('first')">
+<script>
+  race(5, 5, 0, 0.1); tl.fromTo(bars[3].children[1], { filter: 'brightness(1)' }, { filter: 'brightness(1.25)', duration: 0.2, yoyo: true, repeat: 5 }, at('first')); bars.slice(0, 3).forEach((el) => tl.to(el, { opacity: 0.3, duration: 0.3 }, at('first')));
+</script>

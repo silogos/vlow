@@ -1,0 +1,8 @@
+<part name="answers">
+<part name="timer">
+<style>#question-timer { top: 1044px; }</style>
+<sfx name="tap" at="end('biggest') + 0.4"><sfx name="tap" at="end('biggest') + 1.4"><sfx name="tap" at="end('biggest') + 2.4">
+<script>
+  rows.forEach((el, i) => tl.fromTo(el, { opacity: 0, x: i % 2 ? 120 : -120 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out' }, 0.3 + i * 0.16));
+  countdown(end('biggest') + 0.4, 3);
+</script>

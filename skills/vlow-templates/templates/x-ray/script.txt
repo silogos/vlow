@@ -1,0 +1,7 @@
+// Sources: a hand has 27 bones and an adult 206, livescience.com/44137-skeletal-system-surprising-facts.html. Babies are born with more, which join later, healthline.com/health/how-many-bones-does-a-baby-have
+# hand
+One hand|has *27 bones.*
+# body
+You have|about _206._
+# baby
+And a baby|*has even more.*

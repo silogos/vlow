@@ -1,0 +1,6 @@
+<part name="table">
+<sfx name="tap" at="at('Three') + 0.05"><sfx name="tap" at="at('photos') + 0.05">
+<style>.first-print b { opacity: 0; }</style>
+<script>
+  [['road', 270, 640, 7], ['rain', 210, 610, -5], ['sea', 240, 580, 2]].forEach(([p, x, y, a], i) => { const el = photo(p, '', x, y, a, 0.4 + i * (at('photos') - 0.3) / 2); el.innerHTML = '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#E9E1D2"/><path d="M50 30 L62 50 H74 L50 74 L26 50 H38Z" fill="#CFC3AE"/></svg>'; });
+</script>

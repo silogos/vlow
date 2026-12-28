@@ -1,0 +1,28 @@
+{
+  "about": "Light cards on a soft page.",
+  "format": "vertical",
+  "font": "Nunito",
+  "font_code": "JetBrains Mono",
+  "radius": 40,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#ECEBFF",
+    "card": "#F9F9FF",
+    "tile": "#EEEEF6",
+    "code": "#EAEAF2",
+    "line": "#C0BDD7",
+    "text": "#231C4A",
+    "text-2": "#555077",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#5B3FE0",
+    "accent-1-text": "#5B3FE0",
+    "accent-1-background": "#E3DFFB",
+    "accent-2": "#B4361B",
+    "accent-2-text": "#B4361B",
+    "accent-2-background": "#EFDEDF"
+  }
+}

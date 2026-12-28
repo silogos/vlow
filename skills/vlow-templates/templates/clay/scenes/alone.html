@@ -1,0 +1,4 @@
+<part name="cast">
+<script>
+  animate((t) => { hill(t); thing('rock', [860, 1500], 0.9); robot(t, 480); thing('drop', [640, 1120 + 200 * linear(t, at('no'), 0.7)], 0.35, { k: t > at('no') && t < at('no') + 0.7 ? 1 : 0 }); });
+</script>

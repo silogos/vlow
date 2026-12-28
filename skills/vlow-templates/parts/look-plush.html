@@ -1,0 +1,14 @@
+<!-- Plush: soft toys with short fur, button eyes and stitches, on a felt ground. -->
+<part name="solid">
+<part name="surface">
+<script>
+  Object.assign(STYLE, {
+    name: 'plush', melt: true, cell: 0.055, blend: 0.05, grow: 0.02, eyes: 'bead', out: 0.1, rough: 0.05, whiskers: false,
+    stuff: (name, hex) => { const m = new THREE.MeshPhysicalMaterial({ color: hex, roughness: 1, sheen: 1, sheenRoughness: 0.7, sheenColor: new THREE.Color(hex).lerp(new THREE.Color('#fff'), 0.3) }); return ['black', 'nose', 'metal', 'glass', 'photon'].includes(name) ? m : surface(m, 'cloth', { bump: 0.02 }); },
+    floor: (name, hex) => surface(new THREE.MeshStandardMaterial({ color: hex, roughness: 1 }), 'plaster', { size: 0.35, bump: 0.05, world: true }),
+    wear: (o, name) => { if (['black', 'nose', 'metal', 'glass', 'photon', 'white'].includes(name) && name !== 'white') return; o.geometry.computeBoundingSphere(); const big = o.geometry.boundingSphere.radius; if (big < 0.09) return; fur(o, { length: Math.min(0.055, big * 0.16) * (big > 1.6 ? 1.6 : 1), density: big > 1.6 ? 34 : 52, layers: 12, thick: 1.35, comb: [0.2, 0, -0.5], bend: 0.35, color: new THREE.Color(hexOf(name)) }); },
+    light: (dark) => mood({ ambient: dark ? 0.35 : 0.4, sun: dark ? 2.1 : 2.8, tint: '#fff0dc' }),
+  });
+  setup({ direction: [46, 0, 40], range: 8 }); reflections(0.3);
+  photo({ samples: 8, sky: 0.95, opening: 0.05, focus: () => focus3 || MIDDLE, softness: 6, contrast: 0.18, saturation: 1.08, exposure: 1.08, vignette: 0.2 });
+</script>

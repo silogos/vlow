@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="wrong" at="at('not')" volume="0.6">
+<script>
+  animate((t) => { const bad = t > at('not'); screen(bad ? 'NO' : '...', bad ? 'red' : 'white'); coder.act(t, [[0, 'point right'], [at('not'), 'angry']]); });
+</script>

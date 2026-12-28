@@ -1,0 +1,12 @@
+<part name="look">
+<style>
+  /* the words stand low and small, like the subtitles of a film. Not lower than 1246: below that the apps put their own texts, and right of 888 their buttons */
+  #@-subtitle { left: 192px; width: 696px; top: 1050px; height: 196px; } #@-subtitle .kb { font-size: 70px; line-height: 1.22; letter-spacing: 0; -webkit-text-stroke: 0; }
+</style>
+<script>
+  const her = new Portrait({ size: 0.98, cut: 'long', shirt: 'blue', cloth: 'dots' });
+  /* a broom from the hand to the floor */
+  const broom = (top, foot, k = 1) => object([0, 0], 1, k > 0 ? 1 : 0, () => { const p = mix(top, foot, 0.8); bar([mix(top, foot, -0.25), p], 13, 'wood'); shape([[p[0] - 16, p[1]], [p[0] + 16, p[1]], [foot[0] + 62, foot[1] + 16], [foot[0] - 62, foot[1] + 16]], 'sand'); for (let i = -2; i < 3; i++) mark([[p[0] + i * 6, p[1] + 14], [foot[0] + i * 24, foot[1] + 10]], 4, 'brown'); });
+  /* small spaced letters, drawn after the dark */
+  const small = (text, y) => { look.note = [text, y]; }; const lastEnd = look.end; look.end = (t) => { lastEnd(t); if (!look.note) return; const [text, y] = look.note; ink.save(); ink.font = `800 36px ${FONT}`; ink.textAlign = 'center'; ink.textBaseline = 'middle'; if ('letterSpacing' in ink) ink.letterSpacing = '7px'; ink.fillStyle = color(C.text2 || '#BFB29B'); ink.fillText(text, 540, y); ink.restore(); };
+</script>

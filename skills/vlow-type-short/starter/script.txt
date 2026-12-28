@@ -1,0 +1,7 @@
+// One picture per sentence. *word* and _word_ are the two highlight colours. The | mark splits the subtitle.
+
+# opening
+Say one thing|*nobody expects.*
+
+# reason
+Then show|_why it is true._

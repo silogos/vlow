@@ -1,0 +1,19 @@
+<style>
+  /* the whole machine, smaller, so that the last line of the paper ends above the texts of the apps */
+  #@-machine { position: absolute; inset: 0; transform: scale(0.76); transform-origin: 540px 560px; } #@-body { position: absolute; left: 150px; top: 1500px; width: 780px; height: 620px; border-radius: 0 0 60px 60px; background: #353B47; } #@-body i { position: absolute; left: 60px; top: 90px; width: 660px; height: 14px; border-radius: 7px; background: #22262F; box-shadow: 0 44px #22262F, 0 88px #22262F; } #@-body b { position: absolute; right: 60px; bottom: 70px; width: 54px; height: 54px; border-radius: 50%; background: var(--accent-1); }
+  #@-slot { position: absolute; left: 130px; top: 1440px; width: 820px; height: 90px; border-radius: 30px; background: #22262F; z-index: 3; }
+  #@-window { position: absolute; left: 180px; top: 560px; width: 720px; height: 900px; overflow: hidden; z-index: 2; }
+  #@-paper { position: absolute; left: 0; top: 0; width: 720px; height: 1060px; background: #FFFFFF; color: #1D2129; font-family: var(--font-code); clip-path: polygon(0 2%, 5% 0, 10% 2%, 15% 0, 20% 2%, 25% 0, 30% 2%, 35% 0, 40% 2%, 45% 0, 50% 2%, 55% 0, 60% 2%, 65% 0, 70% 2%, 75% 0, 80% 2%, 85% 0, 90% 2%, 95% 0, 100% 2%, 100% 100%, 0 100%); }
+  #@-paper div { position: absolute; left: 50px; width: 620px; height: 70px; display: flex; justify-content: space-between; font-weight: 700; font-size: 62px; line-height: 70px; } #@-paper hr { position: absolute; left: 50px; width: 620px; margin: 0; border: 0; border-top: 6px dashed #A9AFBC; }
+</style>
+<div id="@-machine" data-layout-allow-overflow><div id="@-body" data-layout-allow-overflow><i></i><b></b></div><div id="@-slot"></div>
+<div id="@-window"><div id="@-paper" data-layout-allow-overflow>
+  <div style="top: 50px; justify-content: center; font-size: 66px">PARTY</div><div style="top: 125px; justify-content: center; font-size: 54px; color: #6B7280">sample prices</div><hr style="top: 230px">
+  <div style="top: 270px"><span>Cake</span><span>20</span></div><div style="top: 370px"><span>Drinks</span><span>15</span></div><div style="top: 470px"><span>Balloons</span><span>5</span></div><div style="top: 570px"><span>Friends</span><span id="@-free">0</span></div>
+  <hr style="top: 680px"><div style="top: 720px; height: 110px; font-size: 90px; line-height: 110px"><span>Total</span><span>40</span></div>
+  <svg style="position: absolute; left: 110px; top: 870px" width="500" height="110" viewBox="0 0 500 110"><path d="M6 0V110M22 0V110M34 0V110M60 0V110M74 0V110M96 0V110M104 0V110M132 0V110M150 0V110M160 0V110M190 0V110M204 0V110M212 0V110M240 0V110M262 0V110M272 0V110M300 0V110M310 0V110M334 0V110M352 0V110M362 0V110M390 0V110M404 0V110M430 0V110M440 0V110M466 0V110M480 0V110M494 0V110" stroke="#1D2129" stroke-width="7"/></svg>
+</div></div></div>
+<script>
+  /* the paper comes up out of the slot in steps: [[second, how much of it is out, in pixels], ...] */
+  const print = (list) => { tl.set('#@-paper', { y: 900 - list[0][1] }, 0); list.slice(1).forEach(([t, out]) => tl.to('#@-paper', { y: 900 - out, duration: 0.22, ease: 'steps(5)' }, t)); };
+</script>

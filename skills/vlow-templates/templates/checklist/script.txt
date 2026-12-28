@@ -1,0 +1,7 @@
+// The last line is the point: the one thing people forget.
+# title
+Before you|*leave:*
+# list
+Keys,|phone,|*wallet.*
+# stove
+And the stove?|_Off?_

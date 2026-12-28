@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="chime" at="at('friday')">
+<script>
+  animate((t) => { orbit(-16 + 8 * t, -4, 0.06); hall(); show3(friday, 'dance', 0.62, [0, 0], 'FRIDAY'); [-1, 1].forEach((i) => put('star', [i * 1.35, 0.4, 2.7 + 0.1 * sin(t * 2 + i)], 0.8, { k: linear(t, at('friday') + 0.1 * i, 0.5), face: 60 * t })); });
+</script>

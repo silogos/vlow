@@ -1,0 +1,24 @@
+<template>
+  <style>
+    #root { %%THEME%% position: absolute; inset: 0; background: var(--background); overflow: hidden; font-family: var(--font); color: var(--text); }
+    #background-grid { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    /* this type shows no title: the picture fills the screen */
+    #background-title { display: none; }
+  </style>
+  <div id="root" data-composition-id="background" data-width="%%W%%" data-height="%%H%%">
+    <canvas id="background-grid" width="%%W%%" height="%%H%%"></canvas>
+    %%TITLE%%
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true }), DUR = %%DUR%%;
+%%PATTERN_CODE%%
+      const clock = { t: 0 };
+      tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: 'none', onUpdate: () => draw(clock.t) }, 0);
+      draw(0);
+      %%TITLE_JS%%
+      window.__timelines = window.__timelines || {};
+      window.__timelines['background'] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,11 @@
+<part name="cast">
+<sfx name="boing" at="at('wake')">
+<script>
+  const lying = new Actor({ at: [890, 1300], size: 0.8, shirt: 'red' });
+  animate((t) => {
+    const up = t > at('wake'); sky(up ? '#2F62D9' : '#20285A'); ground(1400, '#B0663A'); ground(1560, '#7A4325');
+    thing('window', [250, 1080], 0.9, { color: up ? 'sky' : 'night' }); thing('clock', [820, 900], 0.9, { turns: 7, turn: up ? 0 : 9 * sin(t * 50) }); thing('bed', [600, 1430], 0.95);
+    if (up) { hero.at = [600, 1400]; hero.act(t, [[0, 'stand'], [at('wake'), 'jump']]); } else lying.act(t, [[0, 'sleep left']]);
+    score(3, up ? 10 : 0);
+  });
+</script>

@@ -1,0 +1,6 @@
+// The messages are the script: each block below is one bubble, in the order of the scene file. Keep every message short.
+# chat
+Are you *home?*|Yes. Why?|Who is in|_the kitchen?_|Nobody.|Then who|*is cooking?*
+(pause 0.6)
+# photo
+Oh.|It is *the cat.*

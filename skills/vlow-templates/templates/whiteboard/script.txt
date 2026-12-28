@@ -1,0 +1,9 @@
+// Every picture is drawn while its sentence is spoken, so give each one a second or two.
+# first
+You get paid.|*Save first.*
+# rest
+Then spend|_what is left._
+# grow
+Small steps|*grow.*
+(pause 0.4)
+And growing|takes _time._

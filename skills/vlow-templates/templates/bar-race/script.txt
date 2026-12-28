@@ -1,0 +1,6 @@
+// The numbers are invented and say so on screen. Put your own in scenes/parts/bars.html, name the source, and take the label away.
+# race
+Four teams.|One year.|_Watch the last one._
+(pause 2.4)
+# end
+A slow start,|*and first place.*

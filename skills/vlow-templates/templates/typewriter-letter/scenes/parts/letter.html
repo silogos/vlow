@@ -1,0 +1,12 @@
+<style>
+  #@-subtitle { display: none; }
+  #@-desk { position: absolute; inset: 0; background: var(--background); } #@-sheet { position: absolute; left: 80px; top: 260px; width: 920px; height: 1160px; background: #F7F0DF; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); } #@-roller { position: absolute; left: 0; top: 1340px; width: 1080px; height: 130px; background: linear-gradient(#0F1413, #38443F 45%, #0F1413); z-index: 2; } #@-machine { position: absolute; left: -40px; top: 1440px; width: 1160px; height: 560px; border-radius: 70px 70px 0 0; background: #B5473A; z-index: 3; } #@-machine i { position: absolute; top: 120px; width: 84px; height: 84px; border-radius: 50%; background: #F7F0DF; border: 10px solid #22302B; }
+  .@-typed { position: absolute; left: 80px; width: 800px; font-family: 'IBM Plex Mono'; font-weight: 700; font-size: 66px; line-height: 1; white-space: pre; color: #26211A; } .@-typed .@-red { color: #A8321F; }
+</style>
+<div id="@-desk"></div><div id="@-sheet" data-layout-allow-overflow></div><div id="@-roller"></div><div id="@-machine" data-layout-allow-overflow></div>
+<script>
+  $('#@-machine').innerHTML = Array.from({ length: 9 }, (_, i) => `<i style="left: ${95 + i * 112}px"></i>`).join('');
+  /* a line on the paper: shown sign by sign from t0 to t1, or there from the start when t0 is not given */
+  const typeOn = (words, y, t0, t1, red) => { const el = document.createElement('div'); el.className = '@-typed'; el.style.top = y + 'px'; el.innerHTML = [...words].map((c) => `<span${red ? ' class="@-red"' : ''}>${c}</span>`).join(''); $('#@-sheet').append(el); if (t0 !== undefined) [...el.children].forEach((c, i) => tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t0 + (t1 - t0) * i / words.length)); };
+  const keysMove = (t0, t1) => { const list = [...document.querySelectorAll('#@-machine i')]; for (let t = t0, n = 0; t < t1 - 0.1; t += 0.11, n++) tl.fromTo(list[(n * 5) % 9], { y: 0 }, { y: 14, duration: 0.05, yoyo: true, repeat: 1 }, t); };
+</script>

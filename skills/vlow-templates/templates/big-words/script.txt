@@ -1,0 +1,7 @@
+// Change only this file: size, colour and movement follow the words. One short thought per block.
+# start
+Stop|*scrolling.*
+# middle
+You had|_an idea_|this morning.|*Remember?*
+# last
+Go|*and do it.*

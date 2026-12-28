@@ -1,0 +1,7 @@
+// Sample date and place. Change them here and on the card in scenes/parts/card.html.
+# open
+You are|*invited.*
+# when
+Saturday,|_seven o'clock._
+# bring
+Bring|*yourself.*

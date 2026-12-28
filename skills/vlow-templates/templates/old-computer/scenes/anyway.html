@@ -1,0 +1,7 @@
+<part name="desktop">
+<style>#anyway-track { position: absolute; left: 160px; top: 1080px; width: 760px; height: 90px; background: #FFFFFF; border: 5px solid; border-color: #5F5F5F #FFFFFF #FFFFFF #5F5F5F; z-index: 3; overflow: hidden; } #anyway-fill { position: absolute; left: 6px; top: 6px; height: 68px; width: 738px; background: repeating-linear-gradient(90deg, #1B2C8F 0 42px, transparent 42px 52px); transform-origin: 0 0; } #anyway-screen { background: #14287A; } #anyway-bar, #anyway-cursor { display: none; } #anyway-label { position: absolute; left: 160px; top: 900px; width: 760px; font-weight: 700; font-size: 74px; line-height: 1.1; color: #FFFFFF; }</style>
+<sfx name="chime" at="at('anyway')">
+<div id="anyway-label">Updating ...<br><span id="anyway-percent">0</span></div><div id="anyway-track"><div id="anyway-fill"></div></div>
+<script>
+  tl.fromTo('#anyway-fill', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 1% 0 0)', duration: DUR - 0.6, ease: 'steps(14)' }, 0.1); count('#anyway-percent', 0, 99, 0.1, DUR - 0.5, (n) => Math.round(n) + '%');
+</script>

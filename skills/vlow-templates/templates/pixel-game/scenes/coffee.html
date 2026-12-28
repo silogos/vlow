@@ -1,0 +1,12 @@
+<part name="cast">
+<sfx name="ding" at="0.9" volume="0.7"><sfx name="ding" at="1.75" volume="0.7">
+<script>
+  /* the hero runs on the spot while the world goes by; a cup is taken when it reaches the hero */
+  const speed = 620, taken = [0.9, 1.75];
+  animate((t) => {
+    sky('#2F62D9'); [0, 1, 2].forEach((i) => thing('cloud', [1300 - ((t * 90 + i * 460) % 1500), 800 + i * 40], 0.8)); [0, 1, 2].forEach((i) => thing(i % 2 ? 'bush' : 'pine', [1300 - ((t * speed + i * 540) % 1620), 1400], 0.9));
+    ground(1400, '#4CAF50'); ground(1470, '#B0663A'); for (let i = 0; i < 6; i++) object([1200 - ((t * speed + i * 230) % 1380), 1600], 1, 1, () => rect(-40, -20, 80, 40, '#7A4325'));
+    taken.forEach((s) => { const x = 380 + (s - t) * speed; if (t < s) thing('cup', [x, 1050], 0.85); else object([400, 860 - 160 * (t - s)], 1, t - s < 0.6 ? 1 : 0, () => words('+10', 0, 0, 110, 'yellow')); });
+    hero.at = [330, 1400 - taken.reduce((n, s) => n + hop(t, s - 0.28, 0.56, 230), 0)]; hero.act(t, [[0, 'run right']]); score(3, 10 + 10 * taken.filter((s) => t >= s).length);
+  });
+</script>

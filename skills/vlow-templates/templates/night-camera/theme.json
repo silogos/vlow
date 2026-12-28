@@ -1,0 +1,28 @@
+{
+  "about": "Pale green letters on a night picture.",
+  "format": "vertical",
+  "font": "JetBrains Mono",
+  "font_code": "JetBrains Mono",
+  "radius": 2,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#070A08",
+    "card": "#141A16",
+    "tile": "#1B231E",
+    "code": "#212A24",
+    "line": "#2F3B33",
+    "text": "#E6F2E8",
+    "text-2": "#A9BBAE",
+    "on-accent-1": "#14100B",
+    "on-accent-2": "#14100B",
+    "accent-1": "#B8F0C4",
+    "accent-1-text": "#B8F0C4",
+    "accent-1-background": "#22352A",
+    "accent-2": "#8FD3FF",
+    "accent-2-text": "#8FD3FF",
+    "accent-2-background": "#1D2E3A"
+  }
+}

@@ -1,0 +1,6 @@
+<part name="pair">
+<sfx name="pop" at="at('bird')"><sfx name="pop" at="at('chimney')"><sfx name="ding" at="at('cat')">
+<script>
+  const ring = (x, y, r, t, t0) => { const n = smooth(t, t0, 0.3); if (n) object([x, y], 1, 1, () => mark(Array.from({ length: Math.ceil(30 * n) + 1 }, (_, i) => [r * cos(i * pi / 15 - 1), r * sin(i * pi / 15 - 1)]), 14, 'red')); };
+  animate((t) => { garden(t, 980, false); garden(t, 1614, true); [0, 634].forEach((d) => { ring(850, 650 + d, 80, t, at('bird')); ring(571, 690 + d, 76, t, at('chimney')); ring(705, 1040 + d, 112, t, at('cat')); }); });
+</script>

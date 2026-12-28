@@ -1,0 +1,4 @@
+<part name="cast">
+<script>
+  animate((t) => { const x = keys(t, [[0, 900], [DUR, 160]]), y = 900 + 40 * sin(t * 3); view(540, 960 - 40 * smooth(t, 0, DUR), 1.05); land(); thing('mountain', [260, 1440], 0.9); thing('cloud', [760, 800], 0.9); thing('bird', [x, y], 1.5, { flap: t * 0.45 }); crown([x - 60, y + 90], 0.8, 12 * sin(t * 5)); });
+</script>

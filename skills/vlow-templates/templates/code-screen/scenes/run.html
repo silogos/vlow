@@ -1,0 +1,5 @@
+<part name="editor">
+<sfx name="click" at="at('Run')"><sfx name="ding" at="at('works')">
+<script>
+  typeLine('#run-t0', 17, 0.05, at('It') - 0.1); ['#run-t1', '#run-t2', '#run-t3'].forEach((s, i) => tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.05 }, at('It') + i * 0.18));
+</script>

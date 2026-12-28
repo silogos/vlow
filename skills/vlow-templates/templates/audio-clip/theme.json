@@ -1,0 +1,28 @@
+{
+  "about": "Dark, with a warm voice.",
+  "format": "vertical",
+  "font": "Outfit",
+  "font_code": "JetBrains Mono",
+  "radius": 30,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#17142A",
+    "card": "#2C293D",
+    "tile": "#373447",
+    "code": "#3B384B",
+    "line": "#4A4859",
+    "text": "#FFFFFF",
+    "text-2": "#C5C4CA",
+    "on-accent-1": "#14110F",
+    "on-accent-2": "#14110F",
+    "accent-1": "#FF9F5A",
+    "accent-1-text": "#FF9F5A",
+    "accent-1-background": "#4A3A41",
+    "accent-2": "#A78BFA",
+    "accent-2-text": "#B299FB",
+    "accent-2-background": "#3D3757"
+  }
+}

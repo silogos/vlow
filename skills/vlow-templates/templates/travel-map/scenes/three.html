@@ -1,0 +1,5 @@
+<part name="map">
+<sfx name="chime" at="at('beach')">
+<script>
+  travel(0.5, 1, 0.1, at('beach')); animate((t) => { island(t); pin(PLACES[0], 1); pin(PLACES[1], 1); pin(PLACES[2], linear(t, at('beach'), 0.35)); });
+</script>

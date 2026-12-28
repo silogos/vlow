@@ -1,0 +1,14 @@
+<style>
+  #@-stamp { position: absolute; left: 140px; top: 980px; width: 800px; height: 300px; border: 26px solid #E5202E; border-radius: 40px; color: #E5202E; background: rgba(255, 255, 255, 0.94); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 230px; line-height: 1; letter-spacing: 0.02em; z-index: 4; opacity: 0; }
+</style>
+<part name="look-flat">
+<div id="@-stamp">MYTH</div>
+<script>
+  const visitor = new Actor({ at: [330, 1590], size: 0.95, shirt: 'white', pants: 'white', extra: ['helmet'], hat: 'white' });
+  const moon = (t, pose) => {
+    [...Array(40)].forEach((_, i) => object([1080 * rand(i), 1300 * rand(i + 50)], 1, 1, () => dot(0, 0, 3 + 3 * rand(i + 9), '#C9D6F2')));
+    object([760, 860], 1, 1, () => { oval(0, 0, 210, 210, '#2F7DE1', { plain: true }); blob([[-150, -90], [-60, -170], [40, -130], [10, -40], [-80, 10], [-160, -20]], '#4FB06C'); blob([[20, 40], [110, -20], [180, 40], [120, 130], [40, 150]], '#4FB06C'); blob([[-120, 90], [-50, 80], [-60, 150], [-110, 140]], '#FFFFFF'); }, 4 * sin(t));
+    object([540, 2350], 1, 1, () => oval(0, 0, 1180, 820, '#B9BCC6', { plain: true })); [[180, 1700, 70], [760, 1660, 110], [900, 1840, 60], [480, 1850, 90]].forEach(([x, y, r]) => object([x, y], 1, 1, () => oval(0, 0, r, r * 0.32, '#9EA2AF', { plain: true })));
+    visitor.act(t, pose);
+  };
+</script>

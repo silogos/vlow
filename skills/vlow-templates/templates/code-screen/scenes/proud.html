@@ -1,0 +1,8 @@
+<part name="editor">
+<style>#proud-editor, #proud-terminal { opacity: 0.4; }</style>
+<part name="look-flat">
+<sfx name="crickets" at="at('hard')" volume="0.5">
+<script>
+  const pro = new Actor({ at: [540, 1690], size: 1.55, shirt: 'accent-1', cut: 'curly', extra: ['glasses'] });
+  animate((t) => { pro.act(t, [[0, 'stand'], [at('act'), 'cry'], [at('hard') + 0.35, 'yes']]); });
+</script>

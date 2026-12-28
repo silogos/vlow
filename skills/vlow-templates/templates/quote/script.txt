@@ -1,0 +1,5 @@
+// A Japanese proverb. Name where a quote comes from, and check that the person really said it.
+# line
+Fall down|_seven times,_|stand up|*eight.*
+# source
+A Japanese|*proverb.*

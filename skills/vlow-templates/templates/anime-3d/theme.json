@@ -1,0 +1,28 @@
+{
+  "about": "An animated series.",
+  "format": "vertical",
+  "font": "Archivo Black",
+  "font_code": "JetBrains Mono",
+  "radius": 28,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#FFF3F6",
+    "card": "#FFFAFB",
+    "tile": "#F2E6EB",
+    "code": "#EEE2E7",
+    "line": "#CFC3CD",
+    "text": "#25193A",
+    "text-2": "#514560",
+    "on-accent-1": "#FFFFFF",
+    "on-accent-2": "#FFFFFF",
+    "accent-1": "#D9305C",
+    "accent-1-text": "#B52B55",
+    "accent-1-background": "#FADAE2",
+    "accent-2": "#4A48D6",
+    "accent-2-text": "#4A48D6",
+    "accent-2-background": "#E7DDF2"
+  }
+}
