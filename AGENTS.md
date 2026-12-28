@@ -27,6 +27,7 @@ Something missing? Say what it is for and ask before installing it. Optional, to
 | --- | --- |
 | `vlow-studio` | the main workflow: script, scenes, commands, review, render, changing the code, adding types |
 | `vlow-type-<name>` | one skill per video type: its layout, script and motion. `python3 studio.py types` lists them |
+| `vlow-templates` | finished small videos to start from: looks with characters, and formats such as a quiz or a chat story |
 | `vlow-ideas` | finding what a video should be about |
 | `vlow-series` | the same characters, place, voices and look in every episode |
 | `vlow-first-viewer` | is the script clear? A reader who knows nothing tells you, before voice and animation |
@@ -61,6 +62,7 @@ studio.py                     the commands; a shortcut into skills/vlow-studio/
 skills/<name>/                one skill each: SKILL.md, with the scripts, tools, layouts or themes it explains
 .agents/ .claude/ .github/    pointers to skills/, generated: Codex, Gemini CLI, Cursor and OpenCode read the first, Claude Code the second, GitHub Copilot the third
 examples/                     examples ready to build
+docs/                         pictures for README.md, and the web page that shows every template (GitHub Pages)
 videos/<name>/                the user's projects
   script.txt                  the script, source of truth
   video.json                  the settings
@@ -100,6 +102,7 @@ What the skills say about ideas, openings, style and motion is **advice**: what 
 
 ## Workflow
 No topic yet, or only a broad subject? Start with `vlow-ideas`. Another episode, or the same characters, place or voices as before? Start with `vlow-series`.
+A style or a kind of video by name, such as a stick man or a quiz? Start with `vlow-templates`.
 
 1. **Choices.** Settle who it is for and where it will be posted, then type, theme with its size, language, voice, sound and visuals. Ask once, in one message, with a suggestion for each; skip what was already said.
 2. **Script.** Write it with the user, check every claim, and let a fresh reader go through it. Wait for the user's approval before animating.
@@ -115,11 +118,12 @@ Details are in the `vlow-studio` skill.
 Run them from this folder. `python3 studio.py` shows how to start, `--help` lists every command, and the `vlow-studio` skill explains them.
 ```bash
 python3 studio.py new <name> type=<type> theme=<theme> language=<language>
+python3 studio.py new <name> template=<template>   # from a finished small video
 python3 studio.py config <name>          # see settings; add key=value to change them
 python3 studio.py build <name>
 python3 studio.py check <name>
 python3 studio.py snap <name> 1,4.5      # images at those seconds
 python3 studio.py preview <name>
 python3 studio.py needs <name> --json    # every file to make, with any tool
-python3 studio.py types                  # also: themes, formats, tools
+python3 studio.py types                  # also: templates, themes, formats, tools
 ```

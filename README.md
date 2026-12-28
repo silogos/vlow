@@ -10,6 +10,22 @@ It makes videos from words: drawings, animation, 3D, and your own photos or clip
 ![Two kinds of video made with VLOW](docs/types.jpg)
 *Left: a video that explains something. Right: a video that shows a product.*
 
+## See it before it becomes a video
+
+One wrong word should not mean making the whole video again. With VLOW you watch and change everything first. The video file comes last.
+
+**Idea → Script → Preview → Your changes → Video file**
+
+1. **You approve the words.** The agent asks a few short questions, checks the facts and writes the script. Nothing is animated before you like it.
+2. **You watch it in your browser.** First the moving pictures, scene by scene, then with voice, sounds and music. There is no video file yet.
+3. **You say what to change.** "At second 12 the text is too small." Only that part changes, the rest stays. When a sentence changes, only that sentence is spoken again.
+4. **You say when it is done.** Only then does the agent make the video file and tell you where it is. You upload it yourself.
+
+![The preview in the browser: the video above, and below it a timeline with one block for every spoken sentence](docs/preview.jpg)
+*The preview. Every spoken sentence is a block of its own, so one can change without the others. You only watch; the agent does the rest.*
+
+Something goes wrong or looks odd? Tell the agent what you see, in your own words. Finding out why is its job.
+
 ## Start
 
 You need an AI agent that can work with files on your computer, such as Claude Code, Codex, Cursor or Gemini CLI. An ordinary chat on a website or phone is not enough.
@@ -23,6 +39,40 @@ Then help me make a 30 second video about why coffee wakes you up.
 
 The agent asks before it installs anything. Next time, open that folder in your agent and just say what you want.
 
+## 76 ready-made videos
+
+You do not have to start from nothing. VLOW comes with 76 small finished videos.
+Name the one you like and say what yours is about. The agent copies it and changes the words and the pictures.
+
+[![A boy dances and waves next to a cat, while the same scene changes from a stick man drawing to 3D cartoon, neon, paper, clay and more](docs/looks.gif)](https://silogos.github.io/vlow/)
+
+**[Watch all 76 of them move](https://silogos.github.io/vlow/)**
+
+There are two kinds:
+
+- **30 looks** decide how it is drawn: stick man, crayon, comic, clay, neon, 3D cartoon, toy blocks, horror by lamplight and more.
+- **46 formats** decide what happens: a quiz, a chat story, breaking news, a top three, a receipt, an invitation and more.
+
+Most of them can be combined, and the characters keep acting the same: "A quiz about planets, but in crayon." or "Do that again, but in clay."
+Only a few ghost stories stay in their own dark looks.
+
+![All 76 ready-made videos with their names](docs/templates.jpg)
+
+**There are no stock pictures in them.** People, rooms, light and shadows are drawn by code while the video plays.
+So a face can change on a certain word, and hair, colours and places are easy to change. It looks drawn or modelled, not filmed. For real photos, give the agent yours.
+
+**What is in one of them?** A few small text files. This is the ghost story:
+
+| File | What it holds |
+| --- | --- |
+| `script.txt` | Four sentences, with their pauses |
+| `scenes/` | One small file per sentence: who is there, where the lamp hangs, what moves on which word |
+| `scenes/parts/` | What the scenes share: Grandma, the boy, the table and the plates |
+| `theme.json`, `video.json` | Colours, letters and settings |
+| `template.json` | What it is good for, so the agent knows when to suggest it |
+
+You never have to open these files. The agent does.
+
 ## What to say
 
 Use your own words, in your own language. Some examples:
@@ -31,6 +81,7 @@ Use your own words, in your own language. Some examples:
 | --- | --- |
 | An idea | "I make videos for new parents. Give me three ideas." |
 | A video | "Explain in 45 seconds how a rainbow is made, for children." |
+| A quick start | "Make a stick man video about my Monday." or "Make a quiz about planets." |
 | A video from your text | "Turn this text into a video: ..." |
 | An honest opinion | "Read my script like somebody who knows nothing about it. Is it clear?" |
 | Another look | "Use my brand colours, #FACC15 and #1D4ED8." or "Make it look like a newspaper." |
@@ -50,7 +101,8 @@ A good first message says **what it is about, who it is for, how long it is and 
 
 ## What you can choose
 
-- **The kind of video.** Explain one thing, show a product, tell a story with pictures that fill the screen, or let two people talk. Need something else? "Make a new kind of video for quotes."
+- **The kind of video.** Explain one thing, show a product, tell a story with pictures that fill the screen, let two people talk, or tell it as a short cartoon. Need something else? "Make a new kind of video for quotes."
+- **A ready-made video.** Start from one of [76 small finished videos](#76-ready-made-videos) and make it yours.
 - **The look.** Pick a theme, or ask for your own colours and fonts.
 
   ![Eight themes: the same video in eight looks](docs/themes.jpg)
@@ -59,17 +111,6 @@ A good first message says **what it is about, who it is for, how long it is and 
   ![Four sizes, from tall to wide](docs/formats.jpg)
   *From left to right: 9:16 for Reels, Shorts and TikTok, 4:5 for the Instagram feed, 1:1 square, 16:9 for YouTube.*
 - **The voice, sounds, music and pictures.** Use what is included, a tool you already have, or your own files.
-
-## What happens
-
-1. The agent asks a few short questions and suggests an answer to each.
-2. It writes the script and checks the facts. **You approve it.**
-3. It animates the scenes one by one and shows them to you.
-4. When you like them, it adds the voice, sounds and music.
-5. You watch in your browser and say what to change, as often as you like.
-6. When you say so, it makes the video file and tells you where it is. You upload it yourself.
-
-Something goes wrong or looks odd? Tell the agent what you see, in your own words. Finding out why is its job.
 
 ## Good to know
 
@@ -87,7 +128,7 @@ Something goes wrong or looks odd? Tell the agent what you see, in your own word
 You are the one who works here. The person you help may never have used a terminal.
 
 - **What this is:** a workspace for making videos. A plain text script decides what is said and when, each scene is a small web page animated by the words, and HyperFrames turns it into a video.
-- **Start with [AGENTS.md](AGENTS.md).** It has the setup, the rules, the structure and the commands. Then read [skills/vlow-studio/SKILL.md](skills/vlow-studio/SKILL.md), and the skill in `skills/` that fits the request.
+- **Start with [AGENTS.md](AGENTS.md).** It has the setup, the rules, the structure and the commands. Then read [skills/vlow-studio/SKILL.md](skills/vlow-studio/SKILL.md), and the skill in `skills/` that fits the request. The ready-made videos are in [skills/vlow-templates/SKILL.md](skills/vlow-templates/SKILL.md).
 - **You do:** run every command, write and edit every file, check facts, look at the pictures yourself, and report in the user's own language and words.
 - **The user decides:** the idea, the script, the look, what may cost money, what gets installed, and when the video file is made.
 - **Tools are free to choose.** Those included are examples. Your own voice, image, video or 3D tools are just as welcome.

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLOW – 76 ready-made videos your AI agent can change for you</title>
+<meta name="description" content="Pick one of 76 small finished videos, tell your AI agent what yours is about, and watch it in your browser before it becomes a video file. Free and open source.">
+<meta property="og:title" content="VLOW – 76 ready-made videos your AI agent can change for you">
+<meta property="og:description" content="30 looks, 46 formats, every picture drawn by code. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://silogos.github.io/vlow/">
+<meta property="og:image" content="https://silogos.github.io/vlow/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFC91F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFC91F'/%3E%3Cpath d='M15 18 L32 48 L49 18' fill='none' stroke='%2317122E' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;900&display=swap">
+<style>
+  :root { --sun: #FFC91F; --ink: #17122E; --coral: #FF5A2B; --violet: #4B1FD1; --paper: #FFFAEC; --card: #FFFFFF; --soft: #5A5270; --line: #E9DDBB; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 500 1.0625rem/1.6 Poppins, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { width: min(1180px, 100% - 2.5rem); margin-inline: auto; }
+  h1, h2, h3 { font-weight: 900; line-height: 1.08; letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(2.5rem, 6.2vw, 4.6rem); } h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); } h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
+  p { margin: 0; text-wrap: pretty; } a { color: var(--violet); text-underline-offset: 0.2em; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 4px solid var(--violet); outline-offset: 3px; }
+  .btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0.6rem 1.4rem; border: 3px solid var(--ink); border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 700; text-decoration: none; cursor: pointer; }
+  .btn:hover { background: var(--ink); color: var(--card); } .btn.main { background: var(--violet); color: #fff; } .btn.main:hover { background: var(--ink); }
+
+  .hero { background: var(--sun); overflow: hidden; border-bottom: 4px solid var(--ink); }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding-block: 1.1rem; } .bar b { font-weight: 900; font-size: 1.6rem; letter-spacing: -0.04em; } .bar a { color: var(--ink); font-weight: 700; }
+  .hero-in { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4.5rem); }
+  .hero p { font-size: 1.2rem; max-width: 34rem; margin-top: 1.4rem; } .go { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 2rem; } .hero small { display: block; margin-top: 1.2rem; font-size: 0.95rem; }
+  .frame { border: 5px solid var(--ink); border-radius: 28px; overflow: hidden; background: var(--ink); aspect-ratio: 9 / 16; } .frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .hero .frame { width: min(100%, 330px); margin-inline: auto; transform: rotate(2.5deg); }
+
+  section { padding-block: clamp(3.5rem, 8vw, 6rem); } .lead { font-size: 1.12rem; color: var(--soft); max-width: 42rem; margin-top: 0.9rem; }
+
+  .looks { background: var(--violet); color: #fff; } .looks .lead { color: #DCD2FF; }
+  .looks-in { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.8rem; }
+  .chip { min-height: 44px; padding: 0.3rem 0.95rem; border: 2px solid rgba(255, 255, 255, 0.55); border-radius: 999px; background: transparent; color: #fff; font-size: 0.98rem; cursor: pointer; } .chip:hover { background: rgba(255, 255, 255, 0.16); } .chip[aria-pressed="true"] { background: var(--sun); border-color: var(--sun); color: var(--ink); font-weight: 700; }
+  .looks :focus-visible { outline-color: var(--sun); }
+  .stage { position: relative; } .stage video { position: absolute; inset: 0; } 
+
+  .tools { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1.8rem; padding-block: 0.8rem; background: var(--paper); }
+  .tools button { min-height: 44px; padding: 0.3rem 1rem; border: 2px solid var(--ink); border-radius: 999px; background: transparent; cursor: pointer; } .tools button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 700; }
+  .tools input { flex: 1 1 200px; min-width: 0; min-height: 44px; padding: 0.3rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--card); } .tools input::placeholder { color: #6E6683; opacity: 1; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.9rem 1.2rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
+  .item { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+  .item .pic { display: block; border: 3px solid var(--ink); border-radius: 20px; overflow: hidden; aspect-ratio: 9 / 16; background: var(--ink); } .item video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .item:hover .pic { border-color: var(--violet); box-shadow: 0 0 0 4px var(--sun); } .item strong { display: block; margin-top: 0.7rem; font-weight: 700; line-height: 1.25; } .item span.about { display: block; margin-top: 0.2rem; font-size: 0.92rem; line-height: 1.45; color: var(--soft); }
+  .none { margin-top: 2rem; font-size: 1.1rem; }
+
+  dialog { width: min(860px, 100% - 2rem); max-height: calc(100dvh - 2rem); padding: 0; border: 5px solid var(--ink); border-radius: 30px; background: var(--card); color: var(--ink); overflow: auto; } dialog::backdrop { background: rgba(23, 18, 46, 0.72); }
+  .open { display: grid; grid-template-columns: 300px 1fr; gap: 2rem; padding: 1.8rem; align-items: start; } .open .frame { border-width: 3px; border-radius: 22px; } .open h2 { font-size: 2rem; } .open p { margin-top: 0.8rem; } .open dt { margin-top: 1.1rem; font-weight: 700; } .open dd { margin: 0.1rem 0 0; color: var(--soft); } .open dl { margin: 0; }
+  .prompt { margin-top: 1.3rem; padding: 1rem 1.1rem; border-radius: 18px; background: #FFF1C2; font-size: 1rem; white-space: pre-line; } .acts { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1rem; }
+
+  .how { background: #FFF1C2; } .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.2rem; margin: 2.2rem 0 0; padding: 0; list-style: none; counter-reset: s; } .steps li { counter-increment: s; border-top: 4px solid var(--ink); padding-top: 1.1rem; } .steps li::before { content: counter(s); display: block; font-weight: 900; font-size: 2.6rem; line-height: 1; color: var(--violet); margin-bottom: 0.7rem; } .steps p { margin-top: 0.5rem; }
+  .how .prompt { background: var(--card); border: 3px solid var(--ink); margin-top: 1rem; max-width: 46rem; } .first { margin-top: 3rem; }
+  .inside { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 4.5rem); align-items: start; } .inside p + p { margin-top: 1rem; } table { width: 100%; border-collapse: collapse; } th, td { padding: 0.8rem 0; border-bottom: 2px solid var(--line); text-align: left; vertical-align: top; } th { width: 38%; padding-right: 1rem; font: 700 0.95rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } caption { text-align: left; font-weight: 700; padding-bottom: 0.4rem; }
+  footer { background: var(--ink); color: #fff; padding-block: 3rem; } footer a { color: var(--sun); } footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; } footer p { max-width: 36rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 860px) { .hero-in, .looks-in, .inside, .steps { grid-template-columns: minmax(0, 1fr); } .looks-in .stage { width: min(100%, 280px); margin-inline: auto; } .open { grid-template-columns: minmax(0, 1fr); } .open .frame { width: min(100%, 240px); margin-inline: auto; } .steps { gap: 1.6rem; } }
+  @media (max-width: 860px) { .chips { display: grid; grid-template-rows: repeat(3, auto); grid-auto-flow: column; justify-content: start; overflow-x: auto; margin-inline: -1.25rem; padding: 4px 1.25rem 12px; } .chip { white-space: nowrap; } }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr 1fr; gap: 1.5rem 0.9rem; } .item span.about { font-size: 0.86rem; } .tools { position: static; } .btn { width: 100%; justify-content: center; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .hero .frame { transform: none; } }
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="bar"><b>VLOW</b><a href="https://github.com/silogos/vlow">GitHub</a></div>
+  <div class="hero-in">
+    <div>
+      <h1>Pick a video. Tell your AI agent what yours is about.</h1>
+      <p>VLOW is a video studio that an AI agent works in for you. Start from one of 76 small finished videos, and change the words, the pictures and the look just by saying so.</p>
+      <div class="go"><a class="btn main" href="#gallery">See all 76 videos</a><a class="btn" href="#start">How to start</a></div>
+      <small>Free and open source. You need an AI agent that works with files on your computer, such as Claude Code, Codex, Cursor or Gemini CLI.</small>
+    </div>
+    <div class="frame"><video id="tour" src="tour.mp4" poster="tour.jpg" controls muted loop playsinline preload="metadata" aria-label="A 29 second film about the ready-made videos. It has music and no speech; its words are on screen."></video></div>
+  </div>
+</div></header>
+<main>
+<section class="looks" id="looks"><div class="wrap looks-in">
+  <div>
+    <h2>One scene, 30 looks</h2>
+    <p class="lead">Characters keep acting the same when their style changes. Choose a look and watch the same moment go on in it.</p>
+    <div class="chips" id="chips" role="group" aria-label="Look"></div>
+  </div>
+  <div class="frame stage" id="stage"></div>
+</div></section>
+
+<section id="gallery"><div class="wrap">
+  <h2>76 ready-made videos</h2>
+  <p class="lead">Looks decide how it is drawn. Formats decide what happens, such as a quiz or a chat story. Most of them can be combined: “a quiz, but in crayon”.</p>
+  <div class="tools"><div id="groups" role="group" aria-label="Show" style="display: contents"></div><label class="sr" for="find">Search the videos</label><input id="find" type="search" placeholder="Search: birthday, history, joke …" autocomplete="off"></div>
+  <p class="sr" id="count" role="status"></p>
+  <ul class="grid" id="grid"></ul>
+  <p class="none" id="none" hidden>Nothing fits that word. Try a simpler one, or tell your agent what you have in mind: it can make a new kind.</p>
+</div></section>
+
+<section class="how" id="start"><div class="wrap">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><h3>Name the one you like</h3><p>“Make a stick man video about my Monday.” The agent copies that video and writes your words into it.</p></li>
+    <li><h3>Watch it first</h3><p>You see it move in your browser before there is a video file. Say what is wrong, and only that part changes.</p></li>
+    <li><h3>Say when it is done</h3><p>Then the agent makes the MP4. You upload it yourself.</p></li>
+  </ol>
+  <div class="first"><h3>The first message to your agent</h3>
+    <div class="prompt" id="first">Download https://github.com/silogos/vlow to my computer, read its AGENTS.md, and check what is still missing.
+Tell me where the folder is, so I can open it again next time.
+Then help me make a video from the template "stick-man" about my Monday.</div>
+    <div class="acts"><button class="btn main" data-copy="first">Copy the message</button></div></div>
+</div></section>
+
+<section id="inside"><div class="wrap inside">
+  <div>
+    <h2>What is in one of them</h2>
+    <p class="lead">A few small text files. There are no stock pictures in the templates: people, rooms, light and shadows are drawn by code while the video plays.</p>
+    <p style="margin-top: 1rem">That is why a face can change its look on a certain word, and why hair, colours and places are easy to change. The pictures look drawn or modelled, not filmed. Do you want real photos? Give the agent yours.</p>
+    <p>Movement follows the words, not the clock. Change a sentence, and the pictures move with the new one.</p>
+  </div>
+  <table><caption>The ghost story, as an example</caption>
+    <tr><th scope="row">script.txt</th><td>Four sentences, with their pauses</td></tr>
+    <tr><th scope="row">scenes/</th><td>One small file per sentence: who is there, where the lamp hangs, what moves on which word</td></tr>
+    <tr><th scope="row">scenes/parts/</th><td>What the scenes share: Grandma, the boy, the table and the plates</td></tr>
+    <tr><th scope="row">theme.json</th><td>Colours and letters</td></tr>
+    <tr><th scope="row">template.json</th><td>What it is good for, so the agent knows when to suggest it</td></tr>
+  </table>
+</div></section>
+</main>
+<footer><div class="wrap"><p>VLOW is free, under the MIT licence. Your AI agent may cost money. Made and tested on a Mac, not tried on Windows yet.</p><p><a href="https://github.com/silogos/vlow">github.com/silogos/vlow</a></p></div></footer>
+
+<dialog id="box" aria-labelledby="box-name"><div class="open">
+  <div class="frame"><video id="box-video" muted loop playsinline controls></video></div>
+  <div><h2 id="box-name"></h2><p id="box-about"></p><dl><dt>Good for</dt><dd id="box-for"></dd></dl>
+    <div class="prompt" id="box-prompt"></div>
+    <div class="acts"><button class="btn main" data-copy="box-prompt">Copy for your agent</button><button class="btn" id="close">Close</button></div></div>
+</div></dialog>
+<p class="sr" id="said" role="status"></p>
+
+<script>
+/* one line per template: name, group (drawn, 3d or format), what one sees, what it is good for. Its clip is clips/<name>.mp4, its picture clips/<name>.jpg */
+const VIDEOS = [
+  ["stick-man", "drawn", "Black marker figures on a white page, one spot of colour each", "funny little stories, everyday problems, explaining with a joke"],
+  ["cartoon-3d", "3d", "Round 3D characters with big eyes and soft light, like an animated film", "family stories, children, brands with a mascot, a little adventure"],
+  ["quiz", "format", "One question, four answers, a countdown, then the right one lights up", "general knowledge, school, products, getting comments"],
+  ["crayon", "drawn", "A child's drawing in wax crayon, scribbled in", "children, family, memories, a sweet or honest message"],
+  ["breaking-news", "format", "A news desk with a red banner and a running line of text, for jokes", "funny announcements, launches, office news, school events"],
+  ["block-world", "3d", "A 3D world of toy blocks and block people, like a building game", "game stories, challenges, funny lessons, children and teenagers"],
+  ["chat-story", "format", "A story told in chat messages, one bubble at a time", "suspense, jokes, love stories, customer questions"],
+  ["neon", "drawn", "Glowing neon tubes on a dark wall", "night life, food and drinks, music, openings, offers"],
+  ["product-spotlight", "format", "A product in 3D on a turntable, with labels pointing at its parts", "products, launches, shops, showing one object from all sides"],
+  ["newspaper", "format", "A front page spins in and the camera reads the headline", "announcements, jokes, history, birthdays, launches"],
+  ["paper-cutout", "drawn", "Coloured paper cut with scissors, moved by hand", "stories, nature, brands that want something warm and handmade"],
+  ["versus", "format", "Two rivals side by side, round by round, with a score", "comparing products, places, habits, tools, teams"],
+  ["stop-motion", "3d", "Clay models with fingerprints, moved by hand twelve times a second", "funny little stories, food, growing things, brands that make things by hand"],
+  ["receipt", "format", "A receipt that prints line by line, with the total at the end", "prices, budgets, what something really costs, hidden costs"],
+  ["comic", "drawn", "A printed comic book: thick ink, dots and big sound words", "heroes and jokes, sports, launches, anything loud"],
+  ["invitation", "format", "An envelope opens and a card slides out", "birthdays, weddings, openings, school and community events"],
+  ["realistic-3d", "3d", "Like a photograph of a miniature room: real wood, cardboard, cloth and fur, and a blurred background", "pets, products, cosy stories, quiet jokes, anything that should look real"],
+  ["tier-list", "format", "Things sorted into rows from S to C, with an opinion for each", "rankings with a discussion, food, games, films, tools"],
+  ["clay", "drawn", "Soft clay models under a warm light", "gentle stories, food, kindness, brands for families"],
+  ["travel-map", "format", "A route drawn on a map, stop by stop", "trips, deliveries, history, finding a place"],
+  ["horror-story", "drawn", "A ghost story by lamplight: painted faces, long shadows, a bony hand", "ghost stories, folk tales, mysteries, true scary moments, a series in parts"],
+  ["app-demo", "format", "A phone in the middle, a finger that taps, and what happens", "apps, websites, how-to, new features"],
+  ["ask-ai", "format", "A question typed to an AI assistant, and the answer line by line", "prompts, tips for AI tools, funny answers, search demos"],
+  ["audio-clip", "format", "A voice with a moving sound wave and big words, for recordings without a picture", "podcasts, interviews, voice notes, radio, testimonials"],
+  ["anime-3d", "3d", "3D figures drawn like an animation series: flat shades, dark outlines, speed lines", "action, exaggeration, school and sports, fans of series"],
+  ["balloon", "3d", "Everything blown up like a balloon, tight and shiny", "birthdays, parties, openings, sweets, happy announcements"],
+  ["bar-race", "format", "Bars that grow and overtake each other month by month", "numbers over time, sales, sports, countries, channels"],
+  ["before-after", "format", "A line sweeps over the picture and changes before into after", "tidying, repairs, design, fitness, editing, any result"],
+  ["big-number", "format", "One number counts up and fills the screen", "results, milestones, amazing facts, donations"],
+  ["black-ink", "drawn", "A horror story in black ink: pen lines, solid night and a single red", "ghost stories, mysteries, crime, old legends, a serious or bitter thought"],
+  ["chalkboard", "drawn", "Chalk drawings on a blackboard", "lessons, science, history, one idea from school"],
+  ["big-words", "format", "Only words, huge, on colours that change with every line", "quotes, openings, lyrics, speeches, announcements without pictures"],
+  ["checklist", "format", "A list that ticks itself off, and the one thing everybody forgets", "preparation, travel, routines, onboarding, safety"],
+  ["code-screen", "format", "Code typed in an editor, then run in a terminal", "programming lessons, tips, releases, jokes for programmers"],
+  ["felt", "drawn", "Felt and stitches, like a handmade children's book", "bedtime stories, nursery songs, holidays, small children"],
+  ["flat-cartoon", "drawn", "Clean, friendly cartoon people in flat colours", "work, teams, services, how a product helps"],
+  ["decision", "format", "Questions with yes and no that lead to one answer", "advice, choosing a product, rules, service questions"],
+  ["detective-board", "format", "Photos and red string on a cork board, closing in on the answer", "mysteries, finding a cause, explaining connections, true stories"],
+  ["dollhouse", "format", "A house cut open like a dollhouse; the camera moves from room to room", "family life, neighbours, services at home, moving, meet the team"],
+  ["hologram", "3d", "Glowing blue figures of light above a dark grid, scanned and measured", "technology, science, security, facts about an object, launches with a wink"],
+  ["letters", "drawn", "Pictures made of typed characters on an old screen", "programming, hackers, computer history, mystery"],
+  ["flashcards", "format", "Cards that turn over: the word in front, its meaning behind", "languages, school, terms and definitions, exam practice"],
+  ["guess-the-picture", "format", "A picture in big blocks that slowly becomes sharp, with a countdown", "guessing games, comments, teasers for a product"],
+  ["house-rule", "format", "An old house rule as a poster, and what happens to the one who breaks it", "superstitions, taboos, urban legends, folk horror in parts, funny warnings too"],
+  ["low-poly", "3d", "A world folded from flat triangles, clear and calm", "travel, nature, motivation, technology, a quiet thought"],
+  ["pixel-game", "drawn", "A little game with big pixels, levels, hearts and a final boss", "daily life as a game, challenges, tips in levels, gaming"],
+  ["hundred-people", "format", "A hundred little people, and the ones it is about light up", "percentages, surveys, health, society"],
+  ["iceberg", "format", "An iceberg: what people see above the water, everything else below", "hidden work, costs, history, feelings, business"],
+  ["last-message", "format", "A message at night from someone who cannot write any more, on a phone in the dark", "ghost stories in messages, suspense, teasers, a series in parts"],
+  ["plush", "3d", "Soft toys with short fur and button eyes on a felt meadow", "bedtime, babies, comfort, kindness, gifts, winter"],
+  ["retro-3d", "3d", "An early 3D console game: few triangles, few colours, big pixels", "games, nostalgia, jokes about the nineties, challenges"],
+  ["myth-or-fact", "format", "A claim, a red or green stamp, then what is really true", "health, science, history, wrong ideas about your work"],
+  ["night-camera", "format", "A security camera at night: a still picture in which something has moved", "ghost stories, funny pet videos, what happens when nobody is there, teasers for a shop"],
+  ["night-drive", "format", "A drive at night, seen through the windscreen, and somebody at the roadside", "ghost stories, urban legends, true scary moments, road safety with a chill"],
+  ["shadow-theatre", "drawn", "Black puppets on sticks before a lit cloth", "legends, history, mysteries, bedtime stories"],
+  ["statue", "3d", "Marble statues in a quiet museum, with a little gold", "humour about everyday life, history, art, praise, proverbs"],
+  ["old-computer", "format", "An old desktop where windows keep popping up", "computer jokes, work stress, nostalgia, warnings"],
+  ["parts-of-a-thing", "format", "A technical drawing that comes apart, with a name for every part", "machines, products, tools, how something is built"],
+  ["photo-album", "format", "Photos dropped on a table one after the other, with a few words", "memories, travel, thank-you videos, birthdays, a look back"],
+  ["stickers", "drawn", "Pictures as stickers with white borders, stuck on one by one", "lists, packing and shopping, favourites, recommendations"],
+  ["voxel", "3d", "Everything built from hundreds of tiny cubes", "building something step by step, games, progress, start-ups"],
+  ["pop-up-book", "format", "A book opens and a paper world stands up from its pages", "bedtime stories, legends, history, brand stories, invitations"],
+  ["quote", "format", "One sentence, a rising sun and a lot of quiet space", "proverbs, wisdom, a thought for the day, respect and thanks"],
+  ["recipe", "format", "Ingredients and steps, one picture per step", "cooking, drinks, crafts, any short how-to"],
+  ["watercolor", "drawn", "Soft watercolour on rough paper", "calm words, travel, nature, poems, a thought for the day"],
+  ["whiteboard", "drawn", "A hand draws every picture with a marker, line by line", "explaining step by step, courses, money, work, health"],
+  ["reply-to-a-comment", "format", "A viewer's comment on a sticker, and your answer below it", "answering viewers, questions and objections, a next episode"],
+  ["size-comparison", "format", "The camera moves back as bigger and bigger things appear", "animals, planets, buildings, money, anything with a size"],
+  ["snow-globe", "format", "A glass globe with a little world inside; shake it and it snows", "winter, holidays, memories of a place, greetings, travel"],
+  ["x-ray", "drawn", "Glowing bones on a dark film: people seen from the inside", "the body, health, how things look inside, spooky facts"],
+  ["spot-the-difference", "format", "Two almost equal pictures, a countdown, then circles around the differences", "games, children, attention, a product with a new version"],
+  ["timeline", "format", "Years on one line, travelling from the oldest to today", "history, the story of a company, a life, an invention"],
+  ["top-three", "format", "A countdown from three to one, the best at the end", "rankings, tips, favourites, products, places"],
+  ["toy-box", "format", "A person as a toy figure in its package, with everything that belongs to them", "introductions, jobs, thank-you videos, team pages, jokes about yourself"],
+  ["typewriter-letter", "format", "A letter typed on paper, sign by sign", "messages from the heart, stories, history, advice to yourself"],
+  ["would-you-rather", "format", "The screen split in two choices, with a countdown to decide", "comments and discussions, games, getting to know an audience"]
+];
+/* the same scene in every look: looks/<name>.mp4 */
+const LOOKS = ["stick", "cartoon", "neon", "paper", "blocks", "clay", "crayon", "watercolor", "flat", "comic", "sticker", "whiteboard", "chalk", "pixel", "felt", "shadow", "anime", "balloon", "plush", "lowpoly", "voxel", "stopmotion", "realistic", "retro", "statue", "hologram", "xray", "letters", "horror", "ink"];
+const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nice = (n) => { const s = n.replace(/-/g, ' ').replace(/\b3d\b/, '3D').replace(/\bai\b/, 'AI').replace('x ray', 'x-ray'); return s[0].toUpperCase() + s.slice(1); };
+const play = (v) => { const p = v.play(); if (p) p.catch(() => {}); };
+
+/* gallery: only the clips on screen are loaded and played */
+const seen = new IntersectionObserver((list) => list.forEach(({ target: v, isIntersecting }) => { if (isIntersecting && !calm) { if (!v.src) v.src = v.dataset.src; play(v); } else v.pause(); }), { rootMargin: '80px' });
+const grid = $('#grid');
+for (const [name, group, about, use] of VIDEOS) {
+  const li = document.createElement('li'); li.dataset.group = group; li.dataset.text = [name.replace(/-/g, ' '), about, use].join(' ').toLowerCase();
+  li.innerHTML = `<button class="item" aria-haspopup="dialog"><span class="pic"><video muted loop playsinline preload="none" poster="clips/${name}.jpg" data-src="clips/${name}.mp4" tabindex="-1" aria-hidden="true"></video></span><strong></strong><span class="about"></span></button>`;
+  li.querySelector('strong').textContent = nice(name); li.querySelector('.about').textContent = about;
+  li.firstChild.onclick = () => { history.replaceState(null, '', '#' + name); show(name); }; grid.append(li); seen.observe(li.querySelector('video'));
+}
+const GROUPS = [['', 'All'], ['drawn', 'Drawn looks'], ['3d', '3D looks'], ['format', 'Formats']]; let group = '';
+const filter = () => { const q = $('#find').value.trim().toLowerCase(); let n = 0; for (const li of grid.children) { const ok = (!group || li.dataset.group === group) && q.split(/\s+/).every((w) => li.dataset.text.includes(w)); li.hidden = !ok; n += ok; } $('#none').hidden = n > 0; $('#count').textContent = n + ' videos shown'; };
+for (const [id, label] of GROUPS) { const b = document.createElement('button'); b.textContent = label + ' ' + (id ? VIDEOS.filter((v) => v[1] === id).length : VIDEOS.length); b.setAttribute('aria-pressed', id === group); b.onclick = () => { group = id; [...$('#groups').children].forEach((x) => x.setAttribute('aria-pressed', x === b)); filter(); }; $('#groups').append(b); }
+$('#find').oninput = filter;
+
+/* one video, larger, with the words for the agent */
+const box = $('#box');
+function show(name) {
+  const v = VIDEOS.find((x) => x[0] === name); if (!v) return;
+  $('#box-name').textContent = nice(name); $('#box-about').textContent = v[2] + '.'; $('#box-for').textContent = v[3][0].toUpperCase() + v[3].slice(1) + '.';
+  $('#box-prompt').textContent = v[1] === 'format' ? `Make a video about [your subject] with the VLOW template "${name}". Show me a first version before you go on.` : `Make a short story about [your subject] in the style of the VLOW template "${name}". Show me a first version before you go on.`;
+  const film = $('#box-video'); film.poster = `clips/${name}.jpg`; film.src = `clips/${name}.mp4`; if (!box.open) box.showModal(); if (!calm) play(film);
+}
+box.onclose = () => { $('#box-video').pause(); history.replaceState(null, '', location.pathname + location.search); }; $('#close').onclick = () => box.close(); box.onclick = (e) => { if (e.target === box) box.close(); };
+const fromLink = () => { if (location.hash.length > 1) show(location.hash.slice(1)); }; addEventListener('hashchange', fromLink); fromLink();
+
+/* the same scene in another look: the new clip waits until it stands at the same moment, then takes over */
+const stage = $('#stage'); let now = null, turn = 0;
+function look(name, button) {
+  const mine = ++turn, v = document.createElement('video'), at = now ? now.currentTime : 0; Object.assign(v, { muted: true, loop: true, playsInline: true, src: `looks/${name}.mp4` }); v.setAttribute('aria-label', `A boy runs in, jumps and dances next to a cat, in the look ${name}`); v.style.zIndex = 0; if (now) now.style.zIndex = 1;
+  [...$('#chips').children].forEach((b) => b.setAttribute('aria-pressed', b === button));
+  const swap = () => { if (mine !== turn) return v.remove(); const old = now; now = v; v.style.zIndex = 2; if (old) old.remove(); };
+  v.onloadedmetadata = () => { v.currentTime = Math.min(now ? now.currentTime : 0.9, v.duration - 0.1); }; v.onseeked = () => { v.onseeked = null; if (!calm && onScreen) play(v); swap(); }; stage.append(v);
+}
+const CALLED = { stick: 'stick man', blocks: 'toy blocks', flat: 'flat cartoon', sticker: 'stickers', cartoon: '3D cartoon', lowpoly: 'low poly', stopmotion: 'stop motion', xray: 'x-ray', ink: 'black ink', retro: 'old console', shadow: 'shadow theatre', balloon: 'balloons', statue: 'statues' };
+let onScreen = false, started = false;
+for (const name of LOOKS) { const b = document.createElement('button'); b.className = 'chip'; b.textContent = CALLED[name] || name; b.setAttribute('aria-pressed', 'false'); b.onclick = () => look(name, b); $('#chips').append(b); }
+new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen && !started) { started = true; look(LOOKS[0], $('#chips').firstChild); } else if (now) { if (onScreen && !calm) play(now); else now.pause(); } }, { rootMargin: '200px' }).observe(stage);
+
+/* copy buttons */
+document.querySelectorAll('[data-copy]').forEach((b) => { const label = b.textContent; b.onclick = async () => { const el = $('#' + b.dataset.copy); let ok = true; try { await navigator.clipboard.writeText(el.textContent); } catch { ok = false; const r = document.createRange(); r.selectNodeContents(el); getSelection().removeAllRanges(); getSelection().addRange(r); } b.textContent = $('#said').textContent = ok ? 'Copied' : 'Selected, now press copy'; setTimeout(() => (b.textContent = label), 1800); }; });
+if (!calm) { const t = $('#tour'); new IntersectionObserver(([e]) => (e.isIntersecting ? play(t) : t.pause()), { threshold: 0.2 }).observe(t); }
+</script>
+</body>
+</html>

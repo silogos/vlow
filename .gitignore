@@ -7,6 +7,7 @@ data/
 .cache/
 renders/
 !/skills/vlow-studio/scripts/kit/index.html
+!/docs/index.html
 
 # HyperFrames caches
 .hyperframes/
