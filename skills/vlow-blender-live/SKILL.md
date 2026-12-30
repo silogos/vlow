@@ -101,7 +101,7 @@ Several animations in one file, such as walk and wave: give each action a name a
 | `m.copies('Tree', [[x, y, z, turn, scale], ...])` | Many copies at almost no cost. The original disappears |
 | `m.length`, `m.info`, `m.part(name)` | Length of the animation, custom properties, the Three.js object |
 | `reflections(strength, 'assets/sky.hdr')` | What metal, paint and glass mirror. Without a file: a neutral studio room, already on |
-| `lamp([x, y, z], { power, color, size, shadow })` | A lamp in a room; part of `three-photo`. See "Rooms" |
+| `lamp([x, y, z], { power, color, size, shadow })` | A lamp in a room or outdoors; part of `three-photo`. Returns the lamp, with `on(0..1)` to dim or switch it inside `animate`; setting `intensity` yourself has no effect. See "Rooms" |
 | `shadowFloor(size, z, strength)` | Only the shadow, for a transparent background or a baked floor |
 
 `m.where`, `m.length`, `m.info` and `m.part` have an answer only inside `animate` or a function given to `follow`: before that the file is still being read.
@@ -171,7 +171,7 @@ Measured on a laptop with an M1 Pro: ten scenes, 3 minutes 16 seconds, 17 files 
 - **Look at full-size pictures**, not only the contact sheet: `snap` prints their paths. Dots, seams and shapes that poke through each other show only there.
 - **File size.** The scene reads the whole file before its first picture. Up to about 25 MB a file is comfortable; the largest part is usually the baked pictures (`size`) or trees and stones that should be `copies()`.
 - **Is it smooth?** Every sample draws the whole scene again. On a laptop with an M1 Pro a village with two characters, 700,000 triangles in all, played in Studio at about 40 pictures a second with 4 samples and 28 with 6.
-  Too slow: fewer samples, then fewer triangles far away and `copies()`.
+  Only slow while watching: `studio.py preview <p> --light`. Too slow in general: fewer samples, then fewer triangles far away and `copies()`.
 - **Colours look too light or too dark?** `sun`, `ambient`, `sky` and `exposure` add up. Change one at a time.
 - **Shadows** reach as far as `range` in `setup()`. The larger, the coarser.
 - **The finished GLB does not depend on the voice.** After `voice` nothing has to be exported again, as long as the scene uses `at()`.

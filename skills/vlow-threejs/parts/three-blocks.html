@@ -73,7 +73,8 @@
     }
   }
   const cloud = (pos, s = 1) => { const o = resize(pivot(pos), s); [[0, 0, 2.6, 0.7], [-0.4, 0.5, 1.2, 0.7], [0.6, 0.35, 1, 0.5]].forEach(([x, z, w, h]) => box([w, 0.9, h], [x, 0, z], 'white', o, 0.12)); return o; };
-  const tree = (pos, s = 1) => { const o = resize(pivot(pos), s); box([0.5, 0.5, 1.6], [0, 0, 0.8], 'brown2', o); box([2, 2, 1.1], [0, 0, 2], 'leaf', o, 0.08, 0.5); box([1.3, 1.3, 0.8], [0, 0, 2.95], 'leaf', o, 0.08, 0.5); return o; };
+  /* `var`, because the part three-world has a tree() too; a position in front means this one */
+  var tree = ((real) => (pos, s = 1) => { if (!Array.isArray(pos)) return real(pos); const o = resize(pivot(pos), s); box([0.5, 0.5, 1.6], [0, 0, 0.8], 'brown2', o); box([2, 2, 1.1], [0, 0, 2], 'leaf', o, 0.08, 0.5); box([1.3, 1.3, 0.8], [0, 0, 2.95], 'leaf', o, 0.08, 0.5); return o; })(tree);
   const solarPanel = (parent, pos, w = 3.2, h = 2) => {
     const o = pivot(pos, parent), k = 4, b = 3; box([w, 0.16, h], [0, 0, 0], 'white', o);
     for (let i = 0; i < k * b; i++) box([w / k - 0.1, 0.06, h / b - 0.1], [(i % k + 0.5) * w / k - w / 2, -0.09, (Math.floor(i / k) + 0.5) * h / b - h / 2], 'panel', o, 0.03);
