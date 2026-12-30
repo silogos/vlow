@@ -32,6 +32,7 @@ Something missing? Say what it is for and ask before installing it. Optional, to
 | `vlow-series` | the same characters, place, voices and look in every episode |
 | `vlow-first-viewer` | is the script clear? A reader who knows nothing tells you, before voice and animation |
 | `vlow-visuals` | what a scene shows. It leads to the skills for a single visual tool |
+| `vlow-realistic` | anything realistic in 3D, made of code, also turns a plain 3D scene into a real-looking one: objects, rooms with window light, houses, stone, plants, palms and rice fields, mist, water, cars, a wet race track, rain, night and passing hours |
 | `vlow-lipsync` | a mouth that takes the shape of every sound, for any avatar and any voice |
 | `vlow-tools` | voice, sounds, music and visuals with any tool |
 | `vlow-themes` | the look: size, colours, fonts |
@@ -68,6 +69,7 @@ videos/<name>/                the user's projects
   script.txt                  the script, source of truth
   video.json                  the settings
   scenes/                     the picture of each scene
+  sound/                      the program that calculates sounds, if used
   recordings/                 finished voice files, one per sentence, if used
   assets/                     music, sfx/<name>, visual/<name> and other files, from any tool
   <tool>/                     sources of a visual tool, if used

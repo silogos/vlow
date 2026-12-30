@@ -1,0 +1,81 @@
+<!-- Time and weather: morning to night, moon and stars, rain, wet ground, street lamps, lightning. Include it after "three-world". Usage is in the vlow-realistic skill. -->
+<script>
+  /* the clock of the world. Returns day(hour, { rain, flash, turn }) for animate, before aim(): the sun, moon, sky, mist colour and exposure of that hour, 0..24.
+     sky: what air() returned. turn: degrees; 0 lets the sun rise on the right and set on the left. rain 0..1 covers the sky. bright: exposure of the whole */
+  const dayTime = (sky, { turn = 0, bright = 1, moon = [-0.35, 0.8, 0.45] } = {}) => {
+    const C3 = (h) => new THREE.Color(h), look = sky.sky.material.uniforms, base = { exposure: stage.look.toneMappingExposure }, away = new THREE.Vector3(...moon).normalize(), sun = new THREE.Vector3(), up = new THREE.Vector3(0, 0, 1);
+    /* by the height of the sun: horizon, top, glow around the sun, light of the sun, its strength, light of the sky, its strength, exposure */
+    const rows = [[-0.26, '#141D31', '#050914', '#000000', '#8FA9E8', 0, '#5B78B8', 0.2, 1.5], [-0.1, '#4A4460', '#141F3F', '#7A2E1C', '#FF7A3C', 0, '#7686BA', 0.42, 1.4], [0.0, '#C9805A', '#38507F', '#FF6A2A', '#FF7F3E', 2.4, '#A3A9CC', 0.75, 1.35], [0.16, '#E0B48C', '#5A7FAE', '#FF9A4A', '#FFB473', 4.8, '#B9C8E2', 0.8, 1.15], [0.42, '#D6D8D2', '#5F93C4', '#5A4630', '#FFE6C4', 5, '#CFE0F2', 0.9, 1], [0.85, '#CFDBE2', '#4C86C2', '#2C2820', '#FFF4E2', 5.2, '#D6E6F6', 1, 0.95]]
+      .map((r) => r.map((v) => (typeof v === 'string' ? C3(v) : v)));
+    const now = [0, C3(0), C3(0), C3(0), C3(0), 0, C3(0), 0, 0], grey = C3(0), night = C3('#8FA9E8');
+    return (hour, { rain = 0, flash = 0 } = {}) => {
+      const a = (hour - 6) / 12 * pi; sun.set(cos(a), -0.5 * Math.max(0.25, sin(a)), sin(a) * 0.9).normalize().applyAxisAngle(up, rad(turn)); const h = sun.z;
+      let i = 0; while (i < rows.length - 2 && h > rows[i + 1][0]) i++; const p = rows[i], q = rows[i + 1], k = clamp((h - p[0]) / (q[0] - p[0]));
+      p.forEach((v, j) => { if (j) now[j] = typeof v === 'number' ? mix(v, q[j], k) : now[j].lerpColors(v, q[j], k); });
+      const dark = clamp((-h - 0.08) / 0.16), cover = clamp(rain); /* 1 = night */
+      grey.copy(now[1]).lerp(now[2], 0.5); const l = grey.r * 0.3 + grey.g * 0.55 + grey.b * 0.15; grey.setRGB(l * 0.85, l * 0.92, l * 1.02); now[1].lerp(grey, cover * 0.85); now[2].lerp(grey.multiplyScalar(0.7), cover * 0.85);
+      if (flash) { now[1].lerp(C3('#9FB4DA'), flash * 0.7); now[2].lerp(C3('#6F86B8'), flash * 0.6); }
+      look.a.value.copy(now[1]); look.b.value.copy(now[2]); look.cloud.value.copy(now[2]).multiplyScalar(0.42).lerp(now[1], clamp((h - 0.1) / 0.3) * (1 - 0.6 * cover)); look.g.value.copy(now[3]).multiplyScalar(1 - cover); look.s.value.copy(sun); look.night.value = dark * (1 - cover); look.moon.value.copy(away); world.fog.color.copy(now[1]);
+      /* by night the same lamp is the moon; both are out when it moves over */
+      const moonlit = h < -0.09; sunDirection.copy(moonlit ? away : sun); if (sunDirection.z < 0.05) { sunDirection.z = 0.05; sunDirection.normalize(); }
+      sunLight.color.copy(moonlit ? night : now[4]); sunLight.intensity = (moonlit ? 0.9 * dark : now[5]) * (1 - 0.92 * cover) + flash * 3;
+      const soft = now[7] * (1 + 0.6 * cover * dark) + flash * 1.2; ambientLight.intensity = 2.2 * (stage.dome ? 0.22 : 0.6) * soft; ambientLight.color.copy(now[6]); ambientLight.groundColor.copy(now[6]).multiplyScalar(0.6); if (stage.dome) { stage.dome.intensity = soft; stage.dome.color.copy(now[6]); }
+      stage.look.toneMappingExposure = renderer.toneMappingExposure = base.exposure * bright * now[8];
+      mirrored.forEach(([m, s]) => { m.envMapIntensity = s * clamp(soft * (1 - 0.3 * cover), 0.06, 1) * (h > 0 ? 1 : 0.5); }); worldNight.value = dark;
+      return { dark: clamp((0.1 - h) / 0.2), height: h };
+    };
+  };
+  const worldNight = { value: 0 }, lampSpots = { value: [...Array(8)].map(() => new THREE.Vector4(0, 0, -999, 0)) }, lampTint = { value: new THREE.Color('#FFC27A') };
+
+  /* street lamps. spots: [[x, y, z, turn], ...], at most 8; the arm points along turn degrees, 0 = towards -y. Returns { on(0..1) or on([one per lamp]) } */
+  const streetLamps = (spots, { height = 5, color = '#FFC27A', power = 1, arm = 1.1, haze = 0.5, pole = '#2E3438' } = {}) => {
+    if (spots.length > 8) throw new Error('streetLamps: at most 8 in a scene, because each one lights every surface. Use scatter() for lamps far away');
+    const steel = matter('plain', { color: pole, stain: 0.3, moss: 0 }), tint = new THREE.Color(COLORS[color] || color), across = arm, post = joined([
+      [new THREE.CylinderGeometry(0.045, 0.07, height, 12).rotateX(pi / 2), spot([0, 0, height / 2])], [new THREE.CylinderGeometry(0.11, 0.13, 0.5, 12).rotateX(pi / 2), spot([0, 0, 0.25])],
+      [new THREE.TorusGeometry(across / 2, 0.028, 8, 20, pi).rotateX(pi / 2).rotateZ(pi / 2), spot([0, -across / 2, height - 0.02])], [new THREE.CylinderGeometry(0.06, 0.24, 0.2, 20, 1, true).rotateX(pi / 2), spot([0, -across, height - 0.12])]]);
+    steel.side = THREE.DoubleSide; scatter([post, steel], spots.map(([x, y, z = 0, turn = 0]) => [x, y, z, turn, 1]));
+    const beam = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: tint }, k: { value: 0 } }, vertexShader: 'varying vec3 n, e; varying float h; void main() { h = uv.y; n = normalMatrix * normal; vec4 q = modelViewMatrix * vec4(position, 1.); e = -q.xyz; gl_Position = projectionMatrix * q; }', fragmentShader: 'uniform vec3 c; uniform float k; varying vec3 n, e; varying float h; void main() { float a = pow(abs(dot(n, e)) / max(length(n) * length(e), 1e-5), 2.5); gl_FragColor = vec4(c * a * k * pow(max(h, 0.), 2.2) * .5, 1.); }' });
+    const all = spots.map(([x, y, z = 0, turn = 0], i) => {
+      const hx = x + across * sin(rad(turn)), hy = y - across * cos(rad(turn)), top = z + height - 0.2, glow = new THREE.MeshStandardMaterial({ color: '#FFF3DC', emissive: tint, emissiveIntensity: 0 }), b = ball(0.085, [hx, hy, top + 0.02], glow); b.castShadow = false;
+      const l = new THREE.SpotLight(tint, 0, height * 5, rad(66), 0.7, 1.6); l.position.set(hx, hy, top); l.target.position.set(hx, hy, z); world.add(l, l.target);
+      const m = beam.clone(); m.uniforms.c.value = tint; const cone = mesh(new THREE.CylinderGeometry(0.1, height * 0.55, height, 40, 1, true).translate(0, -height / 2, 0).rotateX(pi / 2), m, [hx, hy, top]); cone.castShadow = cone.receiveShadow = false; cone.renderOrder = 2; cone.visible = false;
+      return { glow, l, m, cone, at: [hx, hy, top] };
+    });
+    lampTint.value = tint;
+    return { on: (k) => all.forEach(({ glow, l, m, cone, at: p }, i) => { const v = Array.isArray(k) ? k[i] : k; glow.emissiveIntensity = 7 * v; l.intensity = 95 * power * v * (height / 5) ** 1.6; m.uniforms.k.value = haze * v; cone.visible = v > 0.001; lampSpots.value[i].set(...p, v * power); }) };
+  };
+  /* an old lamp that blinks a few times before it stays on: 0..1 */
+  const flicker = (t, start, i = 0) => { const u = (t - start - 0.25 * rand(i * 7 + 1)) / 0.7; if (u <= 0) return 0; if (u >= 1) return 1; return rand(Math.floor(u * 9) + i * 13) > 0.5 - u * 0.4 ? 0.35 + 0.65 * u : 0.05; };
+  /* light of flashes at these seconds, for day(..., { flash }): 0..1 */
+  const lightning = (t, seconds) => Math.min(1, seconds.reduce((s, a, i) => s + [0, 0.11, 0.24].reduce((v, d, j) => v + (t >= a + d ? [0.7, 1, 0.5][j] * exp(-(t - a - d) * (j < 2 ? 22 : 7)) * (0.7 + 0.3 * rand(i + j)) : 0), 0), 0));
+
+  /* rain around the camera, and where it lands. area: [x0, y0, x1, y1] for the splashes; ground: height of the land, a number or (x, y) => z. wind: metres it drifts per metre of fall.
+     Returns { fall(0..1), wet(0..1) }: how hard it rains, and how wet all surfaces made with matter() are. The ground stays wet after the rain */
+  const rain = ({ drops = 9000, wind = [0.1, 0.02], area = [-12, -8, 12, 10], ground = 0, splashes = 420, size = 1 } = {}) => {
+    const g = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)), n = new THREE.InstancedBufferAttribute(new Float32Array(drops), 1); for (let i = 0; i < drops; i++) n.setX(i, i); g.setAttribute('n', n); g.instanceCount = drops;
+    const much = { value: 0 }, dim = { value: new THREE.Color() }, shared = { wClock: worldClock, much, dim, lamps: lampSpots, tint: lampTint };
+    const lampLight = 'uniform vec4 lamps[8]; uniform vec3 tint, dim; vec3 lit(vec3 p) { vec3 c = dim; for (int i = 0; i < 8; i++) { vec3 d = lamps[i].xyz - p; float r = dot(d, d); c += tint * lamps[i].w * 7. / (1.5 + r) * smoothstep(.1, .55, d.z / sqrt(r)); } return c; }\n';
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { ...shared, wind: { value: new THREE.Vector2(...wind) }, thick: { value: size }, roomA: worldRoom[0], roomB: worldRoom[1] },
+      vertexShader: `attribute float n; uniform float wClock, much, thick; uniform vec2 wind; uniform vec4 roomA, roomB; varying vec2 u; varying vec3 c;\n${WORLD_NOISE}${lampLight}
+        void main() { u = uv; vec3 r = vec3(wHash(vec3(n, 1., 7.)), wHash(vec3(n, 5., 3.)), wHash(vec3(n, 9., 2.))), size = vec3(26., 26., 13.); float v = 8. + 2.5 * r.x;
+          vec3 way = normalize(vec3(wind, -1.)), p = r * size + vec3(wind, -1.) * v * wClock, mid = cameraPosition; p = mod(p - mid + size * .5, size) - size * .5 + mid;
+          vec3 side = normalize(cross(way, p - cameraPosition)); float far = distance(p, cameraPosition); p += way * position.y * (.3 + .22 * r.y) + side * position.x * max(.004, far * .0012) * thick;
+          if (roomB.w > 0. && all(greaterThan(p, roomA.xyz - .25)) && all(lessThan(p, roomB.xyz + vec3(.25, .25, 9.)))) { gl_Position = vec4(0., 0., 9., 1.); return; } /* a room keeps the rain out */
+          c = lit(p) * smoothstep(.5, 2.2, far) * step(r.z, much) * smoothstep(14., 8., far); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
+      fragmentShader: 'varying vec2 u; varying vec3 c; void main() { float a = max(0., 1. - abs(u.x * 2. - 1.)) * smoothstep(0., .25, u.y) * smoothstep(1., .5, u.y); gl_FragColor = vec4(c * a * 1.25, 1.); }',
+    });
+    const o = new THREE.Mesh(g, m); o.frustumCulled = o.visible = false; o.renderOrder = 4; world.add(o);
+    /* where a drop lands: a ring on the ground and a small crown above it */
+    const G = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)), at4 = new THREE.InstancedBufferAttribute(new Float32Array(splashes * 8), 4); G.setAttribute('spot4', at4); G.instanceCount = splashes * 2;
+    const M = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: shared,
+      vertexShader: `attribute vec4 spot4; varying vec2 u; varying float a, up; varying vec3 c;\n${lampLight} void main() { u = uv * 2. - 1.; a = abs(spot4.w); up = step(spot4.w, 0.); vec3 p = spot4.xyz; c = lit(p + vec3(0., 0., .1));
+        vec4 q; if (up > .5) { q = viewMatrix * vec4(p + vec3(0., 0., .045), 1.); q.xy += position.xy * .075; } else q = viewMatrix * vec4(p + vec3(position.xy * .17 * (.25 + a), 0.), 1.); gl_Position = projectionMatrix * q; }`,
+      fragmentShader: 'varying vec2 u; varying float a, up; varying vec3 c; void main() { float d = length(u), k; if (up > .5) { float y = u.y * .5 + .5, h = 4. * a * (1. - a); k = smoothstep(.12, .0, abs(abs(u.x) - y * .6 * (.4 + a))) * smoothstep(h, h * .4, y) * (1. - a); } else k = smoothstep(.16, .0, abs(d - .8)) * (1. - a) * .55; gl_FragColor = vec4(c * k * 1.3, 1.); }',
+    });
+    const S = new THREE.Mesh(G, M); S.frustumCulled = S.visible = false; S.renderOrder = 4; world.add(S); const high = typeof ground === 'function' ? ground : () => ground;
+    steps.push((t) => { if (!much.value) return; for (let i = 0; i < splashes; i++) { const life = 0.22 + 0.12 * rand(i + 3), c = t / life + rand(i), id = Math.floor(c), a = c - id, r = id * 7.13 + i * 3.7, x = mix(area[0], area[2], rand(r)), y = mix(area[1], area[3], rand(r + 1.7)), z = i < splashes * much.value ? high(x, y) + 0.02 : -999; at4.setXYZW(i * 2, x, y, z, a + 0.001); at4.setXYZW(i * 2 + 1, x, y, z, -a - 0.001); } at4.needsUpdate = true; });
+    return { fall: (k) => { much.value = clamp(k); o.visible = S.visible = k > 0.001; const s = 0.14 + 0.5 * clamp(ambientLight.intensity / 0.6); dim.value.setRGB(s * 0.62, s * 0.7, s * 0.8); }, wet: (k) => { worldWet.value = clamp(k); } };
+  };
+</script>

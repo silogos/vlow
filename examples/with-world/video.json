@@ -1,0 +1,18 @@
+{
+  "type": "film",
+  "language": "en",
+  "title": "A house made of rules",
+  "theme": "chalkboard",
+  "format": "landscape",
+  "voice": {
+    "tool": "edge",
+    "pronounce": {}
+  },
+  "sfx": {
+    "tool": "synth",
+    "volume": 0.5,
+    "sounds": {}
+  },
+  "music": false,
+  "ending": 2.5
+}

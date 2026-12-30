@@ -96,6 +96,7 @@ A speech bubble that follows a character is in `examples/with-threejs/scenes/par
 
 ## See Also
 
+- `vlow-realistic` — makes any scene in this engine realistic with `realistic()` and `makeReal()`: light, surfaces, roofs, plants, rooms, mist, water, weather, night, cars, racing
 - `vlow-blender-live` — models from a GLB file in this engine, and `photo()`
 - `vlow-blender` — rendered clips
 - `vlow-visuals` — choosing the right kind of picture

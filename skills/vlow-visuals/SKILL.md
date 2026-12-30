@@ -12,6 +12,7 @@ Choose the simplest thing that explains the sentence:
 | **HTML and GSAP** | text, numbers, diagrams, code, interfaces. The default: fast, sharp, follows the theme |
 | **3D lines** (`lines3d`, below) | technical objects seen from a moving camera |
 | **Three.js** (`vlow-threejs`) | 3D objects and motion you see right away and revise easily. Nothing to install |
+| **Anything realistic** (`vlow-realistic`) | objects on a table, products, a plain 3D scene made real, houses, walls, plants, hills, mist, water, cars, a race track, rain and night outdoors, rooms indoors, calculated in the same engine |
 | **Blender, drawn live** (`vlow-blender-live`) | detailed 3D models, from Blender or any 3D program, that follow the words and need no rendering |
 | **Blender** (`vlow-blender`) | 3D only Blender can show, such as liquid, smoke and bodies that change shape. Every change is rendered again |
 | **Any other tool** | images, video, screen recordings, other 3D or animation programs, AI generators: save the result in `assets/visual/`, below |

@@ -1,0 +1,61 @@
+<!-- Realistic with two lines: realistic('morning') first, makeReal() last. Also turns plain 3D scenes into real ones. Include it after "three-world", and after "three-photo". Usage is in the vlow-realistic skill. -->
+<script>
+  /* light, sky, mist and finish that belong together. sun: strength, colour, [degrees from upright, 0, degrees round]; sky light: strength, colour; air: options of air(), null for none; photo: what differs from FILM */
+  const LOOKS = {
+    morning: { sun: [4.6, '#FFD7A6', [68, 0, -58]], sky: [0.8, '#C3D3EA'], air: { horizon: '#E6CFAE', top: '#6C97C4', mist: 170, glow: '#FFB468', clouds: 0.35 }, cloud: '#F3E1CC', photo: { exposure: 1.4 } },
+    day: { sun: [5.4, '#FFF1DC', [46, 0, -48]], sky: [0.95, '#CFE2F6'], air: { horizon: '#BCD4EA', top: '#2C6CBE', mist: 260, clouds: 0.4 }, cloud: '#F4F7FA', photo: { exposure: 1.25, saturation: 1.18 } },
+    evening: { sun: [4.4, '#FF9C5A', [82, 0, 128]], sky: [1.05, '#A9AFD2'], air: { horizon: '#D99A6E', top: '#4A5F94', mist: 170, glow: '#FF7F3A', clouds: 0.4 }, cloud: '#8A5A62', photo: { exposure: 1.7, bloom: 0.14 } },
+    night: { sun: [0.9, '#8FA9E8', [42, 0, -40]], sky: [0.24, '#5B78B8'], air: { horizon: '#1B2740', top: '#060A17', mist: 190 }, stars: 1, photo: { exposure: 2.1, bloom: 0.16, saturation: 1 } },
+    overcast: { sun: [0.7, '#E8EEF6', [35, 0, -40]], sky: [1.5, '#D8E0E8'], air: { horizon: '#C6CCCF', top: '#9AA5AE', mist: 130, clouds: 0.5 }, cloud: '#858E96', photo: { exposure: 1.35, saturation: 1.02 } },
+    studio: { sun: [3.4, '#FFF6EA', [48, 0, -52]], sky: [0.7, '#E4ECF6'], air: null, photo: { exposure: 1.3, softness: 14, vignette: 0.28 } },
+  };
+  /* first of all. look: a name of LOOKS. turn: degrees that move the sun round. range: half the width with shadows. backdrop: colour behind and under things in the studio.
+     air, photo: options that replace those of the look. Returns what air() returns, or null in the studio */
+  const realistic = (look = 'day', { turn = 0, range = 16, samples = 4, backdrop = '#A8A196', air: ownAir = {}, photo: ownPhoto = {} } = {}) => {
+    const L = LOOKS[look]; if (!L) throw new Error(`realistic: "${look}" does not exist. Choose from ${Object.keys(LOOKS).join(', ')}`);
+    const [power, colour, [x, y, z]] = L.sun; setup({ ambient: 0.2, sun: power, tint: L.sky[1], direction: [x, y, z + turn], range }); sunLight.color.set(colour);
+    let sky = null;
+    if (L.air) { sky = air({ ...L.air, ...ownAir }); const u = sky.sky.material.uniforms; if (L.cloud) u.cloud.value.set(L.cloud); if (L.stars) u.night.value = 1; }
+    else {
+      /* a sheet that curves up behind, and two large lamps that only show in shiny things */
+      const g = new THREE.PlaneGeometry(1, 1, 1, 60), p = g.attributes.position, r = 4; for (let i = 0; i < p.count; i++) { const s = (p.getY(i) + 0.5) * 44, a = clamp((s - 20) / (r * pi / 2)) * pi / 2, over = Math.max(0, s - 20 - r * pi / 2); p.setXYZ(i, p.getX(i) * 90, -14 + Math.min(s, 20) + r * sin(a), r * (1 - cos(a)) + over); }
+      g.computeVertexNormals(); const back = mesh(g, new THREE.MeshStandardMaterial({ color: COLORS[backdrop] || backdrop, roughness: 1, side: THREE.DoubleSide }), [0, 0, 0]); back.castShadow = false; back.material.userData.matter = 'plain';
+      [[[-7, -3, 6], [5, 7], 9], [[8, -5, 5], [2, 8], 5], [[0, -2, 10], [8, 4], 4]].forEach(([at3, size, k]) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(...size), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide, toneMapped: false, fog: false })); place(o, at3); o.up.set(0, 0, 1); o.lookAt(0, 0, 0.5); o.visible = false; world.add(o); mirrorOnly.push(o); });
+    }
+    if (typeof photo === 'function') photo({ ...FILM, sky: L.sky[0], skyColor: L.sky[1], samples, ...L.photo, ...ownPhoto });
+    /* close to small things the shadows have to be finer */
+    sunLight.shadow.normalBias = Math.min(0.03, 0.0022 * range); if (stage.dome) stage.dome.shadow.normalBias = Math.min(0.04, 0.003 * range);
+    /* the sky lights the scene already, so a scene that still sets ambient with mood() does not become pale */
+    if (stage.dome) stage.sample.push(() => { ambientLight.intensity = Math.min(ambientLight.intensity, 0.45); });
+    /* shiny things mirror this very place; done by itself when everything stands */
+    let ready = false; stage.before.push(() => { if (ready) return; ready = true; mirrorAll(); });
+    return sky;
+  };
+  /* everything of metal, glazed or polished that has no surroundings yet gets them, seen from its own middle */
+  const SHINY = { metal: 1, ceramic: 0.55, marble: 0.4, plastic: 0.4, leather: 0.25, painted: 0.2 };
+  const mirrorAll = () => {
+    const found = []; world.updateMatrixWorld(true); world.traverse((o) => { const m = o.isMesh && !Array.isArray(o.material) && o.material; if (m && SHINY[m.userData.matter] && !m.envMap) found.push(o); }); if (!found.length) return;
+    const all = new THREE.Box3(); found.forEach((o) => { const b = new THREE.Box3().setFromObject(o); if (b.getSize(new THREE.Vector3()).length() < 25) all.union(b); }); const c = all.isEmpty() ? new THREE.Vector3(0, 0, 1) : all.getCenter(new THREE.Vector3());
+    /* one look around for all; walls and floors stay in the picture, small things step aside */
+    const small = found.filter((o) => new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).length() < 6), had = new Set(); surroundings([c.x, c.y, Math.max(c.z, 0.3)], small.length ? small : found, 1);
+    const seen = (small[0] || found[0]).material.envMap; found.forEach((o) => { const m = o.material; if (had.has(m)) return; had.add(m); m.envMap = seen; m.envMapIntensity = SHINY[m.userData.matter]; mirrored.filter((x) => x[0] === m).forEach((x) => { x[1] = SHINY[m.userData.matter]; }); });
+  };
+  /* anything round, from its outline: [[radius, height], ...] from the foot up; go up outside and down inside for a bowl or a mug. sharp: true keeps corners */
+  const lathe = (outline, mat, pos, parent, { sharp = false, round = 64 } = {}) => {
+    const pts = outline.map(([r, z]) => new THREE.Vector2(Math.max(r, 0.0001), z)), way = sharp ? pts : new THREE.SplineCurve(pts).getPoints(pts.length * 8).map((v) => v.setX(Math.max(v.x, 0.0001)));
+    const g = new THREE.LatheGeometry(way, round).rotateX(pi / 2), o = mesh(g, mat, pos, parent); o.material.side = THREE.DoubleSide; return o;
+  };
+  /* last of all, before animate: gives every plain material below o a real surface, and leaves shapes and movement as they are.
+     as: { colour or name in COLORS: kind } or a kind for everything. Without it `painted`. wear 0..1: how used it looks. calm 0..1: how much of the brightness of toy colours is taken away. still: true for things that never move: stains and moss then follow the place.
+     Things that glow, are transparent or have a picture on them stay as they are. Returns how many materials were changed */
+  const makeReal = (o = world, { as = {}, wear = 0.4, calm = 0.5, still = false } = {}) => {
+    const kinds = {}, hex = (c) => '#' + new THREE.Color(COLORS[c] || c).getHexString(), done = new Set(), tone = {}; if (typeof as === 'object') Object.entries(as).forEach(([c, k]) => { if (!MATTER[k]) throw new Error(`makeReal: "${k}" does not exist. Choose from ${Object.keys(MATTER).join(', ')}`); kinds[hex(c)] = k; });
+    o.traverse((n) => (n.isMesh ? [].concat(n.material) : []).forEach((m) => {
+      if (done.has(m) || !m.isMeshStandardMaterial || m.userData.matter || m.map || m.transparent || m.emissiveIntensity > 0.02 && m.emissive.getHex()) return; done.add(m);
+      const kind = typeof as === 'string' ? as : kinds['#' + m.color.getHexString()] || 'painted', real = matter(kind, { stick: !still, along: kind === 'metal' || kind === 'timber' || kind === 'cloth' ? 'x' : 'z', moss: still ? 0.25 * wear : 0, stain: still ? 0.6 * wear : 0, vary: 0.3 });
+      /* changed in place, so code that already uses this material goes on working */
+      m.color.getHSL(tone); m.color.setHSL(tone.h, tone.s * (1 - 0.42 * calm), tone.l * (1 - 0.22 * calm)); m.roughness = 0.9; m.metalness = real.metalness; m.onBeforeCompile = real.onBeforeCompile; m.customProgramCacheKey = real.customProgramCacheKey; m.userData.matter = kind; m.needsUpdate = true;
+    }));
+    return done.size;
+  };
+</script>
