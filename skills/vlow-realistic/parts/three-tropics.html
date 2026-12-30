@@ -1,0 +1,115 @@
+<!-- Plants of the tropics: coconut palms, banana plants and wet rice fields with banks, flat or as terraces. Include it after the part "three-world". Usage is in the vlow-realistic skill. -->
+<script>
+  const { coconutPalm, bananaPlant, riceField } = (() => {
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), Z = V(0, 0, 1), soft = (n) => { n = clamp(n); return n * n * (3 - 2 * n); };
+    /* a bent sheet of nu x nv faces from a function (u, v) => point. round: its long sides meet, as on a stem */
+    const sheet = (nu, nv, f, round) => {
+      const g = new THREE.PlaneGeometry(1, 1, nu, nv), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const q = f(g.attributes.uv.getX(i), g.attributes.uv.getY(i)); p.setXYZ(i, q.x, q.y, q.z); }
+      g.computeVertexNormals(); const n = g.attributes.normal;
+      if (round) for (let j = 0; j <= nv; j++) { const a = j * (nu + 1), b = a + nu, m = V(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize(); n.setXYZ(a, m.x, m.y, m.z); n.setXYZ(b, m.x, m.y, m.z); }
+      return g;
+    };
+    /* a rib that leaves the stem at `lift` degrees from upright and bends down by `droop` degrees. at(u) => { p, along, side, up } */
+    const rib = (from, turn, lift, droop, length, power = 1.4) => {
+      const n = 24, out = V(cos(turn), sin(turn), 0), side = V(-sin(turn), cos(turn), 0), pts = [from.clone()]; const angle = (u) => rad(lift + droop * u ** power);
+      for (let i = 0; i < n; i++) { const a = angle((i + 0.5) / n); pts.push(pts[i].clone().addScaledVector(out, sin(a) * length / n).addScaledVector(Z, cos(a) * length / n)); }
+      return (u) => { const k = clamp(u) * n, i = Math.min(n - 1, Math.floor(k)), a = angle(u); return { p: pts[i].clone().lerp(pts[i + 1], k - i), along: out.clone().multiplyScalar(sin(a)).addScaledVector(Z, cos(a)), up: out.clone().multiplyScalar(-cos(a)).addScaledVector(Z, sin(a)), side }; };
+    };
+    const tube = (at, thick, nv = 14, nu = 6, u0 = 0) => sheet(nu, nv, (a, v) => { const { p, side, up } = at(u0 + (1 - u0) * v), r = thick(v), k = a * 2 * pi; return p.addScaledVector(side, -r * cos(k)).addScaledVector(up, r * sin(k)); }, true);
+    const triangles = (list) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(list, 3)); g.computeVertexNormals(); return g; };
+    const put = (list, ...points) => points.forEach((p) => list.push(p.x, p.y, p.z)), still = new THREE.Matrix4(), all = (list) => joined(list.map((g) => [g, still]));
+
+    /* a coconut palm for scatter(). height of the trunk and lean, in metres; fronds: how full; length of a frond; nuts: true or false */
+    const coconutPalm = ({ height = 9, lean = 1.3, fronds = 24, length = 4.2, nuts = true, color = '#55722C', bark = '#8B7B66', seed = 1, sway = 0.0011 } = {}) => {
+      const R = (i) => rand(i + seed * 97.3), way = R(1) * 2 * pi, axis = (v) => { const k = lean * v ** 1.7; return V(k * cos(way), k * sin(way), height * v - 0.25 * (1 - v)); }, rings = Math.round(height * 7);
+      const trunk = sheet(12, rings * 2, (a, v) => { const k = a * 2 * pi, r = (0.105 + 0.05 * (1 - v) + 0.13 * exp(-v * height / 0.45)) * (1 + 0.05 * (Math.round(v * rings * 2) % 2)) * (1 + 0.05 * sin(k * 2 + v * 9)); return axis(v).add(V(r * cos(k), r * sin(k), 0)); }, true);
+      const crown = axis(1), leaves = [], ribs = [], dead = [];
+      for (let i = 0; i < fronds; i++) {
+        /* young ones stand up in the middle, old ones hang; the last two are dry */
+        const age = (i + 0.5) / fronds, dry = i >= fronds - 2, long = length * (0.72 + 0.28 * soft(age * 4)) * (0.92 + 0.16 * R(i + 20)), at = rib(crown.clone().add(V(0, 0, 0.12 - 0.3 * age)), i * 2.4 + 0.5 * R(i + 5), 8 + 92 * age ** 0.85 + (dry ? 38 : 0), 48 + 34 * R(i + 9) - (dry ? 25 : 0), long), twist = 0.5 * (R(i + 31) - 0.5), n = 46, into = dry ? dead : leaves;
+        (dry ? dead : ribs).push(...(dry ? [] : [tube(at, (v) => 0.034 * (1 - v) ** 0.7 + 0.004, 16, 5)]));
+        for (let j = 0; j < n; j++) for (const s of [-1, 1]) {
+          const u = 0.14 + 0.86 * (j + 0.5 * R(j + i * 53 + s)) / n, { p, along, side, up } = at(u), k = R(i * 211 + j * 3 + s), l = 0.92 * (0.35 + 0.65 * sin(pi * Math.min(1, 0.12 + 0.86 * u)) ** 0.7) * (0.9 + 0.2 * k) * (length / 4.2) * (dry ? 0.7 : 1), hang = 0.15 + 0.55 * age + 0.35 * k + s * twist + (dry ? 0.5 : 0), lead = 0.45 + 0.5 * u;
+          const d = side.clone().multiplyScalar(s * cos(hang)).addScaledVector(up, -0.55 * sin(hang)).addScaledVector(Z, -0.45 * sin(hang)).addScaledVector(along, lead).normalize(), w = along.clone().multiplyScalar(0.021 * (length / 4.2) * (dry ? 0.6 : 1)), a = p.clone(), b = a.clone().addScaledVector(d, l * 0.5), c = b.clone().addScaledVector(d, l * 0.46).addScaledVector(Z, -l * (0.1 + 0.16 * k));
+          put(into, a.clone().sub(w), a.clone().add(w), b.clone().addScaledVector(w, 1.3), a.clone().sub(w), b.clone().addScaledVector(w, 1.3), b.clone().addScaledVector(w, -1.3), b.clone().addScaledVector(w, -1.3), b.clone().addScaledVector(w, 1.3), c);
+        }
+      }
+      const parts = [[trunk, matter('bark', { color: bark, moss: 0.12, bump: 0.02 })], [triangles(leaves), matter('leaf', { color, sway })], [all(ribs), matter('plain', { color: '#8C9350', moss: 0, sway })], [triangles(dead), matter('leaf', { color: '#8E6E42', sway })]];
+      if (nuts) parts.push([all([...Array(9)].map((_, i) => { const a = i * 2.4 + seed, r = 0.2 + 0.06 * R(i + 70); return new THREE.SphereGeometry(0.115, 12, 9).scale(1, 1, 1.18).translate(crown.x + r * cos(a), crown.y + r * sin(a), crown.z - 0.2 - 0.17 * R(i + 80)); })), matter('plain', { color: '#8A8A3C', moss: 0, stain: 0.2, sway })]);
+      return parts;
+    };
+
+    /* a clump of banana plants for scatter(). stems: how many; height of the tallest stem in metres; torn 0..1: how far the wind has split the leaves; fruit: a bunch on the tallest */
+    const bananaPlant = ({ stems = 3, height = 2.3, torn = 0.5, fruit = false, color = '#6C9236', seed = 1, sway = 0.006 } = {}) => {
+      const R = (i) => rand(i + seed * 61.7), trunks = [], blades = [], ribs = [], dry = [], fingers = [], hearts = [];
+      const blade = (at, wide, k, old, into) => {
+        /* two halves, each split into strips that hang differently */
+        for (const s of [-1, 1]) for (let j = 0, n = 26; j < n;) {
+          let e = j + 1; while (e < n && R(k + e * 3 + s * 7) > (old ? 0.5 : 0.42 * torn)) e++;
+          const u0 = 0.15 + 0.85 * j / n, u1 = 0.15 + 0.85 * e / n, split = (e - j < n ? 1 : 0) * torn, own = split * (R(k + j + s * 11) - 0.25) * 0.75 + (old ? 0.7 + 0.6 * R(k + j * 5 + s) : 0), open = 0.012 * split;
+          into.push(sheet(Math.max(2, (e - j) * 2), 5, (a, v) => {
+            const u = u0 + (u1 - u0) * (0.5 + (a - 0.5) * (1 - open / (u1 - u0) * v)), x = (u - 0.15) / 0.85, { p, along, side, up } = at(u), w = wide * Math.min(1, (x / 0.16) ** 0.6) * Math.min(1, ((1 - x) / 0.3 + 0.0001) ** 0.55), f = 0.5 - 0.35 * x - (0.35 + own) * v - 0.015 * sin(u * 260);
+            return p.addScaledVector(side, s * w * v * cos(f)).addScaledVector(up, w * v * sin(f)).addScaledVector(along, 0.16 * w * v);
+          }));
+          j = e;
+        }
+      };
+      for (let m = 0; m < stems; m++) {
+        const big = m ? 0.42 + 0.45 * R(m + 3) : 1, a = m * 2.3 + seed, r = m ? 0.34 + 0.25 * R(m + 8) : 0, h = height * big, foot = V(r * cos(a), r * sin(a), -0.1), tip = foot.clone().add(V(0.16 * h * (R(m + 12) - 0.5) + 0.1 * r * cos(a), 0.16 * h * (R(m + 14) - 0.5) + 0.1 * r * sin(a), h + 0.1));
+        trunks.push(sheet(12, 14, (b, v) => { const k = b * 2 * pi, q = (0.125 - 0.06 * v + 0.05 * exp(-v * 9)) * (0.55 + 0.45 * big) * (1 + 0.05 * sin(k * 3 + v * 5)); return foot.clone().lerp(tip, v).add(V(q * cos(k), q * sin(k), 0)); }, true));
+        const leaves = Math.round(6 + 3 * big);
+        for (let i = 0; i < leaves + 2; i++) {
+          const old = i >= leaves, age = i / (leaves - 1), k = m * 401 + i * 37, long = (old ? 1.3 : 1.55 + 0.75 * R(k)) * (0.45 + 0.55 * big) * height / 2.3, at = rib(tip.clone().add(V(0, 0, old ? -0.12 - 0.2 * R(k) : -0.05)), i * 2.4 + m + 0.6 * R(k + 1), old ? 150 : 6 + 52 * age, old ? 26 : 38 + 62 * R(k + 2) + 25 * age, long, 1.7);
+          blade(at, (old ? 0.15 : 0.3) * (0.5 + 0.5 * big) * height / 2.3, k + 900, old, old ? dry : blades); (old ? dry : ribs).push(tube(at, (v) => (0.024 * (1 - v) + 0.004) * (0.5 + 0.5 * big), 16, 5));
+        }
+        if (fruit && !m) {
+          const at = rib(tip.clone(), a + 1.2, 35, 150, 1.25 * height / 2.3, 0.7); ribs.push(tube(at, () => 0.022, 18, 6));
+          for (let q = 0; q < 6; q++) for (let i = 0; i < 11; i++) { const c = at(0.5 + 0.065 * q), t = i / 11 * 2 * pi + q * 0.4, d = c.side.clone().multiplyScalar(cos(t)).addScaledVector(c.up, sin(t)), l = 0.15 - 0.011 * q; fingers.push(sheet(6, 5, (b, v) => { const w = 0.019 * sin(pi * (0.1 + 0.84 * v)) ** 0.6, e = b * 2 * pi; return c.p.clone().addScaledVector(d, 0.025 + l * 0.75 * v).addScaledVector(Z, l * 0.75 * v * v).add(V(w * cos(e), w * sin(e), w * 0.6 * sin(e + 1))); }, true)); }
+          const end = at(1).p; hearts.push(sheet(12, 10, (b, v) => { const w = 0.05 * sin(pi * v ** 0.7) ** 0.8 * (1 + 0.06 * cos(b * 6 * pi)), e = b * 2 * pi; return V(end.x + w * cos(e), end.y + w * sin(e), end.z - 0.2 + 0.22 * v); }, true));
+        }
+      }
+      const parts = [[all(trunks), matter('bark', { color: '#8E8F58', moss: 0.1, stain: 0.6, bump: 0.012, size: 0.6 })], [all(blades), matter('leaf', { color, sway, vary: 0.25 })], [all(ribs), matter('plain', { color: '#A9B36A', moss: 0, sway })], [all(dry), matter('leaf', { color: '#6F5C44', sway })]];
+      if (fruit) parts.push([all(fingers), matter('plain', { color: '#9DAA3C', moss: 0, stain: 0.1, sway })], [all(hearts), matter('plain', { color: '#6B2438', moss: 0, sway })]);
+      return parts;
+    };
+
+    /* rice standing in water. sky: what air() returned, for the light in the water. area: [x0, y0, x1, y1].
+       plots: [across, deep]; ripe 0..1: from green to gold, with ears; grown 0..1: seedlings to full height; z: water of the front row; step: how much higher each next row lies, for terraces; bend: how wavy the banks are, in metres; gap between plants in metres */
+    const riceField = (sky, [x0, y0, x1, y1], { plots = [3, 4], ripe = 0, grown = 0.7, z = 0, step = 0, bend = step ? 2.5 : 0.3, gap = 0.24, bank = 0.22, seed = 1 } = {}) => {
+      const [nx, ny] = plots, dy = (y1 - y0) / ny, dx = (x1 - x0) / nx, edge = (r, x) => y0 + r * dy + bend * hills(x * 0.045 + 3, r * 0.35 + 7, seed), level = (r) => z + step * r;
+      const tall = 0.22 + 0.62 * grown, leafy = new THREE.Color('#7FA63A').lerp(new THREE.Color('#BFA04A'), ripe), blade = (list, n, wide, k) => {
+        for (let i = 0; i < n; i++) { const a = i * 2.4 + k, h = tall * (0.7 + 0.45 * rand(i + k)), o = V(cos(a), sin(a), 0), s = V(-sin(a), cos(a), 0).multiplyScalar(wide), out = h * (0.12 + 0.3 * rand(i * 3 + k)), p = o.clone().multiplyScalar(0.025), q = p.clone().addScaledVector(o, out * 0.4).setZ(h * 0.62), e = p.clone().addScaledVector(o, out * 1.25).setZ(h * (0.98 - 0.2 * rand(i + 5 + k))); put(list, p.clone().sub(s), p.clone().add(s), q.clone().add(s), p.clone().sub(s), q.clone().add(s), q.clone().sub(s), q.clone().sub(s), q.clone().add(s), e); }
+      };
+      const near = [], far = [], ears = []; blade(near, 13, 0.0065, 1); blade(far, 8, 0.016, 4);
+      if (ripe > 0.25) for (let i = 0; i < 6; i++) { const a = i * 2.4 + 0.7, o = V(cos(a), sin(a), 0), s = V(-sin(a), cos(a), 0), at = (u) => o.clone().multiplyScalar(0.05 + 0.2 * u * tall).setZ(tall * (0.93 + 0.14 * sin(pi * u * 0.8) - 0.3 * ripe * u * u)); for (let j = 0; j < 9; j++) { const u = j / 9, p = at(u), q = at(u + 0.13), w = s.clone().multiplyScalar(0.011 * (j % 2 ? 1 : -1)); put(ears, p, q, p.clone().lerp(q, 0.5).add(w), p, p.clone().lerp(q, 0.5).add(w).setZ(p.z - 0.012), q); } }
+      const green = matter('leaf', { color: '#' + leafy.getHexString(), sway: 0.05, vary: 0.45 }), gold = matter('leaf', { color: '#C9A24B', sway: 0.05 }), list = [[], []];
+      const mud = matter('ground', { color: '#56652F', size: 0.45 }), u = sky.sky.material.uniforms;
+      /* the water gives back the colours of the sky, also when the hour changes; plants are not mirrored in it */
+      const wet = new THREE.ShaderMaterial({ fog: true, side: THREE.DoubleSide, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), a: u.a, b: u.b, g: u.g, s: u.s, wClock: worldClock, thick: { value: 0.35 + 0.55 * grown } },
+        vertexShader: 'varying vec3 q;\n#include <fog_pars_vertex>\nvoid main() { q = (modelMatrix * vec4(position, 1.)).xyz; vec4 mvPosition = viewMatrix * vec4(q, 1.); gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
+        fragmentShader: `uniform vec3 a, b, g, s; uniform float wClock, thick; varying vec3 q;\n#include <fog_pars_fragment>\n${WORLD_NOISE}
+          void main() { vec3 to = normalize(q - cameraPosition); float w = wCloud(vec3(q.xy * 3., wClock * .3)) - .47, h = -to.z; vec3 r = normalize(vec3(to.xy + .05 * w, h + .06 * w)); float near = max(dot(r, s), 0.);
+            vec3 c = mix(a, b, smoothstep(0., .55, max(r.z, 0.))) + g * (.35 * pow(near, 5.) + .8 * pow(near, 40.) + 5. * pow(near, 900.));
+            vec3 mud = vec3(.085, .07, .04) * (.6 + .8 * wCloud(vec3(q.xy * 1.3, 2.))) * dot(a, vec3(.4)); float shine = mix(.22, 1., pow(1. - clamp(h, 0., 1.), 3.)) * (1. - .5 * thick * smoothstep(.35, .05, h));
+            gl_FragColor = vec4(mix(mud, c, shine), 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n#include <fog_fragment>\n}` });
+      const grass = [];
+      for (let r = 0; r < ny; r++) {
+        const lies = level(r); mesh(sheet(40, 1, (a, v) => { const x = mix(x0, x1, a); return V(x, mix(edge(r, x), edge(r + 1, x), v), lies); }), wet).castShadow = false;
+        for (let c = 0; c < nx; c++) {
+          const from = x0 + c * dx + 0.4, to = x0 + (c + 1) * dx - 0.4;
+          for (let y = y0 + r * dy - bend, j = 0; y < y0 + (r + 1) * dy + bend; j++) { const away = y - y0 > 12 ? 1 : 0, g = gap * (away ? 1.7 : 1); for (let x = from, i = 0; x < to; x += g, i++) { const k = r * 7001 + c * 1301 + j * 97 + i, px = x + g * 0.3 * (rand(k) - 0.5), py = y + g * 0.3 * (rand(k + 9) - 0.5); if (py > edge(r, px) + 0.42 && py < edge(r + 1, px) - 0.42) list[away].push([px, py, lies - 0.03, 360 * rand(k + 3), (0.85 + 0.3 * rand(k + 5)) * (0.92 + 0.16 * hills(px * 0.3, py * 0.3, seed)) * (away ? 1.15 : 1)]); } y += g; }
+        }
+      }
+      /* banks: along x between the rows, then across. `low` is the water in front of it, `high` behind */
+      const across = (r) => { const low = r ? level(r - 1) : level(0) - Math.max(0.4, step), high = r < ny ? level(r) : level(ny - 1), top = Math.max(high, r ? low : high) + bank, slope = 0.12 + 0.35 * step, form = [[-0.3 - slope, low - 0.25], [-0.24 - slope * 0.6, mix(low, top, 0.4)], [-0.2 - slope * 0.15, mix(low, top, 0.85)], [-0.13, top], [0.05, top + 0.02], [0.17, top - 0.02], [0.27, high + 0.05], [0.36, high - 0.25]];
+        mesh(sheet(160, 7, (a, v) => { const x = mix(x0 - 0.3, x1 + 0.3, a), n = 0.05 * hills(x * 1.7, r * 5 + v * 3, seed), y = edge(r, x), [oy, oz] = form[Math.round(v * 7)]; return V(x, y + oy + n, oz + n * 0.8); }), mud).material = mud;
+        for (let i = 0, many = Math.round((x1 - x0) * 16); i < many; i++) { const k = r * 991 + i, x = mix(x0, x1, rand(k)), v = rand(k + 4); q = 1 + 4.6 * v, n = Math.floor(q), [oy, oz] = mix(form[n], form[n + 1], q - n); grass.push([x, edge(r, x) + oy, oz - 0.02, 360 * rand(k + 2), 0.35 + 0.5 * rand(k + 8)]); } };
+      for (let r = 0; r <= ny; r++) across(r);
+      for (let r = 0; r < ny; r++) for (let c = 0; c <= nx; c++) { const x = x0 + c * dx, h = level(r); mesh(sheet(6, 24, (a, v) => { const y = mix(edge(r, x), edge(r + 1, x), v), n = 0.05 * hills(y * 1.7, c * 5 + a * 3, seed); return V(x + (a - 0.5) * 0.75 + n, y, h - 0.25 + (bank + 0.25) * soft(1.6 - Math.abs(a - 0.5) * 3.4) + n * 0.6); }), mud); for (let i = 0; i < dy * 5; i++) { const k = r * 877 + c * 131 + i, y = mix(edge(r, x), edge(r + 1, x), rand(k)); grass.push([x + 0.4 * (rand(k + 3) - 0.5), y, h + bank - 0.06, 360 * rand(k + 2), 0.35 + 0.45 * rand(k + 8)]); } }
+      scatter(tuft({ height: 0.3, color: '#6F8E38', sway: 0.12 }), grass);
+      [near, far].forEach((g, i) => { if (list[i].length) { scatter([triangles(g), green], list[i]); if (ears.length) scatter([triangles(ears), gold], i ? list[i].filter((_, k) => k % 2 === 0) : list[i]); } });
+      return { plants: list[0].length + list[1].length, level, edge };
+    };
+    return { coconutPalm, bananaPlant, riceField };
+  })();
+</script>

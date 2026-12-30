@@ -1,0 +1,156 @@
+<!-- A room from the inside: walls with windows, light that comes in through them, sunbeams with dust, furniture. Include it after "three-world". Usage is in the vlow-realistic skill. -->
+<script>
+  /* a point in the beam of a window: where on the glass its light came through (-.5 .. .5 twice), and how far it has come; then how much the bars and slats let through */
+  const ROOM_BEAM = `vec3 beamAt(vec3 p, vec3 o, vec3 u, vec3 n, vec4 s, vec3 way) { vec3 q = p - o; float k = dot(q, n) / max(dot(way, n), 1e-3); q -= way * k; return vec3(dot(q, u) / s.x, q.z / s.y, k); }
+    float beamMask(vec2 q, vec2 panes, float slats) { vec2 e = abs(fract((q + .5) * panes) - .5); float m = smoothstep(.5, .44, max(e.x, e.y)); if (slats > 0.) m *= smoothstep(.12, .3, abs(fract((q.y + .5) * slats) - .5)); return m; }\n`;
+  /* matter() for things indoors: no moss, hardly any stains, and light of a room on both sides */
+  const inside = (kind, options = {}) => { const m = matter(kind, { moss: 0, stain: 0.06, vary: 0.25, along: 'x', ...(kind === 'plaster' && { bump: 0.0022 }), ...options }); m.shadowSide = THREE.DoubleSide; return m; };
+  /* a finish for rooms: no light of the open sky, and a longer exposure, as a camera needs indoors. The view through the window becomes bright by itself */
+  const INDOOR = { ...FILM, sky: 0, exposure: 2.1, bloom: 0.14, softness: 0.9 };
+
+  /* a closed room, its floor in the middle of `pos`. size: [width along x, depth along y, height]. A wall is only seen from inside, so the camera may stand behind the front wall and still look in, while no light leaks.
+     windows: [{ wall: 'left' | 'right' | 'back' | 'front', at: metres from the middle of that wall, sill, size: [width, height], panes: [across, up], blinds: number of slats, curtain: colour }], at most 4.
+     soft: light from the sky through the windows; bounce: light that comes back from the sunny spot on the floor; fill 0..1: what is left in the darkest corner; haze, dust 0..1: how well the sunbeams are seen */
+  const room = ([W, D, H], { pos = [0, 0, 0], walls = inside('plaster', { color: '#D8CDB8' }), floor = inside('boards', { along: 'y' }), ceiling = inside('plaster', { color: '#E6E0D4' }), trim = inside('plain', { color: '#E4DCCB', stain: 0.1 }), windows = [], soft = 1, bounce = 1, fill = 0.3, haze = 0.5, dust = 0.6 } = {}) => {
+    if (windows.length > 4) throw new Error('room: at most 4 windows, because each one is a lamp with its own shadows');
+    const drapery = [], home = pivot(pos), V = (x, y, z) => new THREE.Vector3(x, y, z), Z = V(0, 0, 1), sheet = (g, m, at4) => { const o = mesh(g, m, null, home); o.matrixAutoUpdate = false; o.matrix.copy(at4); return o; };
+    /* each wall: its middle at the floor, the direction along it, its width; it looks into the room */
+    const sides = { back: [V(0, D / 2, 0), V(1, 0, 0), W, 1], front: [V(0, -D / 2, 0), V(-1, 0, 0), W, -1], left: [V(-W / 2, 0, 0), V(0, 1, 0), D, 1], right: [V(W / 2, 0, 0), V(0, -1, 0), D, -1] };
+    worldRoom[0].value.set(pos[0] - W / 2, pos[1] - D / 2, pos[2], fill); worldRoom[1].value.set(pos[0] + W / 2, pos[1] + D / 2, pos[2] + H, 1);
+    const holes = windows.map((w) => { const { wall = 'left', at: along = 0, sill = 0.9, size = [1.2, 1.4], panes = [2, 2], blinds = 0, curtain: drapes } = w; if (!sides[wall]) throw new Error(`room: wall "${wall}" does not exist. Choose from ${Object.keys(sides).join(', ')}`); const [c, u, , s] = sides[wall]; return { wall, x: along * s, sill, size, panes, blinds, drapes, u, n: u.clone().cross(Z), c }; });
+    Object.entries(sides).forEach(([name, [c, u, wide]]) => {
+      const s = new THREE.Shape([[-wide / 2, 0], [wide / 2, 0], [wide / 2, H], [-wide / 2, H]].map((p) => new THREE.Vector2(...p))), n = u.clone().cross(Z), frame = new THREE.Matrix4().makeBasis(u, Z, n).setPosition(c), part = (size, at3, m, corner = 0.006) => { const o = pivot(null, home), b = box(size, at3, m, o, corner); o.matrixAutoUpdate = false; o.matrix.copy(frame); return b; };
+      holes.filter((h) => h.wall === name).forEach(({ x, sill, size: [a, b], panes: [i, j], blinds, drapes }) => {
+        s.holes.push(new THREE.Path([[x - a / 2, sill], [x - a / 2, sill + b], [x + a / 2, sill + b], [x + a / 2, sill]].map((p) => new THREE.Vector2(...p)))); const mid = sill + b / 2;
+        [-1, 1].forEach((k) => { part([0.06, b + 0.12, 0.2], [x + k * (a / 2 + 0.03), mid, -0.1], walls, 0); part([a + 0.12, 0.06, 0.2], [x, mid + k * (b / 2 + 0.03), -0.1], walls, 0); part([0.055, b, 0.07], [x + k * (a / 2 - 0.027), mid, -0.09], trim); part([a, 0.055, 0.07], [x, mid + k * (b / 2 - 0.027), -0.09], trim); part([0.09, b + 0.2, 0.03], [x + k * (a / 2 + 0.045), mid, 0.012], trim); });
+        part([a + 0.24, 0.1, 0.035], [x, sill + b + 0.05, 0.014], trim); part([a + 0.24, 0.045, drapes ? 0.07 : 0.16], [x, sill - 0.02, drapes ? 0.02 : 0.05], trim);
+        for (let k = 1; k < i; k++) part([0.035, b, 0.045], [x - a / 2 + a * k / i, mid, -0.09], trim); for (let k = 1; k < j; k++) part([a, 0.035, 0.045], [x, sill + b * k / j, -0.09], trim);
+        for (let k = 0; k < blinds; k++) { const o = part([a - 0.08, 0.004, 0.75 * b / blinds], [x, sill + b * (k + 0.5) / blinds, -0.03], trim, 0); o.rotation.x = rad(-32); }
+        if (drapes) { const m = inside('cloth', { color: drapes, sway: 0.006, glow: 0.001 }); drapery.push([m, new THREE.Color(m.color)]), tall = b + sill * 0.88; [-1, 1].forEach((k) => { const g = pivot(null, home); g.matrixAutoUpdate = false; g.matrix.makeBasis(u, n.clone().negate(), Z).setPosition(c.clone().addScaledVector(u, x + k * (a / 2 + 0.16)).addScaledVector(n, 0.11).addScaledVector(Z, sill + b + 0.16)); curtain([0.46, tall], m, g, k); }); const rod = part([a + 1, 0.028, 0.028], [x, sill + b + 0.17, 0.11], trim, 0.014); rod.castShadow = false; }
+      });
+      sheet(new THREE.ShapeGeometry(s), walls, frame); if (name !== 'front') part([wide, 0.11, 0.016], [0, 0.055, 0.008], trim);
+    });
+    sheet(new THREE.PlaneGeometry(W, D), floor, new THREE.Matrix4()); sheet(new THREE.PlaneGeometry(W, D), ceiling, new THREE.Matrix4().makeRotationX(pi).setPosition(0, 0, H));
+
+    /* thin walls let light through where they meet: unseen beams around the outside close every edge */
+    const unseen = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), e = 0.3, off = e / 2 + 0.004, close = (size, at3) => { box(size, at3, unseen, home, 0).receiveShadow = false; };
+    [-1, 1].forEach((i) => { [-1, 1].forEach((j) => { close([e, e, H + 2 * e], [i * (W / 2 + off), j * (D / 2 + off), H / 2]); close([W + 2 * e, e, e], [0, i * (D / 2 + off), j > 0 ? H + off : -off]); close([e, D + 2 * e, e], [i * (W / 2 + off), 0, j > 0 ? H + off : -off]); });
+      /* a shadow needs some centimetres between what casts it and what receives it, so walls and ceiling get a second skin, away from the windows */
+      [-1, 1].forEach((j) => { close([0.01, 0.24, H + 0.2], [i * (W / 2 + 0.07), j * (D / 2 - 0.1), H / 2]); close([0.24, 0.01, H + 0.2], [j * (W / 2 - 0.1), i * (D / 2 + 0.07), H / 2]); }); });
+    close([W + 0.2, D + 0.2, 0.01], [0, 0, H + 0.07]);
+
+    /* ---------- light: every window is a lamp as large as its glass; the sun makes a spot on the floor, which lights the room again; the beam between them is seen in the air ---------- */
+    const level = { value: 1 }, sunColor = { value: new THREE.Color() }, way = { value: V(0, 0, -1) }, P = V(...pos), low = worldRoom[0], high = worldRoom[1], beams = [], all = holes.map((h) => {
+      const [a, b] = h.size, o = P.clone().add(h.c).addScaledVector(h.u, h.x).addScaledVector(Z, h.sill + b / 2), l = new THREE.SpotLight('#ffffff', 0, 0, rad(74), 1, 2), back = new THREE.SpotLight('#ffffff', 0, 0, rad(86), 1, 2);
+      l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0015; l.shadow.normalBias = 0.03; l.shadow.radius = 5; l.shadow.camera.near = 0.12; world.add(l, l.target, back, back.target);
+      const own = { wo: { value: o }, wu: { value: h.u }, wn: { value: h.n }, ws: { value: new THREE.Vector4(a, b, h.panes[0], h.panes[1]) }, wb: { value: h.blinds } }; beams.push(own);
+      const m = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...own, way, low, high, sun: sunColor, level, wClock: worldClock },
+        vertexShader: 'uniform vec3 wo, wu, way; uniform vec4 ws; varying vec3 q; void main() { q = wo + wu * position.x * ws.x + vec3(0., 0., position.y * ws.y) + way * (position.z + .5) * 12.; gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.); }',
+        fragmentShader: `uniform vec3 wo, wu, wn, way, sun; uniform vec4 ws, low, high; uniform float level, wb, wClock; varying vec3 q;\n${WORLD_NOISE}${ROOM_BEAM}
+          void main() { vec3 r = normalize(q - cameraPosition), c = beamAt(cameraPosition, wo, wu, wn, ws, way), e = beamAt(cameraPosition + r, wo, wu, wn, ws, way) - c;
+            vec3 a = (vec3(-.5, -.5, 0.) - c) / e, b = (vec3(.5, .5, 99.) - c) / e, n = min(a, b), f = max(a, b); vec3 A = (low.xyz - cameraPosition) / r, B = (high.xyz - cameraPosition) / r, N = min(A, B), F = max(A, B);
+            float t0 = max(max(max(n.x, n.y), max(n.z, N.x)), max(max(N.y, N.z), 0.)), t1 = min(min(min(f.x, f.y), f.z), min(min(F.x, F.y), F.z)), s = 0.; if (t1 > t0) for (int i = 0; i < 12; i++) { vec3 p = cameraPosition + r * mix(t0, t1, (float(i) + wHash(vec3(gl_FragCoord.xy, 3.))) / 12.); vec3 k = beamAt(p, wo, wu, wn, ws, way); s += beamMask(k.xy, ws.zw, wb) * (.55 + .9 * wCloud(p * 1.6 + vec3(wClock * .05, 0., -wClock * .03))) * exp(-k.z * .22); }
+            gl_FragColor = vec4(sun * level * .03 * (.75 + 1.6 * pow(max(dot(r, -way), 0.), 3.)) * s / 12. * max(t1 - t0, 0.), 1.); }`,
+      });
+      const o3 = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m); o3.frustumCulled = o3.visible = false; o3.renderOrder = 3; world.add(o3); return { h, o, l, back, beam: o3, m, area: a * b };
+    });
+    /* dust: only what floats in a beam is seen */
+    const n = Math.round(1600 * dust), specks = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)), number = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, n)), 1); for (let i = 0; i < n; i++) number.setX(i, i); specks.setAttribute('n', number); specks.instanceCount = n;
+    const list = (k) => ({ value: [...Array(4)].map((_, i) => (beams[i] || beams[0])[k].value) }), motes = windows.length && n && new THREE.Mesh(specks, new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { wo: list('wo'), wu: list('wu'), wn: list('wn'), ws: list('ws'), wb: list('wb'), way, low, high, sun: sunColor, wClock: worldClock },
+      vertexShader: `attribute float n; uniform vec3 wo[4], wu[4], wn[4], way, sun; uniform vec4 ws[4], low, high; uniform float wb[4], wClock; varying vec2 u; varying vec3 c;\n${WORLD_NOISE}${ROOM_BEAM}
+        void main() { u = uv * 2. - 1.; vec3 r = vec3(wHash(vec3(n, 1., 7.)), wHash(vec3(n, 5., 3.)), wHash(vec3(n, 9., 2.))), size = high.xyz - low.xyz, go = (r.yzx - .5) * vec3(.05, .05, .03) + vec3(.012, 0., -.012);
+          vec3 p = low.xyz + mod(r * size + go * wClock + .05 * vec3(sin(wClock * .5 + n), cos(wClock * .4 + n * 1.7), sin(wClock * .3 + n * .7)), size); float lit = 0.;
+          for (int i = 0; i < ${Math.max(1, windows.length)}; i++) { vec3 k = beamAt(p, wo[i], wu[i], wn[i], ws[i], way); lit += step(max(abs(k.x), abs(k.y)), .5) * step(0., k.z) * beamMask(k.xy, ws[i].zw, wb[i]) * step(0., dot(way, wn[i])); }
+          float far = distance(p, cameraPosition); c = sun * lit * (.25 + .75 * r.x) * (.6 + .4 * sin(wClock * (1. + r.y) + n)) * .22 * smoothstep(.4, 1., far); vec4 q = viewMatrix * vec4(p, 1.); q.xy += position.xy * (.004 + .005 * r.z) * step(1e-4, lit); gl_Position = projectionMatrix * q; }`,
+      fragmentShader: 'varying vec2 u; varying vec3 c; void main() { gl_FragColor = vec4(c * smoothstep(1., .1, length(u)), 1.); }',
+    })); if (motes) { motes.frustumCulled = motes.visible = false; motes.renderOrder = 4; world.add(motes); }
+
+    /* runs for every sample, after the scene has set the sun: each time at another point of the glass, which gives soft shadows */
+    const hit = V(), warm = new THREE.Color(), cam = V(); let hazy = haze;
+    stage.sample.push((i, N, spread) => {
+      const day = ambientLight.intensity / 0.48; way.value.copy(sunDirection).negate(); sunColor.value.copy(sunLight.color).multiplyScalar(sunLight.intensity); level.value = hazy; cam.copy(camera.position); let any = false;
+      drapery.forEach(([m, c]) => { m.emissive.copy(c).multiply(ambientLight.color); m.emissiveIntensity = 0.13 * day; }); /* daylight shines through the cloth */
+      all.forEach(({ h, o, l, back, beam, area }) => {
+        const [a, b] = h.size, u = N > 1 ? spread(i, 2) - 0.5 : 0, v = N > 1 ? spread(i, 3) - 0.5 : 0;
+        l.position.copy(o).addScaledVector(h.u, u * a * 0.85).addScaledVector(Z, v * b * 0.85).addScaledVector(h.n, 0.06); l.target.position.copy(l.position).add(h.n).addScaledVector(Z, -0.12); l.color.copy(ambientLight.color); l.intensity = 2.2 * soft * day * area * (h.blinds ? 0.55 : 1);
+        /* where the sun lands */
+        const facing = way.value.dot(h.n), on = facing > 0.02 && sunLight.intensity > 0.01; beam.visible = on && hazy > 0; any = any || on; back.intensity = 0; if (!on) return;
+        let far = 99, face = Z; const w = way.value; [[Z, o.z - pos[2], -w.z], [V(-1, 0, 0), high.value.x - o.x, w.x], [V(1, 0, 0), o.x - low.value.x, -w.x], [V(0, -1, 0), high.value.y - o.y, w.y], [V(0, 1, 0), o.y - low.value.y, -w.y]].forEach(([f, gap, speed]) => { if (speed > 1e-3 && gap > 0.01 && gap / speed < far) { far = gap / speed; face = f; } });
+        hit.copy(o).addScaledVector(w, far); back.position.copy(hit).addScaledVector(face, 0.12); back.target.position.copy(hit).add(face); warm.copy((face === Z ? floor : walls).color).lerp(new THREE.Color(1, 1, 1), 0.25); back.color.copy(sunLight.color).multiply(warm); back.intensity = 0.5 * bounce * sunLight.intensity * area * facing * (h.blinds ? 0.5 : 1);
+        /* inside a beam its front is behind the camera: then its back is drawn */
+        const s = cam.clone().sub(o), k = s.dot(h.n) / facing, x = s.addScaledVector(w, -k), within = k > 0 && Math.abs(x.dot(h.u)) < a / 2 + 0.1 && Math.abs(x.z) < b / 2 + 0.1; beam.material.side = within ? THREE.BackSide : THREE.FrontSide; beam.material.depthTest = !within;
+      });
+      if (motes) motes.visible = any;
+    });
+    /* haze(0..1): how well the beams are seen, also inside animate */
+    return { o: home, haze: (k) => { hazy = k; }, fill: (k) => { low.value.w = k; }, windows: all.map(({ o }) => o.toArray()), glass: all.map(({ h, o }) => ({ at: o, u: h.u, n: h.n, size: h.size })) };
+  };
+
+  /* ---------- cloth ---------- */
+  /* hangs from z = 0 down, with folds. side: 1 or -1 pulls the lower half that way */
+  const curtain = ([w, h], mat, parent, side = 0) => {
+    const g = new THREE.PlaneGeometry(w, h, 72, 30), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / w, z = p.getY(i) - h / 2, k = -z / h; p.setXYZ(i, w * x * (0.86 + 0.2 * k * k) + side * 0.03 * sin(k * 3), 0.035 * (0.7 + 0.5 * k) * sin(x * 2 * pi * 6 + 1.6 * sin(k * 2.2 + x * 5)) + 0.012 * sin(x * 31 + k * 3), z); }
+    g.computeVertexNormals(); const o = mesh(g, mat, null, parent); mat.side = THREE.DoubleSide; return o;
+  };
+  /* a cloth laid over something: blanket, tablecloth. size: [width, depth] of the top, drop: how far it hangs, one number or [left, right, front, back]. It lies with its top at pos */
+  const drape = ([w, d], drop, pos, mat, { parent, puff = 0.02, folds = 1, seed = 1 } = {}) => {
+    const [dl, dr, df, db] = Array.isArray(drop) ? drop : [drop, drop, drop, drop], g = new THREE.PlaneGeometry(1, 1, 130, 130), p = g.attributes.position, R = 0.05;
+    const over = (s, half, a, b) => { const t = Math.abs(s) - half + R, m = s < 0 ? a : b; if (t <= 0 || m <= 0.001) return [Math.max(-half, Math.min(half, s)), 0]; const q = Math.min(t / R, pi / 2), rest = Math.max(0, t - R * pi / 2); return [Math.sign(s) * (half - R + R * sin(q)), R * (1 - cos(q)) + rest]; };
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5, s = mix(-w / 2 - dl, w / 2 + dr, u), r = mix(-d / 2 - df, d / 2 + db, v), [x, zx] = over(s, w / 2, dl, dr), [y, zy] = over(r, d / 2, df, db), low = Math.max(zx, zy), hang = clamp((low - R) / 0.25), wave = folds * hang * (0.016 * sin((zx > zy ? r : s) * 17 + seed) + 0.012 * sin((zx > zy ? r : s) * 29 + seed * 3));
+      const top = 1 - clamp(low / R), crease = Math.abs(hills(s * 2.6 + r * 0.8, r * 2.2, seed)), rise = top * (puff * (0.6 + 0.9 * hills(s * 1.4, r * 1.4, seed + 3)) + puff * 0.8 * (1 - crease) ** 3);
+      p.setXYZ(i, x + (zx > zy ? Math.sign(s) * wave : 0), y + (zy >= zx ? Math.sign(r) * wave : 0), rise - Math.max(zx, zy) + 0.004);
+    }
+    g.computeVertexNormals(); mat.side = THREE.DoubleSide; return mesh(g, mat, pos, parent);
+  };
+  const pillow = ([w, d, h], pos, mat, parent, turn = [0, 0, 0]) => {
+    const g = new THREE.SphereGeometry(1, 48, 32).rotateX(pi / 2), p = g.attributes.position, sq = (n) => Math.sign(n) * Math.abs(n) ** 0.42; for (let i = 0; i < p.count; i++) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], r = Math.hypot(x, y) || 1, a = sq(x / r) * r ** 0.7, b = sq(y / r) * r ** 0.7, pinch = 1 - 0.1 * (Math.abs(a * b)) ** 2; p.setXYZ(i, a * w / 2 * pinch, b * d / 2 * pinch, z * h / 2 * (1 + 0.16 * hills(a * 2 + 5, b * 2, 7))); }
+    g.computeVertexNormals(); return rotate(mesh(g, mat, pos, parent), ...turn);
+  };
+
+  /* ---------- furniture. Everything stands on the floor at pos [x, y, z] and faces -y; turn: degrees. Each returns its group ---------- */
+  const stand = (pos, turn, parent) => rotate(pivot(pos, parent), 0, 0, turn);
+  const bed = (pos, { turn = 0, size = [1.5, 2.05], wood = '#7A5233', sheet = '#EDE7DA', blanket = '#5F7480', parent } = {}) => {
+    const g = stand(pos, turn, parent), [w, d] = size, m = inside('timber', { color: wood }), up = inside('timber', { color: wood, along: 'z' }), linen = inside('cloth', { color: sheet });
+    box([w + 0.1, 0.07, 1.05], [0, d / 2 + 0.03, 0.525], up, g, 0.02); box([w + 0.1, d, 0.16], [0, 0, 0.27], m, g, 0.015); [-1, 1].forEach((x) => box([0.08, 0.08, 0.3], [x * w / 2, -d / 2 + 0.05, 0.15], up, g, 0.01));
+    box([w, d - 0.04, 0.24], [0, 0, 0.45], linen, g, 0.07); drape([w + 0.05, d * 0.66], [0.3, 0.3, 0.24, 0], [0, -d * 0.17, 0.585], inside('cloth', { color: blanket }), { parent: g, puff: 0.035, seed: 4 });
+    drape([w + 0.09, 0.3], [0.2, 0.2, 0, 0], [0, d * 0.13, 0.645], linen, { parent: g, puff: 0.02, seed: 9 }); [-1, 1].forEach((x) => pillow([w * 0.45, 0.46, 0.2], [x * w * 0.24, d / 2 - 0.3, 0.66], linen, g, [16, 0, x * -4])); return g;
+  };
+  const table = (pos, { turn = 0, size = [1.2, 0.6, 0.75], wood = '#8A5E3A', drawer = false, parent } = {}) => {
+    const g = stand(pos, turn, parent), [w, d, h] = size, m = inside('timber', { color: wood }), up = inside('timber', { color: wood, along: 'z' }); box([w, d, 0.035], [0, 0, h - 0.0175], m, g, 0.008); [-1, 1].forEach((x) => [-1, 1].forEach((y) => box([0.05, 0.05, h - 0.035], [x * (w / 2 - 0.05), y * (d / 2 - 0.05), (h - 0.035) / 2], up, g, 0.006)));
+    const deep = drawer ? 0.16 : 0.07; box([w - 0.12, d - 0.1, deep], [0, 0, h - 0.035 - deep / 2], m, g, 0.004); if (drawer) { box([w - 0.16, 0.018, deep - 0.03], [0, -d / 2 + 0.045, h - 0.035 - deep / 2], m, g, 0.004); ball(0.014, [0, -d / 2 + 0.025, h - 0.035 - deep / 2], inside('plain', { color: '#B08A4A' }), g); } return g;
+  };
+  const chair = (pos, { turn = 0, wood = '#8A5E3A', parent } = {}) => {
+    const g = stand(pos, turn, parent), m = inside('timber', { color: wood }), up = inside('timber', { color: wood, along: 'z' }); box([0.42, 0.42, 0.03], [0, 0, 0.45], m, g, 0.012); [-1, 1].forEach((x) => { box([0.035, 0.035, 0.44], [x * 0.18, -0.18, 0.22], up, g, 0.006); rotate(box([0.035, 0.035, 0.92], [x * 0.18, 0.2, 0.46], up, g, 0.006), -4); });
+    [0.62, 0.74, 0.86].forEach((z) => box([0.36, 0.016, 0.06], [0, 0.185 + (z - 0.46) * 0.07, z], m, g, 0.006)); return g;
+  };
+  /* shelves with books. boards: number of shelves */
+  const shelf = (pos, { turn = 0, size = [0.9, 0.28, 1.9], boards = 5, full = 0.8, wood = '#7A5233', colors = ['#7B2E26', '#2E4A5C', '#C9B48A', '#4E5B3A', '#D8D0C0', '#8A5A2A'], seed = 1, parent } = {}) => {
+    const g = stand(pos, turn, parent), [w, d, h] = size, m = inside('timber', { color: wood }), up = inside('timber', { color: wood, along: 'z' }), lists = colors.map(() => []), step = (h - 0.06) / boards; [-1, 1].forEach((x) => box([0.025, d, h], [x * w / 2, 0, h / 2], up, g, 0.003)); box([w, 0.01, h], [0, d / 2, h / 2], up, g, 0);
+    for (let i = 0; i <= boards; i++) box([w, d, 0.024], [0, 0, 0.05 + i * step], m, g, 0.003);
+    for (let i = 0; i < boards; i++) { let x = -w / 2 + 0.03, k = seed * 97 + i * 41; const end = -w / 2 + w * Math.min(0.97, full * (0.7 + 0.6 * rand(k))); while (x < end) { const t = 0.018 + 0.03 * rand(++k), a = Math.min(step - 0.05, 0.17 + 0.09 * rand(k + 300)), b = 0.13 + 0.05 * rand(k + 600), lean = rand(k + 900) > 0.93 ? 7 : 0; lists[Math.floor(rand(k + 1200) * colors.length)].push(spot([x + t / 2, -d / 2 + b / 2 + 0.03, 0.062 + i * step + a / 2], [0, rad(lean), 0], [t * 0.94, b, a])); x += t + (lean ? 0.03 : 0); } }
+    const one = new THREE.RoundedBoxGeometry(1, 1, 1, 2, 0.06); lists.forEach((l, i) => l.length && scatter([one, inside('cloth', { color: colors[i], vary: 0.5 })], l, g)); return g;
+  };
+  const rug = ([w, d], pos, { turn = 0, color = '#8C3B2C', parent } = {}) => rotate(box([w, d, 0.016], [pos[0], pos[1], (pos[2] || 0) + 0.008], inside('rug', { color, stick: true }), parent, 0.007), 0, 0, turn);
+  /* a picture on a wall. draw: (g, width, height) => paints on a canvas; without it soft hills */
+  const framed = ([w, h], pos, { turn = 0, wood = '#3A2A1E', draw, parent } = {}) => {
+    const g = stand(pos, turn, parent), c = document.createElement('canvas'), k = c.getContext('2d'); c.width = 512; c.height = Math.round(512 * h / w); k.fillStyle = '#E9E1CF'; k.fillRect(0, 0, c.width, c.height);
+    if (draw) draw(k, c.width, c.height); else ['#C9B79A', '#A3A58A', '#6E8074', '#45584F'].forEach((f, i) => { k.fillStyle = f; k.beginPath(); k.moveTo(0, c.height); for (let x = 0; x <= c.width; x += 8) k.lineTo(x, c.height * (0.42 + 0.14 * i + 0.16 * hills(x / c.width * 2.5, i * 3.1, 5))); k.lineTo(c.width, c.height); k.fill(); });
+    const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; mesh(new THREE.PlaneGeometry(w, h).rotateX(pi / 2), new THREE.MeshStandardMaterial({ map, roughness: 0.6 }), [0, -0.012, 0], g).castShadow = false; const m = inside('timber', { color: wood }); [-1, 1].forEach((s) => { box([w + 0.06, 0.03, 0.03], [0, -0.016, s * (h / 2 + 0.013)], m, g, 0.004); box([0.03, 0.03, h + 0.03], [s * (w / 2 + 0.013), -0.016, 0], m, g, 0.004); }); return g;
+  };
+  /* a small lamp with a shade. Returns the group with on(0..1). It needs "three-photo" and at least 2 samples */
+  const shadeLamp = (pos, { height = 0.46, color = '#FFB868', shade = '#EBD9B4', power = 17, parent } = {}) => {
+    const g = stand(pos, 0, parent), clay = inside('plain', { color: '#6E7F78' }), cloth = new THREE.MeshStandardMaterial({ color: shade, roughness: 0.95, emissive: COLORS[color] || color, emissiveIntensity: 0, side: THREE.DoubleSide }), r = height * 0.32, top = height * 0.78;
+    mesh(new THREE.LatheGeometry([[0, 0], [0.17, 0], [0.2, 0.05], [0.28, 0.2], [0.2, 0.42], [0.07, 0.55], [0.06, 0.62], [0, 0.62]].map(([a, b]) => new THREE.Vector3(a * height, b * height, 0)).reduce((_, v, i, l) => (i ? _ : new THREE.CatmullRomCurve3(l, false, 'centripetal').getPoints(40).map((q) => new THREE.Vector2(Math.max(0, q.x), q.y))), 0), 48).rotateX(pi / 2), clay, null, g); const hat = mesh(new THREE.CylinderGeometry(r * 0.68, r, height * 0.42, 40, 1, true).rotateX(pi / 2), cloth, [0, 0, top], g); hat.castShadow = false;
+    g.updateWorldMatrix(true, false); const at3 = V3(g, [0, 0, top]), l = lamp(at3, { power, color, size: r * 0.7 }), own = lamps[lamps.length - 1], full = l.intensity; l.shadow.camera.near = 0.1; const on = (k) => { own.power = l.intensity = full * k; cloth.emissiveIntensity = 0.8 * k; }; on(0); return Object.assign(g, { on });
+  };
+  const V3 = (o, p) => new THREE.Vector3(...p).applyMatrix4(o.matrixWorld).toArray();
+  /* a plant in a pot */
+  const potted = (pos, { height = 0.9, color = '#4C7036', pot = '#A65F3C', leaves = 26, seed = 1, parent } = {}) => {
+    const g = stand(pos, 0, parent), p = height * 0.3; mesh(new THREE.LatheGeometry([[0, 0], [0.34, 0], [0.46, 0.9], [0.5, 0.9], [0.5, 1], [0.42, 1], [0.4, 0.88], [0, 0.88]].map(([a, b]) => new THREE.Vector2(a * p, b * p)), 40).rotateX(pi / 2), inside('tile', { color: pot }), null, g);
+    const leaf = new THREE.PlaneGeometry(1, 1, 6, 10), q = leaf.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i) + 0.5, x = q.getX(i) * 0.42 * sin(pi * clamp(y * 0.96 + 0.03)) ** 0.8; q.setXYZ(i, x, 0.5 * y * y + 0.25 * Math.abs(x), y - 0.28 * y * y); } leaf.computeVertexNormals();
+    scatter([leaf, matter('leaf', { color, sway: 0.004 })], [...Array(leaves)].map((_, i) => { const k = i / leaves, s = height * (0.42 + 0.35 * rand(i + seed)); return spot([0.05 * cos(i * 2.4) * height, 0.05 * sin(i * 2.4) * height, p * 0.85 + k * height * 0.28], [rad(-(55 - 48 * k)), 0, i * 2.4 + rand(i)], s); }), g); return g;
+  };
+</script>

@@ -91,6 +91,7 @@ Use your own words, in your own language. Some examples:
 | Another voice | "Use another voice, calm and a bit lower." |
 | An avatar that speaks | "Let my avatar tell it, with lips that match every word." |
 | 3D | "Show the engine in 3D and open it up." |
+| A realistic place | "Build an old wooden house by a pond, early in the morning, with a mountain behind it." |
 | A change | "At second 12 the text is too small, and the ending is too fast." |
 | The next episode | "Make another one with the same characters." |
 | A thumbnail | "Give me three ideas for the thumbnail." |

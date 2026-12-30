@@ -33,7 +33,7 @@ python3 studio.py new <p> type=film format=landscape
 - Text at least 40 px. `<full>` is not needed, every scene is already full screen.
 - Scenes cut directly. Match the camera at the end of one scene and the start of the next to make them feel continuous.
 - Line drawings without a background show the theme's pattern. Turn the subtitle shade off with `#<scene>-shade { display: none; }`.
-- 3D: `vlow-threejs` (in the browser) or `vlow-blender` (rendered).
+- 3D: `vlow-realistic` for anything that should look real, `vlow-threejs` for other 3D in the browser, or `vlow-blender` (rendered).
 
 ## Type settings
 - `title` is only the video's name and is not shown. `avatar` and `toggle` do not exist in this type.

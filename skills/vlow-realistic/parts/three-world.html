@@ -1,0 +1,232 @@
+<!-- Outdoor places calculated in code: surfaces that age, tiled roofs, land, plants, mist and water that mirrors. Include it after the part "three". Usage is in the vlow-realistic skill. -->
+<script>
+  /* shared by every surface of this scene, so one call changes them all: how much pattern, bump and age is shown; seconds; wind */
+  const worldShown = { value: new THREE.Vector3(1, 1, 1) }, worldClock = { value: 0 }, worldWet = { value: 0 }, worldRoom = [{ value: new THREE.Vector4() }, { value: new THREE.Vector4() }];
+  /* materials that mirror their surroundings, so the part three-weather can darken them at night */
+  const mirrored = [];
+  steps.push((t) => { worldClock.value = t; });
+
+  const WORLD_NOISE = `
+    float wHash(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+    float wValue(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(wHash(i), wHash(i + vec3(1,0,0)), f.x), mix(wHash(i + vec3(0,1,0)), wHash(i + vec3(1,1,0)), f.x), f.y), mix(mix(wHash(i + vec3(0,0,1)), wHash(i + vec3(1,0,1)), f.x), mix(wHash(i + vec3(0,1,1)), wHash(i + vec3(1,1,1)), f.x), f.y), f.z); }
+    float wCloud(vec3 p) { float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * wValue(p); p = p * 2.03 + 11.7; a *= .5; } return s; }\n`;
+  /* each kind: [height of the bumps (sets `id`, a number per stone or plank, and `gap`, 1 in the joints), colour and roughness, width of the pattern in metres, depth of the bumps in metres, standard colour, 1 for metal] */
+  const MATTER = {
+    plain: ['return 0.;', '', 1, 0, '#8E8A84'],
+    stone: [`vec3 q = p + .22 * vec3(wCloud(p * 1.7), wCloud(p * 1.7 + 5.), wCloud(p * 1.7 + 9.)), b = floor(q), f = q - b; float n1 = 9., n2 = 9.;
+      for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++) { vec3 g = vec3(x, y, z), k = b + g; vec3 o = g + .15 + .7 * vec3(wHash(k), wHash(k + 17.3), wHash(k + 41.7)) - f; float d = length(o); if (d < n1) { n2 = n1; n1 = d; id = wHash(k + 3.1); } else if (d < n2) n2 = d; }
+      float e = n2 - n1; gap = 1. - smoothstep(.02, .11, e); return smoothstep(.0, .22, e) * (.75 + .25 * id) + .22 * wCloud(p * 6.);`,
+      'c *= .62 + .6 * id + .3 * (wCloud(p * 5.) - .5); c = mix(c, c * vec3(1.12, .98, .8), step(.55, fract(id * 7.3))); c *= 1. - .68 * gap; r = .9;', 0.5, 0.035, '#A09684'],
+    wood: [`float n = floor(p.y / .2), e = abs(fract(p.y / .2) - .5); id = wHash(vec3(n, 3., 1.)); gap = smoothstep(.44, .49, e); return .5 * wCloud(vec3(p.x * 1.5, p.y * 26., n * 7.)) - gap;`,
+      'float g = wCloud(vec3(p.x * 1.5 + 4., p.y * 26., id * 40.)), k = sin(p.y * 90. + 9. * wCloud(vec3(p.x * 1.2, p.y * 9., id * 20.))); c *= .5 + .42 * id + .5 * g + .07 * k; c *= 1. - .75 * gap; r = .72 + .2 * g;', 1, 0.012, '#8A5A36'],
+    tile: ['return .6 * wCloud(p * 14.);', 'c *= .8 + .4 * wCloud(p * 5.); r = .82;', 1, 0.006, '#A2563A'],
+    ground: ['return wCloud(p * 2.2) + .5 * wCloud(p * 11.);', 'float n = wCloud(p * .55), m = wCloud(p * 4.); c *= .55 + .9 * m; c = mix(c, vec3(.17, .115, .065), smoothstep(.5, .68, n) * .75); r = .97;', 1, 0.05, '#5F7A34'],
+    asphalt: ['float cr = abs(wCloud(p * .9 + 2.) - .47); gap = (1. - smoothstep(.0, .012, cr)) * smoothstep(.45, .6, wCloud(p * .5)); return .6 * wValue(p * 60.) + .3 * wValue(p * 27.) - gap * 3.;', 'c *= .7 + .35 * wCloud(p * .8) + .5 * (wValue(p * 60.) - .5); c = mix(c, vec3(.2, .16, .11), smoothstep(.5, .72, wCloud(p * .6 + 9.)) * .5); c *= 1. - .7 * gap; r = .9;', 1, 0.006, '#6A6866'],
+    rock: ['float a = abs(wCloud(p * 1.3) - .47) * 2.; return a + .55 * wCloud(p * 5.);', 'c *= .5 + .7 * wCloud(p * 2.1) + .35 * wCloud(p * 9.); r = .93;', 1, 0.12, '#8D887C'],
+    bark: ['return wCloud(vec3(p.x * 2., p.y * 16., p.z * 16.));', 'c *= .4 + 1.1 * h; r = .95;', 1, 0.05, '#6B523A'],
+    leaf: ['return 0.;', 'c *= .75 + .5 * wCloud(p * 3.); r = .62;', 1, 0, '#557A2C'],
+    plaster: ['return wCloud(p * 7.) + .3 * wValue(p * 50.);', 'c *= .88 + .24 * wCloud(p * 1.4); r = .95;', 1, 0.008, '#E3D8C2'],
+    boards: ['float n = floor(p.y / .13), x = p.x / 1.3 + wHash(vec3(n, 2., 8.)), k = floor(x); id = wHash(vec3(n, k, 4.)); gap = max(smoothstep(.465, .495, abs(fract(p.y / .13) - .5)), smoothstep(.4965, .499, abs(fract(x) - .5))); return .25 * wCloud(vec3(p.x * 2., p.y * 40., id * 30.)) - gap;',
+      'float g = wCloud(vec3(p.x * 1.3 + id * 50., p.y * 30., id * 40.)); c *= .62 + .42 * id + .42 * (g - .4); c *= 1. - .7 * gap; r = .42 + .25 * g + .3 * gap;', 1, 0.004, '#A8784C'],
+    timber: ['return wCloud(vec3(p.x * 2., p.y * 34., p.z * 34.));', 'float k = sin(p.y * 70. + p.z * 40. + 8. * wCloud(vec3(p.x * 1.3, p.y * 7., p.z * 7.))); c *= .72 + .5 * h + .06 * k; r = .5 + .2 * h;', 1, 0.0025, '#9A6B42'],
+    tegel: ['vec2 q = p.xy / .3, e = abs(fract(q) - .5); id = wHash(vec3(floor(q), 5.)); gap = smoothstep(.482, .494, max(e.x, e.y)); return .1 * wCloud(p * 6.) - gap;', 'c *= .88 + .16 * id + .16 * (wCloud(p * 7.) - .5); c = mix(c, vec3(.2, .19, .17), gap * .8); r = mix(.28, .9, gap);', 1, 0.004, '#C9BBA2'],
+    cloth: ['return .5 * wValue(p * 190.) + .8 * wCloud(p * 9.);', 'c *= .93 + .14 * wCloud(p * 5.) + .1 * (wValue(p * 190.) - .5); r = .97;', 1, 0.0035, '#D9D2C4'],
+    rug: ['return wValue(p * 120.);', 'float b = abs(fract(p.y / .42) - .5), z = abs(fract(p.x / .2 + .5) - .5) * .5; c *= mix(1., .42, step(.44, b)); c = mix(c, vec3(.72, .62, .46), step(abs(b - .22 - z * .35), .022)); c *= .75 + .4 * wValue(p * 120.); r = 1.;', 1, 0.008, '#8C3B2C'],
+    /* one unit is one brick long, so joints fade before they become finer than a pixel */
+    brick: [`float n = floor(p.x / .32), x = p.y + .5 * mod(n, 2.), k = floor(x); id = wHash(vec3(n, k, 7.)); vec2 e = vec2(abs(fract(p.x / .32) - .5) * .32, abs(fract(x) - .5)); gap = max(smoothstep(.126, .145, e.x), smoothstep(.464, .485, e.y)); return (.5 * wCloud(p * 2.8) + .25 * id - 1.2 * gap) * smoothstep(.12, .03, length(fwidth(p)));`,
+      'float far = smoothstep(.04, .16, length(fwidth(p))), j = mix(gap, .2, far), d = mix(id, .5, far); c *= .6 + .55 * d + .4 * (wCloud(p * 2.1) - .4); c = mix(c, c * vec3(.75, .62, .6), step(.8, fract(id * 9.1)) * (1. - far)); c = mix(c, vec3(.36, .33, .29) * (.7 + .5 * wCloud(p * 3.3)), j); r = .93;', 0.235, 0.009, '#A0523A'],
+    concrete: ['return .6 * wCloud(p * 5.) + .25 * wValue(p * 70.) - .8 * smoothstep(.74, .8, wValue(p * 26.));', 'c *= .68 + .42 * wCloud(p * 1.1) + .22 * wCloud(p * 7.); c *= 1. - .35 * smoothstep(.74, .8, wValue(p * 26.)); r = .92;', 1, 0.005, '#A9A7A1'],
+    painted: ['return .5 * wCloud(p * 24.) + .2 * wValue(p * 90.);', 'float n = wCloud(p * 4.); c *= .86 + .28 * n; r = .36 + .34 * n + .12 * wValue(p * 60.);', 1, 0.0012, '#B7A98E'],
+    plastic: ['return .3 * wValue(p * 160.);', 'c *= .95 + .1 * wCloud(p * 3.); r = .3 + .2 * wCloud(p * 7.);', 1, 0.0005, '#3F7FA8'],
+    ceramic: ['return .2 * wCloud(p * 5.);', 'c *= .93 + .12 * wCloud(p * 5.); c *= 1. - .16 * smoothstep(.9, .97, wValue(p * 600.)); r = .1 + .1 * wCloud(p * 6.);', 1, 0.001, '#E4DED0'],
+    marble: ['return 0.;', 'float v = abs(wCloud(p * 2.4 + 1.6 * wCloud(p * 3.)) - .47), n = abs(wCloud(p * 6. + 9.) - .47); c *= .84 + .2 * wCloud(p * 1.7); c *= mix(.42, 1., smoothstep(.0, .05, v)) * mix(.8, 1., smoothstep(.0, .03, n)); r = .14;', 1, 0, '#E6E3DE'],
+    leather: ['vec3 q = p * 3.6, b = floor(q), f = q - b; float n1 = 9., n2 = 9.; for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++) { vec3 g = vec3(x, y, z); float d = length(g + .15 + .7 * vec3(wHash(b + g), wHash(b + g + 17.3), wHash(b + g + 41.7)) - f); if (d < n1) { n2 = n1; n1 = d; } else if (d < n2) n2 = d; } return smoothstep(.0, .25, n2 - n1);',
+      'c *= .62 + .3 * h + .35 * wCloud(p * .06); r = .42 + .25 * wCloud(p * .1);', 0.01, 0.0004, '#6B3F26'],
+    metal: ['return .4 * wCloud(vec3(p.x * 3., p.y * 110., p.z * 110.));', 'float n = wCloud(p * 3.); c *= .82 + .3 * n; r = .2 + .2 * wCloud(vec3(p.x * 2., p.y * 70., p.z * 70.)) + .3 * smoothstep(.48, .72, n);', 1, 0.0005, '#C3C5C8', 1],
+    rust: ['return smoothstep(.4, .58, wCloud(p * 2.6)) * (.5 + wCloud(p * 22.));', 'float k = smoothstep(.4, .55, wCloud(p * 2.6) + .12 * (wValue(p * 30.) - .5)); c *= .8 + .3 * wCloud(p * 5.); c = mix(c, mix(vec3(.23, .075, .025), vec3(.09, .035, .02), wCloud(p * 9.)) * (.7 + .7 * wValue(p * 45.)), k); r = mix(.42, .96, k);', 1, 0.004, '#5F7F86'],
+    sand: ['return .5 * sin(p.y * 38. + 9. * wCloud(p * 1.6)) * wCloud(p * .9) + .25 * wValue(p * 120.);', 'c *= .8 + .3 * wCloud(p * 2.) + .16 * (wValue(p * 150.) - .5); r = .97;', 1, 0.012, '#CDB384'],
+    snow: ['return wCloud(p * 2.) + .12 * wValue(p * 60.);', 'c *= .9 + .14 * wCloud(p * 3.); c = mix(c, c * vec3(.86, .93, 1.06), smoothstep(.55, .3, wCloud(p * 1.2))); r = .75;', 1, 0.05, '#EEF2F6'],
+  };
+  /* made indoors or in a factory: without moss, and with few stains unless asked for */
+  const CLEAN = ['boards', 'timber', 'tegel', 'cloth', 'rug', 'painted', 'plastic', 'ceramic', 'marble', 'leather', 'metal'];
+  /* a surface whose pattern is calculated, not a photo.
+     color, size (width of the pattern), bump (depth in metres). along: 'x', 'y' or 'z', the direction of planks and bark.
+     age: moss 0..1 on faces that look up and low down, stain 0..1 in streaks, vary 0..1 difference between copies. mossColor.
+     stick: true ties the pattern to the object, for things that move; otherwise it lies still in the world. sway: how far the wind moves the top, in metres */
+  const matter = (kind, { color, size, bump, along = 'z', moss = CLEAN.includes(kind) ? 0 : 0.25, stain = CLEAN.includes(kind) ? 0.08 : 0.35, vary = 0.35, mossColor = '#53652A', stick = false, sway = 0, glow = 0 } = {}) => {
+    if (!MATTER[kind]) throw new Error(`matter: "${kind}" does not exist. Choose from ${Object.keys(MATTER).join(', ')}`);
+    const [height, paint, wide, deep, usual, metal = 0] = MATTER[kind], leafy = kind === 'leaf', c = COLORS[color] || color || usual, turned = { x: 'p', y: 'p.yxz', z: 'vec3(p.z, p.x + p.y, p.x - p.y)' }[along];
+    const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, metalness: metal, side: leafy ? THREE.DoubleSide : THREE.FrontSide, emissive: c, emissiveIntensity: glow });
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, { wShown: worldShown, wClock: worldClock, wWet: worldWet, wRoomA: worldRoom[0], wRoomB: worldRoom[1], wLook: { value: new THREE.Vector4(size || wide, bump === undefined ? deep : bump, sway, vary) }, wAge: { value: new THREE.Vector2(leafy ? 0 : moss, leafy ? 0 : stain) }, wMoss: { value: new THREE.Color(mossColor) } });
+      const both = 'varying vec3 wSpot, wPlace, wUp; varying float wCopy; uniform vec4 wLook; uniform float wClock;\n' + WORLD_NOISE;
+      s.vertexShader = both + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec4 wq = vec4(position, 1.); vec3 wn = normal; wCopy = .5;
+        #ifdef USE_INSTANCING
+          wq = instanceMatrix * wq; wn = mat3(instanceMatrix) * wn; wCopy = wHash(floor(instanceMatrix[3].xyz * 23.) + .5);
+        #endif
+        wPlace = (modelMatrix * wq).xyz; wUp = mat3(modelMatrix) * wn; wSpot = ${stick ? 'position + wCopy * 20.' : 'wPlace'};
+        if (wLook.z > 0.) transformed.xy += wLook.z * position.z * position.z * vec2(sin(wClock * 1.7 + wq.x * .7 + wq.y * .4), .6 * sin(wClock * 1.3 + wq.y * .8));`);
+      s.fragmentShader = both + `uniform vec3 wShown, wMoss; uniform vec2 wAge; uniform vec4 wRoomA, wRoomB; uniform float wWet; float wPool = 0.; float id = .5, gap = 0.;\nfloat wHeight(vec3 p) { ${height} }\n` + s.fragmentShader
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+          vec3 wp = wSpot / wLook.x; { vec3 p = wp; wp = ${turned}; } float wh = wHeight(wp);
+          { vec3 p = wp, c = diffuseColor.rgb; float h = wh, r = roughnessFactor; ${paint}
+            float age = wShown.z, up = normalize(wUp).z; c *= 1. + age * wLook.w * (wCopy - .5) * 1.3;
+            float drip = wCloud(vec3(wPlace.xy * 3.2, wPlace.z * .35)), damp = wCloud(wPlace * .9 + 3.);
+            c *= 1. - age * wAge.y * smoothstep(.42, .7, drip) * .8;
+            float grown = (1. - smoothstep(.3, .7, damp + .32 * wValue(wPlace * 9.) - .22 * up - .14 * gap + .44 - wAge.x * .75)) * min(1., wAge.x * 3.);
+            c = mix(c, wMoss * wMoss * 1.6 * (.6 + .8 * wValue(wPlace * 23.)) + wMoss * .12, age * grown * .85);
+            diffuseColor.rgb = mix(vec3(.42), c, wShown.x); roughnessFactor = mix(.95, r, wShown.x);
+            if (wWet > 0. && !(wRoomB.w > 0. && all(greaterThan(wPlace, wRoomA.xyz - .03)) && all(lessThan(wPlace, wRoomB.xyz + .03)))) { float w = wWet * (.35 + .65 * smoothstep(-.1, .5, up)); wPool = ${leafy || kind === 'ground' ? '0.' : 'w * smoothstep(.75, .95, up) * smoothstep(.47, .58, wCloud(vec3(wPlace.xy * .7, 3.)))'}; diffuseColor.rgb *= 1. - .5 * w; roughnessFactor = mix(roughnessFactor, mix(.38, .1, wPool), w * ${kind === 'ground' ? '.45' : '.9'}); } }`)
+        /* inside a room (part three-room) little light of the sky is left, least in the corners */
+        .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+          if (wRoomB.w > 0. && all(greaterThan(wPlace, wRoomA.xyz - .03)) && all(lessThan(wPlace, wRoomB.xyz + .03))) { vec3 n = normalize(wUp), k = (exp((wRoomA.xyz - wPlace) / .4) + exp((wPlace - wRoomB.xyz) / .4)) * (1. - n * n); k = 1. - .5 * min(k, 1.); reflectedLight.indirectDiffuse *= wRoomA.w * k.x * k.y * k.z; }`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          { float near = 1. - smoothstep(.1, .5, length(fwidth(wp))), deep = wLook.y * wShown.y * near * (1. - wPool);
+            if (deep > 0.) { vec3 a = dFdx(-vViewPosition), b = dFdy(-vViewPosition), u = cross(b, normal), v = cross(normal, a); float d = dot(a, u); normal = normalize(abs(d) * normal - deep * sign(d) * (dFdx(wh) * u + dFdy(wh) * v)); } }`);
+    };
+    m.customProgramCacheKey = () => 'matter' + kind + along + stick; m.userData.matter = kind; return m;
+  };
+  /* how much of each trick is shown, 0..1, also inside animate: patterns, bumps, age, shadows. Everything at 0 leaves grey shapes */
+  const reveal = ({ pattern = 1, bumps = 1, age = 1, shadows = 1 } = {}) => { worldShown.value.set(pattern, bumps, age); sunLight.shadow.intensity = shadows; };
+
+  /* ---------- shapes ---------- */
+  /* the same soft hills for the same place, about -1..1 */
+  const hills = (x, y, seed = 0) => {
+    const corner = (i, j) => rand(i * 57.3 + j * 131.9 + seed * 17.1), one = (a, b) => { const i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, f = u * u * (3 - 2 * u), g = v * v * (3 - 2 * v); return mix(mix(corner(i, j), corner(i + 1, j), f), mix(corner(i, j + 1), corner(i + 1, j + 1), f), g); };
+    return (one(x, y) * 0.55 + one(x * 2.1 + 9, y * 2.1 + 4) * 0.28 + one(x * 4.3 + 3, y * 4.3 + 8) * 0.17) * 2 - 1;
+  };
+  /* land with a height for every place. height: (x, y) => z in metres. cells: how fine */
+  const land = ([w, d], height, mat, pos = [0, 0, 0], cells = 120) => {
+    const g = new THREE.PlaneGeometry(w, d, cells, Math.max(2, Math.round(cells * d / w))), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, height(p.getX(i) + pos[0], p.getY(i) + pos[1]));
+    g.computeVertexNormals(); return mesh(g, mat, pos);
+  };
+  /* several shapes as one: [[geometry, matrix], ...] */
+  const joined = (list) => {
+    const out = { position: [], normal: [] };
+    list.forEach(([g, m]) => { const n = (g.index ? g.toNonIndexed() : g.clone()).applyMatrix4(m); Object.keys(out).forEach((k) => { const a = n.attributes[k].array; for (let i = 0; i < a.length; i++) out[k].push(a[i]); }); });
+    const g = new THREE.BufferGeometry(); Object.keys(out).forEach((k) => g.setAttribute(k, new THREE.Float32BufferAttribute(out[k], 3))); return g;
+  };
+  const spot = (pos, turn = [0, 0, 0], scale = 1) => new THREE.Matrix4().compose(new THREE.Vector3(...pos), new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn, 'ZYX')), new THREE.Vector3(...(Array.isArray(scale) ? scale : [scale, scale, scale])));
+  /* one shape, thousands of copies. things: a geometry with a material, or a list of them such as tree() gives. places: [x, y, z, turn in degrees, scale] or matrices */
+  const scatter = (things, places, parent) => (Array.isArray(things[0]) ? things : [things]).map(([g, mat]) => {
+    const o = new THREE.InstancedMesh(g, mat, places.length); places.forEach((p, i) => o.setMatrixAt(i, p.isMatrix4 ? p : spot([p[0], p[1], p[2]], [0, 0, rad(p[3] || 0)], p[4] || 1)));
+    o.castShadow = o.receiveShadow = true; o.frustumCulled = false; (parent || world).add(o); return o;
+  });
+  /* n places inside [x0, y0, x1, y1], standing on height(x, y). keep: (x, y) => false where nothing grows. scale: [smallest, largest] */
+  const places = (n, [x0, y0, x1, y1], { height = () => 0, keep = () => true, scale = [0.7, 1.3], seed = 1 } = {}) => {
+    const list = []; for (let i = 0; i < n; i++) { const k = i * 4 + seed * 1009, x = mix(x0, x1, rand(k)), y = mix(y0, y1, rand(k + 1)); if (keep(x, y)) list.push([x, y, height(x, y), 360 * rand(k + 2), mix(scale[0], scale[1], rand(k + 3))]); } return list;
+  };
+  /* a roof of separate tiles on four sides. low, high: [width, depth] at the eaves and at the ridge. A side that stands upright, a gable, gets no tiles. tile: [width, length]. Returns the number of tiles */
+  const roof = (low, high, height, pos, mat, { tile = [0.24, 0.3], under = null, ridge = true, parent } = {}) => {
+    const V = (x, y, z) => new THREE.Vector3(x, y, z), at4 = ([w, d], z) => [V(-w / 2, -d / 2, z), V(w / 2, -d / 2, z), V(w / 2, d / 2, z), V(-w / 2, d / 2, z)], a = at4(low, 0), b = at4(high, height), list = [], home = pivot(pos, parent), body = [];
+    const shape = new THREE.BoxGeometry(tile[0] * 1.06, tile[1] * 1.35, 0.018, 6, 1, 1), p = shape.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + tile[0] * 0.17 * cos(p.getX(i) / tile[0] * 2 * pi)); shape.computeVertexNormals();
+    const base = new THREE.Matrix4(), tilt = new THREE.Matrix4();
+    for (let s = 0; s < 4; s++) {
+      const [p0, p1, q0, q1] = [a[s], a[(s + 1) % 4], b[s], b[(s + 1) % 4]], x = p1.clone().sub(p0).normalize(), rise = q0.clone().add(q1).sub(p0).sub(p1).multiplyScalar(0.5), length = rise.length(), y = rise.normalize(), z = x.clone().cross(y);
+      [p0, p1, q1, p0, q1, q0].forEach((v) => body.push(v.x - z.x * 0.05, v.y - z.y * 0.05, v.z - z.z * 0.05));
+      if (Math.abs(z.z) < 0.05) continue;
+      const rows = Math.max(1, Math.ceil(length / tile[1])); base.makeBasis(x, y, z);
+      for (let r = 0; r < rows; r++) {
+        const v = (r + 0.4) / rows, from = p0.clone().lerp(q0, v), to = p1.clone().lerp(q1, v), wide = from.distanceTo(to), n = Math.max(1, Math.round(wide / tile[0]));
+        for (let i = 0; i < n; i++) { const k = s * 9001 + r * 211 + i; tilt.copy(spot([(rand(k) - 0.5) * 0.012, (rand(k + 5) - 0.5) * 0.03, 0.035], [rad(-4 + 2.5 * (rand(k + 9) - 0.5)), 0, rad(2.4 * (rand(k + 3) - 0.5))])); list.push(new THREE.Matrix4().copy(base).setPosition(from.clone().lerp(to, (i + 0.5) / n)).multiply(tilt)); }
+      }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(body, 3)); g.computeVertexNormals(); mesh(g, under || matter('wood', { color: '#4A3020' }), null, home).material.side = THREE.DoubleSide;
+    scatter([shape, mat], list, home);
+    if (ridge) [[b[0], b[1]], [b[1], b[2]], ...a.map((v, i) => [v, b[i]])].forEach(([u, v]) => { if (u.distanceTo(v) > 0.05) line([[...u.toArray().map((n, i) => n + (i === 2 ? 0.05 : 0))], [...v.toArray().map((n, i) => n + (i === 2 ? 0.05 : 0))]], tile[0] * 0.36, mat, home); });
+    return list.length;
+  };
+  /* a boulder, a little different for every seed */
+  const boulder = (seed = 1, flat = 0.7) => { const g = new THREE.IcosahedronGeometry(1, 5), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], k = 1 + 0.3 * hills(x * 1.3 + z * 0.9 + seed * 7, y * 1.3 - z * 0.8, seed) + 0.1 * hills(x * 4 + z * 3, y * 4 - z * 2, seed + 5); p.setXYZ(i, x * k, y * k, z * k * flat); } g.computeVertexNormals(); return g; };
+  /* a twig: leaves along a bent stem, growing up z, 1 metre long */
+  const twig = (leaves = 14, size = 0.24, thin = 0.34) => {
+    const leaf = new THREE.BufferGeometry(); leaf.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, thin, 0.12, 0.5, 0, 0, 1, 0, 0, 0, 0, 0, 1, -thin, 0.12, 0.5], 3)); leaf.computeVertexNormals();
+    return joined([...Array(leaves)].map((_, i) => { const u = (i + 1) / leaves; return [leaf, spot([0.18 * u * u, 0, u * 0.85], [rad(38 + 34 * rand(i + 2)), 0, i * 2.4], size * (1.15 - 0.5 * u))]; }));
+  };
+  /* a tree as a list for scatter(): trunk and crown. height, crown (radius) in metres, twigs: how full, drop: 1 hangs down like a willow */
+  /* `var`, because the part three-blocks has a tree(position) too */
+  var tree = ((block) => (options = {}, s) => { if (Array.isArray(options)) return block(options, s);
+    const { height = 6, crown = 2.2, twigs = 420, color = '#4F7029', bark = '#6B523A', drop = 0, seed = 1, sway = 0.0012 } = options;
+    const trunk = [], stick = (a, b, r0, r1) => { const u = new THREE.Vector3(...a), v = new THREE.Vector3(...b), d = v.clone().sub(u), m = new THREE.Matrix4().compose(u.clone().add(v).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()), new THREE.Vector3(1, 1, 1)); trunk.push([new THREE.CylinderGeometry(r1, r0, d.length() * 1.03, 9), m]); };
+    const top = height - crown, bend = [(rand(seed) - 0.5) * 0.7, (rand(seed + 1) - 0.5) * 0.7, top * 0.55]; stick([0, 0, -0.3], bend, height * 0.035, height * 0.026); stick(bend, [0, 0, top], height * 0.026, height * 0.018);
+    const masses = [...Array(9)].map((_, i) => { const a = i * 2.4 + seed, r = i ? crown * (0.45 + 0.25 * rand(seed + i * 3)) : 0, c = [r * cos(a), r * sin(a), top + crown * (i ? 0.75 * (rand(seed + i * 5) - 0.35) : 0.5)]; stick([0, 0, top * (0.72 + 0.2 * rand(seed + i))], c, height * 0.013, height * 0.005); return [c, crown * (0.42 + 0.2 * rand(seed + i * 7))]; });
+    const one = twig(), crownParts = [...Array(twigs)].map((_, i) => {
+      const [c, r] = masses[i % masses.length], k = i * 3 + seed * 501, h = 1 - 1.75 * rand(k), a = rand(k + 1) * 2 * pi, f = Math.sqrt(Math.max(0, 1 - h * h)), n = new THREE.Vector3(f * cos(a), f * sin(a), h), out = n.clone().add(new THREE.Vector3(0, 0, 0.25 - 1.7 * drop)).normalize(), far = r * (0.45 + 0.5 * rand(k + 2));
+      return [one, new THREE.Matrix4().compose(new THREE.Vector3(...c).addScaledVector(n, far), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), out), new THREE.Vector3().setScalar(crown * (0.3 + 0.16 * rand(k + 4)) * (1 + drop)))];
+    });
+    return [[joined(trunk), matter('bark', { color: bark })], [joined(crownParts), matter('leaf', { color, sway })]];
+  })(tree);
+  /* a tuft of grass, for scatter() */
+  const tuft = ({ blades = 9, height = 0.35, color = '#6D8A38', sway = 0.25 } = {}) => {
+    const blade = new THREE.BufferGeometry(); blade.setAttribute('position', new THREE.Float32BufferAttribute([-0.05, 0, 0, 0.05, 0, 0, 0.03, 0.12, 0.55, -0.05, 0, 0, 0.03, 0.12, 0.55, -0.03, 0.12, 0.55, -0.03, 0.12, 0.55, 0.03, 0.12, 0.55, 0, 0.4, 1], 3)); blade.computeVertexNormals();
+    return [[joined([...Array(blades)].map((_, i) => [blade, spot([0.16 * (rand(i) - 0.5), 0.16 * (rand(i + 9) - 0.5), 0], [0, 0, i * 2.4], [0.5, height, height * (0.6 + 0.6 * rand(i + 4))])])), matter('leaf', { color, sway })]];
+  };
+
+  /* ---------- air, water, finish ---------- */
+  /* sky from the horizon up, and mist that thickens with distance. mist: distance in metres at which about two thirds is gone; 0 for none. The horizon and the mist share one colour.
+     glow: colour of the sky around the sun, for morning and evening; clouds 0..1. Returns { mist(metres) } for changes inside animate */
+  const air = ({ horizon = '#C9D3D6', top = '#7E9DB8', mist = 90, glow = null, clouds = 0 } = {}) => {
+    const low = new THREE.Color(COLORS[horizon] || horizon), sky = new THREE.Mesh(new THREE.SphereGeometry(300, 48, 32), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: low }, b: { value: new THREE.Color(COLORS[top] || top) }, g: { value: glow ? new THREE.Color(COLORS[glow] || glow) : new THREE.Color(0, 0, 0) }, s: { value: sunDirection.clone() }, k: { value: clouds }, night: { value: 0 }, cloud: { value: new THREE.Color(COLORS[top] || top).multiplyScalar(0.42) }, moon: { value: new THREE.Vector3(-0.35, 0.8, 0.45).normalize() } },
+      /* it goes along with the camera, so it is never reached */
+      vertexShader: 'varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); }',
+      fragmentShader: `uniform vec3 a, b, g, s, moon, cloud; uniform float k, night; varying vec3 d;\n${WORLD_NOISE}
+        void main() {
+          vec3 n = normalize(d); float near = max(dot(n, s), 0.), h = max(n.z, 0.); vec3 c = mix(a, b, smoothstep(.0, .55, h));
+          c += g * (.35 * pow(near, 5.) + .8 * pow(near, 40.) + 4. * smoothstep(.9994, .9998, near));
+          if (night > 0.) { vec3 q = n * 260., i = floor(q); float w = wHash(i); c += night * step(.9975, w) * smoothstep(.45, .0, length(fract(q) - .5)) * (.35 + 2.5 * fract(w * 971.)) * smoothstep(.03, .25, h) * vec3(.85, .92, 1.);
+            float m = dot(n, moon); c += night * (vec3(.95, .97, 1.) * 1.5 * smoothstep(.99955, .99965, m) * (.6 + .6 * wCloud(n * 60.)) + vec3(.25, .35, .6) * (.12 * pow(max(m, 0.), 60.) + .22 * pow(max(m, 0.), 900.))); }
+          if (k > 0.) { vec3 q = vec3(n.xy / (h + .12) * vec2(.55, 1.5), 1.); float m = smoothstep(.62 - .3 * k, .85 - .2 * k, wCloud(q + 4.)) * smoothstep(.02, .16, h) * (1. - dot(g, g) * smoothstep(.9975, .9995, near)); c = mix(c, cloud + g * (.12 + .9 * pow(near, 4.)) * (1. - .5 * m), m * .85); }
+          gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`,
+    }));
+    sky.renderOrder = -1; sky.frustumCulled = false; world.add(sky); world.fog = new THREE.FogExp2(low, 0);
+    const set = (metres) => { world.fog.density = metres > 0 ? 1.05 / metres : 0; }; set(mist); return { mist: set, sky };
+  };
+  /* still water that mirrors the world: everything is drawn a second time, upside down. pos: [x, y, z] of the middle. ripple 0..1, mirror 0..1.
+     film 0..1: no pond but rain on a road: a thin wet film with puddles, laid 1 cm above the ground */
+  const water = ([w, d], pos, { color = '#26352C', ripple = 0.35, mirror = 1, detail = 0.5, film = 0 } = {}) => {
+    const target = new THREE.WebGLRenderTarget(Math.round(SIZE[0] * detail), Math.round(SIZE[1] * detail), { type: THREE.HalfFloatType, samples: LIGHT ? 0 : 4 }), eye = new THREE.PerspectiveCamera(), into = new THREE.Matrix4();
+    const m = new THREE.ShaderMaterial({
+      fog: true, transparent: film > 0, depthWrite: film === 0, uniforms: { wet: { value: film }, much: { value: 1 }, ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), image: { value: target.texture }, into: { value: into }, deep: { value: new THREE.Color(COLORS[color] || color) }, look: { value: new THREE.Vector2(ripple, mirror) }, wClock: worldClock },
+      vertexShader: 'uniform mat4 into; varying vec4 wSeen; varying vec3 wPlace;\n#include <fog_pars_vertex>\nvoid main() { vec4 q = modelMatrix * vec4(position, 1.); wPlace = q.xyz; wSeen = into * q; vec4 mvPosition = viewMatrix * q; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
+      fragmentShader: `uniform sampler2D image; uniform float wet, much; uniform vec3 deep; uniform vec2 look; uniform float wClock; varying vec4 wSeen; varying vec3 wPlace;\n#include <fog_pars_fragment>\n${WORLD_NOISE}
+        void main() {
+          vec3 p = vec3(wPlace.x * 1.1, wPlace.y * 3.2, wClock * .35); vec2 push = (vec2(wCloud(p), wCloud(p + 31.)) - .47) * look.x * vec2(.05, .16); float pool = 1.;
+          if (wet > 0.) { pool = smoothstep(.44, .56, wCloud(vec3(wPlace.xy * vec2(.13, .4), 3.))); push = push * (.3 + pool * .7) + (vec2(wValue(vec3(wPlace.xy * 14., 1.)), wValue(vec3(wPlace.xy * 14., 9.))) - .5) * (1. - pool) * vec2(.012, .11); }
+          vec3 to = normalize(cameraPosition - wPlace); float shine = mix(.28, 1., pow(1. - clamp(to.z, 0., 1.), 3.)) * look.y;
+          gl_FragColor = vec4(mix(deep, texture2D(image, wSeen.xy / wSeen.w + push).rgb, shine), wet > 0. ? shine * mix(wet, 1., pool) * much : 1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+          #include <fog_fragment>
+        }`,
+    });
+    const o = mesh(new THREE.PlaneGeometry(w, d), m, pos); o.castShadow = o.receiveShadow = false;
+    const plane = new THREE.Plane(), cut = new THREE.Vector4(), q = new THREE.Vector4(), flip = new THREE.Matrix4();
+    o.onBeforeRender = (r, scene, cam) => {
+      if (cam === eye || !cam.isPerspectiveCamera) return;
+      const z = o.position.z; if (cam.matrixWorld.elements[14] <= z) return;
+      /* the camera mirrored in the water; the picture is turned over left to right, so that front stays front */
+      const e = eye.matrixWorld.copy(flip.makeScale(1, 1, -1).setPosition(0, 0, 2 * z)).multiply(cam.matrixWorld).multiply(new THREE.Matrix4().makeScale(1, -1, 1)); eye.matrixAutoUpdate = eye.matrixWorldAutoUpdate = false; eye.matrixWorldInverse.copy(e).invert();
+      eye.projectionMatrix.copy(cam.projectionMatrix); eye.projectionMatrix.elements[9] *= -1;
+      into.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(eye.projectionMatrix).multiply(eye.matrixWorldInverse);
+      /* nothing under the water may show up in the mirror: the near side of the picture is laid on its surface */
+      plane.set(new THREE.Vector3(0, 0, 1), -z - 0.01).applyMatrix4(eye.matrixWorldInverse); cut.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant); const P = eye.projectionMatrix.elements;
+      q.set((Math.sign(cut.x) + P[8]) / P[0], (Math.sign(cut.y) + P[9]) / P[5], -1, (1 + P[10]) / P[14]); cut.multiplyScalar(2 / cut.dot(q)); P[2] = cut.x; P[6] = cut.y; P[10] = cut.z + 1; P[14] = cut.w; eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();
+      const was = r.getRenderTarget(), auto = r.shadowMap.autoUpdate, clears = r.autoClear; o.visible = false; r.shadowMap.autoUpdate = false; r.autoClear = true; r.setRenderTarget(target); r.render(scene, eye); r.setRenderTarget(was); r.shadowMap.autoUpdate = auto; r.autoClear = clears; o.visible = true;
+    };
+    /* film(0..1): how wet the road is; rough(0..1): waves, more when it rains */
+    return Object.assign(o, { film: (k) => { m.uniforms.much.value = clamp(k); o.visible = k > 0.001; }, rough: (k) => { m.uniforms.look.value.x = k; } });
+  };
+  /* what paint, chrome and glass of these objects mirror: the world itself, seen once from pos. Call it when the world is complete. on: the shiny objects; they do not mirror themselves */
+  const mirrorOnly = []; /* seen only in the mirror, such as the large lamps of a photo studio */
+  const surroundings = (pos, on, strength = 1) => {
+    const maker = new THREE.PMREMGenerator(renderer), was = worldShown.value.clone(); on.forEach((o) => { o.visible = false; }); mirrorOnly.forEach((o) => { o.visible = true; }); worldShown.value.set(1, 1, 1);
+    stage.use(); stage.light(pos); world.updateMatrixWorld(true); const seen = maker.fromScene(world, 0, 0.2, 350, { position: new THREE.Vector3(...pos) }).texture; worldShown.value.copy(was);
+    mirrorOnly.forEach((o) => { o.visible = false; });
+    on.forEach((o) => { o.visible = true; o.traverse((n) => { if (n.material && n.material.isMeshStandardMaterial) { n.material.envMap = seen; n.material.envMapIntensity = strength; mirrored.push([n.material, strength]); } }); });
+  };
+  /* a finish like film, for photo() of the part "three-photo": photo({ ...FILM, samples: 8 }) */
+  const FILM = { tone: 'photo', sky: 0.9, skyColor: '#cfe0f2', exposure: 1.45, contrast: 0.45, saturation: 1.12, bloom: 0.08, vignette: 0.35, grain: 0.03, softness: 1.4 };
+</script>

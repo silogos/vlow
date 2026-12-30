@@ -1,0 +1,68 @@
+<!-- Rain on the windows of a room: drops that grow, run down and leave a trail, and glass that mists over. Include it after "three-room" and "three-weather". Usage is in the vlow-realistic skill. -->
+<script>
+  /* the glass of the windows of room(). Every drop is a lens: it shows the garden upside down, so this part first takes a picture of what is outside.
+     Returns { fall(0..1), mist(0..1), soft(0..1), shine(pos, options), seen(lamps) }: how many drops, how misty the glass is, and how blurred the view is behind it, for close-ups. size: larger drops. far: metres to the trees outside. speed: how fast the drops run */
+  const wetGlass = (home, { size = 1, far = 9, speed = 1, mist = 0.5, soft = 0.15, detail = 768 } = {}) => {
+    if (!home.glass || !home.glass.length) throw new Error('wetGlass: this room has no windows');
+    const up = new THREE.Vector3(0, 0, 1), px = LIGHT ? detail / 2 : detail, wide = 116, eye = new THREE.PerspectiveCamera(wide, 1, 0.05, 400); eye.up.copy(up);
+    const shared = { much: { value: 0 }, fogged: { value: mist }, soft: { value: soft }, wClock: worldClock, far: { value: far }, big: { value: size }, speed: { value: speed }, open: { value: Math.tan(rad(wide / 2)) }, lampAt: { value: new THREE.Vector3() }, lampLit: { value: new THREE.Color(0, 0, 0) }, street: { value: [...Array(12)].map(() => new THREE.Vector4()) }, hue: { value: [...Array(12)].map(() => new THREE.Color()) } }, behind = new THREE.Scene(), rays = [];
+    const panes = home.glass.map(({ at: o, u, n, size: [w, h] }, i) => {
+      const target = new THREE.WebGLRenderTarget(px, px, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), from = o.clone().addScaledVector(n, -0.16);
+      const m = new THREE.ShaderMaterial({
+        uniforms: { ...shared, view: { value: target.texture }, wo: { value: o }, wu: { value: u }, wn: { value: n }, from: { value: from }, pane: { value: new THREE.Vector3(w, h, i * 17) } },
+        vertexShader: 'varying vec3 p; void main() { vec4 q = modelMatrix * vec4(position, 1.); p = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',
+        fragmentShader: `uniform sampler2D view; uniform vec3 wo, wu, wn, from, pane, lampAt, lampLit, hue[12]; uniform vec4 street[12]; uniform float much, fogged, soft, wClock, far, big, speed, open; varying vec3 p;\n${WORLD_NOISE}
+          float pixel; vec3 lens = vec3(0.); float edge = 1., clean = 0.; /* the drop at this point: slope of its skin twice, how much of it; its radius; where a drop wiped the mist away */
+          void drop(vec2 d, float R) { float l = length(d), m = smoothstep(1. + pixel / R, 1. - pixel / R, l) * min(1., R * R / pixel / pixel * .7); if (m > lens.z) { lens = vec3(d / max(1., l), m); edge = R; } }
+          /* drops that run: they stick, let go, and leave a clean path with small beads. ask: only tells whether this point was wiped */
+          float run(vec2 q, float W, float n, bool ask) { float c = floor(q.x / W), h = wHash(vec3(c, n, 1.)), t = wClock * speed / (5. + 6. * h) + h * 9., k = floor(t), a = t - k; vec3 r = vec3(wHash(vec3(c, k, n + 2.)), wHash(vec3(c, k, n + 3.)), wHash(vec3(c, k, n + 4.))); if (r.x > much) return 0.;
+            float s = min(a / .82, 1.), e = s + .85 * sin(s * 25. + r.y * 6.) / 25. - .85 * sin(r.y * 6.) / 25. + .5 * sin(s * 61.) / 61., top = mix(pane.y * .5, 0., r.y * r.y), z = top - (top + pane.y * .5 + .06) * e, R = (.0034 + .003 * r.z) * big, mid = (c + .5) * W + (r.y - .5) * W * .45;
+            #define PATH(AT) (mid + W * (.12 * sin((AT) * 13. + r.z * 6.) + .05 * sin((AT) * 37. + r.y * 20.)))
+            if (!ask) { vec2 d = (q - vec2(PATH(z), z)) / R; d.y *= d.y > 0. ? .5 : .95; drop(d, R); }
+            float above = q.y - z, age = 1. - smoothstep(.86, 1., a); if (above < 0. || q.y > top) return 0.; float x = abs(q.x - PATH(q.y)), w = R * mix(.9, .55, clamp(above * 4., 0., 1.)); if (ask) return step(x, w * 1.5) * step(above, .35);
+            float b = R * 3.2, i = floor(q.y / b), g = wHash(vec3(i, c, k + n)), B = R * (.2 + .42 * g) * exp(-above * .8) * age * smoothstep(0., R * 3., above); if (g > .3 && B > 1e-5) { float y = (i + .5) * b; drop((q - vec2(PATH(y) + (g - .5) * R * .5, y)) / B, B); }
+            return smoothstep(w + pixel, w * .6, x) * exp(-above * 1.6) * age; }
+          float runs(vec2 g, bool ask) { float y = g.y - pane.z; return max(run(vec2(g.x, y), .061 * big, pane.z + 20., ask), max(run(vec2(g.x + .021, y), .043 * big, pane.z + 40., ask), run(vec2(g.x + .035, y), .097 * big, pane.z + 60., ask))); }
+          /* drops that stay where they fell, until they dry or are washed away */
+          void still(vec2 g, float off, float cell, float n) { mat2 turn = mat2(cos(n), sin(n), -sin(n), cos(n)); vec2 q = turn * g, id = floor(q / cell); float h = wHash(vec3(id, n)), t = wClock / (6. + 9. * h) + h * 7., k = floor(t), a = t - k; vec3 r = vec3(wHash(vec3(id, n + k * 3.1 + 1.)), wHash(vec3(id, n + k * 3.1 + 2.)), wHash(vec3(id, n + k * 3.1 + 3.)));
+            if (r.z > much * (.35 + .75 * smoothstep(.35, .65, wCloud(vec3(g * 9., n))))) return; float R = cell * (.12 + .3 * r.x * r.x * r.x) * smoothstep(0., .03, a) * (1. - smoothstep(.9, 1., a)); if (R < 1e-5) return; vec2 c = (id + .5) * cell + (vec2(r.y, fract(r.y * 37.)) - .5) * (cell - 2.9 * R), d = (q - c) * turn / R; d *= 1. + .3 * (wValue(vec3(q / R * .8, h * 50.)) - .5); d.y *= .88 + .1 * d.y; if (length(d) > 1. + pixel / R || runs(c * turn - off, true) > .5) return; drop(d, R); }
+          vec3 seen(vec3 way, float blur) { vec3 c = p + way * far - from; float z = max(dot(c, -wn), .02 * far); vec2 q = vec2(dot(c, wu), c.z) / z / open * .5 + .5; float size = float(textureSize(view, 0).x), r = exp2(blur) / size; vec3 s = vec3(0.);
+            if (blur < 1.) return textureLod(view, clamp(q, .01, .99), blur).rgb; for (int i = 0; i < 12; i++) { float a = float(i) * 2.39996, l = sqrt((float(i) + .5) / 12.); s += textureLod(view, clamp(q + vec2(cos(a), sin(a)) * l * r * 1.5, .01, .99), max(0., blur - .6)).rgb; } return s / 12.; }
+          void main() { vec3 ray = normalize(p - cameraPosition), side = p - wo; vec2 q = vec2(dot(side, wu), side.z); pixel = max(length(fwidth(q)) * .6, 1e-5); vec2 g = q + pane.z;
+            clean = runs(g, false); still(g, 0., .0052 * big, pane.z + .4); still(g + .37, .37, .0115 * big, pane.z + 1.2); still(g + .71, .71, .025 * big, pane.z + 2.1);
+            #ifdef SHADE
+              float l = min(1., length(lens.xy)); gl_FragColor = vec4(vec3(mix(mix(.55, 1.2, clean), mix(2.6, .06, smoothstep(.15, .7, l)), lens.z)), 1.); return;
+            #endif
+            float base = log2(float(textureSize(view, 0).x) / 768.), cold = smoothstep(.0, .22, min(pane.x * .5 - abs(q.x), q.y + pane.y * .5)), m = clamp(fogged * (1.25 - .75 * cold + .5 * (wCloud(vec3(g * 5., 1.)) - .5)), 0., 1.) * (1. - .85 * clean);
+            vec3 c = mix(seen(ray, base + soft * 6.5), seen(ray, base + 6.6) * .9 + textureLod(view, vec2(.5, .6), 8.).rgb * .16, m);
+            /* street lamps out of focus: round discs, wider and softer where the glass is misty */
+            for (int i = 0; i < 12; i++) if (street[i].w > 0.) { vec3 d = street[i].xyz - cameraPosition; if (dot(d, wn) > 0.) continue; float a = length(cross(ray, normalize(d))), R = .006 + soft * .075, disc = smoothstep(R * 1.04, R * .93, a) * (.7 + .3 * smoothstep(R * .6, R, a)), halo = exp(-a * a / (R * R * 6. + .002)); c += hue[i] * street[i].w * (disc * mix(.9, .3, m) + halo * mix(.08, .3, m)) * .0008 / (R * R + .0006); }
+            /* a mirror of the lamp in the room: soft in the glass, a spark in every drop */
+            vec3 to = lampAt - p; float away = length(to); vec3 back = reflect(ray, wn); float disc = smoothstep(.16, .05, length(back * dot(to, back) - to) / away * 1.4) * step(0., dot(to, back)); c += lampLit * disc * .035 * (1. - .6 * m);
+            if (lens.z > 0.) { float l = min(1., length(lens.xy)), b = l * l; vec3 way = normalize(ray - (wu * lens.x + vec3(0., 0., lens.y)) * (.55 + .75 * b)); vec3 k = seen(way, clamp(base + log2(240. * pixel / edge), 0., 6.)) * (1.06 - .62 * smoothstep(.55, 1., l) * min(1., edge / pixel * .3));
+              vec3 skin = normalize(wn + (wu * lens.x + vec3(0., 0., lens.y)) * .95), r = reflect(ray, skin); float shine = pow(max(dot(r, normalize(to)), 0.), 90.); k += lampLit * shine * .5 + textureLod(view, vec2(.5, .8), 6.).rgb * .5 * smoothstep(.34, .1, length(lens.xy - vec2(-.32, .42))); for (int i = 0; i < 12; i++) if (street[i].w > 0.) { vec3 d = normalize(street[i].xyz - p); k += hue[i] * street[i].w * (3.6 * smoothstep(.12, .05, length(way - d)) + .05 * exp(-dot(way - d, way - d) * 14.)); } c = mix(c, k, lens.z); }
+            gl_FragColor = vec4(c, 1.); }`,
+      });
+      const o3 = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o3.matrixAutoUpdate = false; o3.matrix.makeBasis(u, up, n).setPosition(o.clone().addScaledVector(n, -0.1)); o3.frustumCulled = true; world.add(o3);
+      const shade = new THREE.ShaderMaterial({ uniforms: { ...m.uniforms, big: { value: size * 2 } }, defines: { SHADE: 1 }, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, side: THREE.DoubleSide }), twin = new THREE.Mesh(o3.geometry, shade); twin.matrixAutoUpdate = false; twin.matrix.copy(o3.matrix); twin.frustumCulled = false; behind.add(twin); return { o3, target, from, n };
+    });
+    /* once per picture, after the scene has set light and weather */
+    const look = new THREE.Vector3();
+    stage.sample.push((i) => {
+      if (i) return; lampSpots.value.forEach((v, j) => { shared.street.value[j].copy(v); shared.hue.value[j].copy(lampTint.value); }); const l = typeof lamps === 'undefined' ? null : lamps[0]; if (l) { shared.lampAt.value.copy(l.pos); shared.lampLit.value.copy(l.l.color).multiplyScalar(l.power); }
+      const were = renderer.getRenderTarget(), shadows = renderer.shadowMap.autoUpdate; if (LIGHT) renderer.shadowMap.autoUpdate = false; panes.forEach(({ o3 }) => { o3.visible = false; }); const shown = home.o.visible; home.o.visible = false;
+      panes.forEach(({ target, from, n }) => { eye.position.copy(from); eye.lookAt(look.copy(from).sub(n)); eye.updateMatrixWorld(); renderer.setRenderTarget(target); renderer.clear(); renderer.render(world, eye); });
+      home.o.visible = shown; panes.forEach(({ o3 }) => { o3.visible = true; }); renderer.shadowMap.autoUpdate = shadows;
+      rays.forEach(({ l, map }) => { if (l.intensity <= 0) return; l.updateMatrixWorld(); l.target.updateMatrixWorld(); l.shadow.updateMatrices(l); renderer.setRenderTarget(map); renderer.clear(); renderer.render(behind, l.shadow.camera); }); renderer.setRenderTarget(were);
+    });
+    /* light from outside through the wet glass, such as a street lamp: its spot on the wall is full of drops and trails. pos: where the lamp is; window: which one it shines through. Returns on(0..1), or on(0..1, [x, y, z]) for a lamp that moves, such as that of a car */
+    const shine = (pos, { color = '#FFC27A', power = 1, window: which = 0 } = {}) => {
+      const g = home.glass[which], l = new THREE.SpotLight(COLORS[color] || color, 0, 0, 0.2, 0.05, 2), map = new THREE.WebGLRenderTarget(360, 360, { type: THREE.HalfFloatType });
+      l.target.position.copy(g.at); l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0006; l.shadow.normalBias = 0.02; l.shadow.radius = 2; l.map = map.texture; world.add(l, l.target); rays.push({ l, map });
+      return (k, now = pos) => { const away = g.at.distanceTo(l.position.set(...now)); l.angle = Math.atan(Math.hypot(...g.size) * 0.55 / away); l.shadow.camera.near = Math.max(0.3, away - 1); l.shadow.camera.far = away + 14; l.intensity = 3.2 * power * away * away * clamp(k); };
+    };
+    /* other lamps outside that are seen through the glass, such as those of a car: up to 4, each [x, y, z, power, colour]. Call it in animate */
+    const seen = (list) => { for (let i = 0; i < 4; i++) { const [x, y, z, w, c] = list[i] || [0, 0, 0, 0, '#ffffff']; shared.street.value[8 + i].set(x, y, z, w); shared.hue.value[8 + i].set(COLORS[c] || c); } };
+    return { shine, seen, fall: (k) => { shared.much.value = clamp(k); }, mist: (k) => { shared.fogged.value = clamp(k); }, soft: (k) => { shared.soft.value = clamp(k); } };
+  };
+</script>

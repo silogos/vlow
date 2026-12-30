@@ -1,0 +1,98 @@
+<!-- Racing: a low race car of no existing make, water thrown up by the tyres, and a grandstand with people. Include it after "three-world" and "three-car". Usage is in the vlow-realistic skill. -->
+<script>
+  /* a canvas with a number, for the doors */
+  const numberPicture = (content) => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 256; g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 122, 0, 7); g.fill(); g.fillStyle = '#111'; g.font = 'italic 900 150px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(content, 122, 136); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  /* color, stripe: the livery. It looks towards +x, stands on z = 0, 4.6 metres long. Returns { o, body, roll(metres), steer(degrees), lights(0..1), brakes(0..1), flame(0..1), tail: places where the rear tyres touch the road } */
+  const racer = ({ color = '#C8102E', stripe = '#F2EFE6', number = '7', parent } = {}) => {
+    const o = pivot([0, 0, 0], parent), body = pivot([0, 0, 0], o), FX = 1.4, RX = -1.36, R = 0.345, L = 2.3, pow = (v, n) => Math.sign(v) * Math.abs(v) ** n, bell = (x, w) => exp(-x * x / (w * w));
+    const carbon = new THREE.MeshPhysicalMaterial({ color: '#101214', roughness: 0.6, clearcoat: 0.2, clearcoatRoughness: 0.3 }), rubber = new THREE.MeshStandardMaterial({ color: '#0D0D0E', roughness: 0.55 }), alloy = new THREE.MeshStandardMaterial({ color: '#8A6A34', metalness: 1, roughness: 0.3 }), glowLamps = { value: 0 }, glowBrakes = { value: 0 };
+    const hull = closedSkin((u, v) => {
+      const x = -L * cos(u * pi), q = x / L, e = Math.max(0, 1 - Math.abs(q) ** (q > 0 ? 6 : 14)) ** (1 / 2.3), a = v * 2 * pi, c = cos(a), s = sin(a), lo = 0.11, mid = 0.36, hi = keys(x, [[-2.3, 0.76], [-1.4, 0.78], [-0.5, 0.66], [0.6, 0.63], [1.4, 0.6], [1.95, 0.49], [2.3, 0.36]]);
+      const w = 0.97 * (1 - 0.13 * Math.max(0, q) ** 3 - 0.05 * Math.max(0, -q) ** 4) * e; let y = pow(c, 2 / 4.6) * w, z = mid + (s > 0 ? (hi - mid) * pow(s, 2 / 3.4) : (mid - lo) * pow(s, 2 / 4)) * e;
+      y *= 1 - 0.075 * bell(x - 0.02, 0.62) * bell(z - 0.38, 0.26); if (s > 0) z += 0.19 * e * s ** 0.5 * (bell(x - FX, 0.52) + 1.05 * bell(x - RX, 0.62)) * bell(Math.abs(y) - 0.76, 0.24);
+      return [x, y, z];
+    }, 260, 176);
+    const cabin = closedSkin((u, v) => { const f = u * pi / 2, r = Math.max(0, cos(f)) ** (2 / 3.4), h = sin(f) ** (2 / 2.3), a = v * 2 * pi, c = cos(a), front = mix(1.12, 0.2, h), back = mix(-1.85, -0.85, h), half = mix(0.7, 0.45, h); return [(front + back) / 2 + (front - back) / 2 * r * pow(c, 2 / 2.7), half * r * pow(sin(a), 2 / 2.7) * (c < 0 ? 1 - 0.3 * Math.abs(c) ** 2 : 1), 0.56 + 0.54 * h]; }, 90, 160);
+    const picture = numberPicture(number), second = new THREE.Color(COLORS[stripe] || stripe);
+    [[hull, false], [cabin, true]].forEach(([g, top]) => {
+      const m = new THREE.MeshPhysicalMaterial({ color: COLORS[color] || color, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.03, side: THREE.DoubleSide, shadowSide: THREE.BackSide });
+      m.onBeforeCompile = (s) => {
+        Object.assign(s.uniforms, { cShown: worldShown, cSecond: { value: second }, cNumber: { value: picture }, cLamps: glowLamps, cBrakes: glowBrakes });
+        s.vertexShader = 'varying vec3 cP, cN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ncP = position; cN = normal;');
+        s.fragmentShader = `varying vec3 cP, cN; uniform vec3 cShown, cSecond; uniform sampler2D cNumber; uniform float cLamps, cBrakes; float cCoat = 1.; vec3 cGlow = vec3(0.);\n${WORLD_NOISE}
+          float cBox(vec2 p, vec2 c, vec2 h, float r) { vec2 q = abs(p - c) - h + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+          float cIn(float d) { float f = fwidth(d) + .0005; return 1. - smoothstep(-f, f, d); }
+          float cLine(float d) { float f = fwidth(d); return 1. - smoothstep(.003, .005 + f, abs(d)); }\n` + s.fragmentShader
+          /* cut the wheel arches last: lines above need their neighbouring pixels */
+          .replace('#include <dithering_fragment>', `#include <dithering_fragment>\n${top ? '' : `if (cP.z < .8 && abs(cP.y) > .5 && min(length(cP.xz - vec2(${FX}, ${R})), length(cP.xz - vec2(${RX}, ${R}))) < ${R + 0.05}) discard;`}`)
+          .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+            { vec3 n = normalize(cN), c = diffuseColor.rgb; float r = roughnessFactor, y = abs(cP.y), side = step(.5, abs(n.y)), black = 0.;
+            ${top ? `float h = (cP.z - .56) / .54; c = mix(c, cSecond, cIn(abs(y - .15) - .07) * step(.6, h));
+              float edge = max(max(.2 - h, h - .84) * .54, -.62 - cP.x), glass = cIn(edge), rim = cIn(edge - .018), post = side * cIn(abs(cP.x - .32 + .55 * (h - .5)) - .018);
+              black = rim; c = mix(c, vec3(.01, .012, .014), glass); r = mix(r, .07, glass); cCoat = 1. - glass; if (post > .5) { c = vec3(.02); r = .4; }
+              float slat = step(cP.x, -.72) * step(y, .3) * step(.35, n.z) * step(.45, fract(cP.x * 11.)); black = max(black * (1. - glass), slat);`
+            : `c = mix(c, cSecond, cIn(abs(y - .15) - .07) * step(.3, n.z)); c = mix(c, cSecond, side * cIn(abs(cP.z - .27 - .09 * cP.x) - .045));
+              float d = length(cP.xz - vec2(-.02, .45)) - .19; vec2 uv = vec2((cP.x + .02) * -sign(cP.y), cP.z - .45) / .39 + .5; vec4 k = texture2D(cNumber, uv); c = mix(c, k.rgb, k.a * step(d, 0.) * side);
+              float line = max(side * cLine(cBox(cP.xz, vec2(.0, .5), vec2(.58, .32), .1)), step(.5, n.z) * max(cLine(cBox(cP.xy, vec2(1.55, 0.), vec2(.5, .5), .12)), cLine(cBox(cP.xy, vec2(-1.75, 0.), vec2(.42, .62), .1))));
+              c *= 1. - .92 * line; cCoat = 1. - line;
+              float vent = step(.4, n.z) * max(cIn(cBox(vec2(cP.x, y), vec2(1.5, .3), vec2(.13, .1), .04)), 0.); black = max(vent, cIn(cP.z - .16));
+              float mouth = step(.35, n.x) * cIn(cBox(vec2(cP.y, cP.z), vec2(0., .245), vec2(.62, .06), .05)); black = max(black, mouth);
+              float lamp = step(.05, n.x) * step(1.7, cP.x) * cIn(cBox(vec2(y + (cP.x - 1.95) * .35, cP.z), vec2(.7, .5), vec2(.17, .055), .05)); c = mix(c, vec3(.02), lamp); r = mix(r, .1, lamp);
+              float led = lamp * max(cIn(length(vec2(y + (cP.x - 1.95) * .35 - .62, cP.z - .5)) - .035), max(cIn(length(vec2(y + (cP.x - 1.95) * .35 - .72, cP.z - .5)) - .035), cIn(length(vec2(y + (cP.x - 1.95) * .35 - .82, cP.z - .5)) - .035))); cGlow += led * vec3(1., .93, .75) * (.15 + 14. * cLamps);
+              float back = step(n.x, -.45), bar = back * cIn(cBox(cP.yz, vec2(0., .64), vec2(.84, .016), .012)), panel = back * cIn(cBox(cP.yz, vec2(0., .57), vec2(.86, .15), .05)); black = max(black, panel * (1. - bar)); c = mix(c, vec3(.25, .0, .0), bar); cGlow += bar * vec3(1., .008, .004) * (.9 * cLamps + 7. * cBrakes);`}
+              c = mix(c, vec3(.012), black); r = mix(r, .55, black); cCoat *= 1. - black;
+              diffuseColor.rgb = mix(vec3(.42), c, cShown.x); roughnessFactor = mix(.9, r, cShown.x); cCoat *= cShown.x; }`)
+          .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += cGlow;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= cCoat;');
+      };
+      m.customProgramCacheKey = () => 'racer' + top; mesh(g, m, null, body);
+    });
+    const hole = new THREE.MeshStandardMaterial({ color: '#070707', roughness: 1, side: THREE.DoubleSide }); [FX, RX].forEach((x) => { [-1, 1].forEach((s) => { const w = mesh(new THREE.CylinderGeometry(R + 0.055, R + 0.055, 0.27, 40, 1, true), hole, [x, s * 0.785, R], body); w.castShadow = false; }); box([0.86, 1.3, 0.3], [x, 0, 0.29], hole, body, 0); }); box([3.6, 1.5, 0.08], [0, 0, 0.13], carbon, body, 0);
+    /* splitter, skirts, diffuser, wing */
+    const sheet = new THREE.Shape(); sheet.moveTo(1.6, -0.96); sheet.lineTo(2.1, -0.95); sheet.quadraticCurveTo(2.42, -0.7, 2.44, 0); sheet.quadraticCurveTo(2.42, 0.7, 2.1, 0.95); sheet.lineTo(1.6, 0.96); mesh(new THREE.ExtrudeGeometry(sheet, { depth: 0.018, bevelEnabled: false }), carbon, [0, 0, 0.085], body);
+    [-1, 1].forEach((s) => { box([1.95, 0.08, 0.05], [0.02, s * 0.93, 0.11], carbon, body, 0.01); [0.3, 0.6].forEach((y) => box([0.42, 0.015, 0.16], [-2.2, s * y, 0.17], carbon, body, 0)); box([0.46, 0.02, 0.27], [-2.17, s * 0.93, 1.1], carbon, body, 0.008); rotate(box([0.16, 0.022, 0.4], [-2.02, s * 0.36, 0.95], carbon, body, 0.008), 0, -18, 0); rotate(box([0.2, 0.04, 0.03], [0.62, s * 0.76, 0.8], carbon, body, 0.01), 0, 0, s * 60); const k = ball(0.085, [0.6, s * 0.86, 0.84], carbon, body); resize(k, [0.8, 1.1, 0.65]); });
+    rotate(box([0.34, 1.86, 0.03], [-2.14, 0, 1.13], carbon, body, 0.014), 0, 9, 0); rotate(box([0.13, 1.86, 0.018], [-2.33, 0, 1.2], carbon, body, 0.008), 0, 32, 0);
+    const pipe = new THREE.MeshStandardMaterial({ color: '#77706A', metalness: 1, roughness: 0.35 }), fire = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 }, wClock: worldClock }, vertexShader: 'varying float u; varying vec3 n, e; void main() { u = -position.x; n = normalize(normalMatrix * normal); vec4 q = modelViewMatrix * vec4(position, 1.); e = normalize(-q.xyz); gl_Position = projectionMatrix * q; }', fragmentShader: 'uniform float k; varying float u; varying vec3 n, e; void main() { float a = pow(abs(dot(normalize(n), e)), 2.) * k; gl_FragColor = vec4(mix(vec3(.35, .5, 2.4), vec3(3., 1.1, .25), smoothstep(.1, .5, u)) * a * (1. - u), 1.); }' });
+    const flames = [-0.42, 0.42].map((y) => { const p = mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.16, 24, 1, true).rotateZ(pi / 2), pipe, [-2.28, y, 0.36], body); p.material.side = THREE.DoubleSide; const f = mesh(new THREE.SphereGeometry(0.5, 24, 16).translate(-0.5, 0, 0), fire, [-2.34, y, 0.36], body); f.castShadow = false; return f; });
+    /* wheels: wide slicks for the wet, ten spokes, a disc behind them */
+    const wheels = []; [[FX, -1], [FX, 1], [RX, -1], [RX, 1]].forEach(([x, s]) => {
+      const turn = pivot([x, s * 0.81, R], body), w = pivot([0, 0, 0], turn), k = 0.145, make = (pts, mat) => { const m = mesh(new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), 72), mat, null, w); m.scale.y = s; return m; };
+      make([[0.235, -k], [0.3, -k], [0.335, -k + 0.02], [R, -k + 0.05], [R, -0.05], [R - 0.012, -0.045], [R - 0.012, -0.03], [R, -0.025], [R, 0.025], [R - 0.012, 0.03], [R - 0.012, 0.045], [R, 0.05], [R, k - 0.05], [0.335, k - 0.02], [0.3, k], [0.235, k]], rubber); make([[0.225, -0.1], [0.225, 0.1], [0.232, 0.135], [0.243, 0.142], [0.243, 0.13]], alloy);
+      const disc = make([[0.0001, 0.02], [0.17, 0.02], [0.17, 0.035], [0.0001, 0.035]], pipe); disc.castShadow = false; for (let i = 0; i < 10; i++) { const a = pivot([0, s * 0.1, 0], w); a.rotation.y = i / 10 * 2 * pi; const b = box([0.2, 0.03, 0.03], [0.135, 0, 0], alloy, a, 0.008); b.rotation.z = s * 0.1; } const cap = mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.05, 20), alloy, [0, s * 0.11, 0], w); cap.castShadow = false; wheels.push([turn, w, x]);
+    });
+    return {
+      o, body, tail: [[RX - 0.25, -0.81, 0.05], [RX - 0.25, 0.81, 0.05]], roll: (metres) => wheels.forEach(([, w]) => { w.rotation.y = metres / R; }), steer: (deg) => wheels.forEach(([t, , x]) => { if (x > 0) t.rotation.z = rad(deg); }), lights: (k) => { glowLamps.value = k; }, brakes: (k) => { glowBrakes.value = k; },
+      flame: (k) => { fire.uniforms.k.value = clamp(k); flames.forEach((f, i) => resize(f, [0.15 + 0.6 * k * (0.7 + 0.3 * sin(worldClock.value * 90 + i * 2)), 0.11, 0.11])); },
+    };
+  };
+  /* water thrown up by a tyre. where: (second) => [x, y, z] for any second, also before the scene starts; strength: (second) => 0..1. Every drop is calculated from the time it left the tyre, so it is the same when scrubbing */
+  const spray = (where, { strength = () => 1, puffs = 150, life = 1.2, size = 1.2, height = 1.7, wide = 0.7, color = '#D9CFC2', opacity = 0.7, seed = 0 } = {}) => {
+    const drops = puffs * 3, all = puffs + drops, g = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)), spot4 = new THREE.InstancedBufferAttribute(new Float32Array(all * 4), 4), look = new THREE.InstancedBufferAttribute(new Float32Array(all * 4), 4); g.setAttribute('spot', spot4); g.setAttribute('look', look); g.instanceCount = all;
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), c: { value: new THREE.Color(COLORS[color] || color) } },
+      vertexShader: 'attribute vec4 spot, look; varying vec2 u; varying vec4 l; varying float z;\n#include <fog_pars_vertex>\nvoid main() { u = uv - .5; l = look; vec4 mvPosition = viewMatrix * vec4(spot.xyz, 1.); vec2 p = position.xy * spot.w; if (look.w > .5) { vec2 way = normalize((mat3(viewMatrix) * vec3(-1., 0., look.z)).xy + 1e-4); p = way * p.x * 5. + vec2(-way.y, way.x) * p.y; } mvPosition.xy += p; l.x *= smoothstep(1.4, look.w > .5 ? 5. : 3.5, -mvPosition.z); z = spot.z + position.y * spot.w; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
+      fragmentShader: `uniform vec3 c; varying vec2 u; varying vec4 l; varying float z;\n#include <fog_pars_fragment>\n${WORLD_NOISE}
+        void main() { float d = length(u) * 2., a = l.x * smoothstep(1., l.w > .5 ? .2 : 0., d) * smoothstep(-.05, .22, z + l.w); if (l.w < .5) a *= smoothstep(.2, .75, wCloud(vec3(u * 4., l.y * 40.)) + .28 * (1. - d)); if (a < .003) discard;
+          gl_FragColor = vec4(c * (l.w > .5 ? 1.5 : .8 + .4 * u.y), a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n#include <fog_fragment>\n}`,
+    });
+    const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 3; world.add(o);
+    steps.push((t) => {
+      for (let i = 0; i < all; i++) {
+        const drop = i >= puffs, n = drop ? drops : puffs, span = drop ? life * 0.55 : life, rate = n / span, id = Math.floor(t * rate) - (drop ? i - puffs : i), e = id / rate, a = t - e, q = ((id % 9973) + 9973) % 9973 * 5 + seed * 77 + (drop ? 31 : 0), p = where(e), b = where(e - 0.02), v = [0, 1].map((k) => (p[k] - b[k]) / 0.02), k = strength(e), r = (j) => rand((q + j) * 1.618 + j * 7.3), drag = (1 - exp(-3 * a)) / 3, fast = clamp(Math.hypot(...v) / 30);
+        const side = (r(1) - 0.5) * 2 * wide, up = drop ? (1.2 + 3.2 * r(2)) * height * 0.8 : height * (0.4 + 1.1 * r(2)), z = p[2] + (drop ? Math.max(-0.2, up * a - 4.9 * a * a) : up * drag * 1.6);
+        const x = p[0] + v[0] * (drop ? 0.55 : 0.3) * drag + (r(3) - 0.5) * 0.3, y = p[1] + v[1] * 0.3 * drag + side * (drop ? a * 3 : 0.15 + a * 1.3);
+        spot4.setXYZW(i, x, y, z, drop ? 0.007 + 0.016 * r(4) ** 2 : size * (0.22 + 1.35 * a) * (0.7 + 0.6 * r(4))); look.setXYZW(i, k * fast * (drop ? 0.8 * clamp(a * 9) : opacity * (1 - a / life) ** 1.4 * clamp(a * 14)), r(5), drop ? (up - 9.8 * a) / 12 : 1, drop ? 1 : 0);
+      }
+      spot4.needsUpdate = look.needsUpdate = true;
+    });
+    return o;
+  };
+  /* rows of seats with people and a roof, along x, open towards -y. pos: the middle of the front edge */
+  const grandstand = (length, pos, { rows = 9, full = 0.8, seed = 1, roofed = true } = {}) => {
+    const home = pivot(pos), grey = matter('plaster', { color: '#8C8D8C', moss: 0.05, stain: 0.6 }), steel = matter('plain', { color: '#3B4046' }); for (let i = 0; i < rows; i++) box([length, 0.8, 0.45 + i * 0.42], [0, i * 0.8 + 0.4, (0.45 + i * 0.42) / 2 + 0.9], grey, home, 0); box([length, 0.25, 1.9], [0, -0.1, 0.95], grey, home, 0);
+    const seat = [], people = []; for (let i = 0; i < rows; i++) for (let j = 0; j < length / 0.55; j++) { const k = seed * 991 + i * 401 + j, x = -length / 2 + (j + 0.5) * 0.55, y = i * 0.8 + 0.5, z = 1.35 + i * 0.42; seat.push([x, y + 0.1, z + 0.2]); if (rand(k) < full) people.push([x + 0.1 * (rand(k + 1) - 0.5), y, z + 0.12, 30 * (rand(k + 2) - 0.5), 0.88 + 0.24 * rand(k + 3)]); }
+    scatter([new THREE.BoxGeometry(0.42, 0.08, 0.36), matter('plain', { color: '#2C4A6B' })], seat, home);
+    const person = joined([[new THREE.CapsuleGeometry(0.17, 0.32, 3, 8).rotateX(pi / 2), spot([0, 0, 0.38], [0, 0, 0], [1.15, 0.8, 1])], [new THREE.SphereGeometry(0.115, 8, 6), spot([0, -0.02, 0.83])]]), [crowd] = scatter([person, matter('plain', { color: '#FFFFFF', vary: 0.3 })], people, home), c = new THREE.Color(); people.forEach((_, i) => crowd.setColorAt(i, c.set(['#B23A32', '#D9D4C8', '#2F4C7A', '#D8A53A', '#3A3D42', '#6F8F9C', '#C8693B', '#E8E4DA', '#4B6B4A'][Math.floor(rand(i * 3 + seed) * 9)]).multiplyScalar(0.8)));
+    if (roofed) { const deep = rows * 0.8, high = 1.4 + rows * 0.42 + 3.2; rotate(box([length + 2, deep + 3, 0.18], [0, deep / 2 - 0.8, high + 0.2], steel, home, 0), 5, 0, 0); for (let x = -length / 2 + 1; x <= length / 2; x += 8) { box([0.25, 0.25, high], [x, deep + 0.3, high / 2], steel, home, 0); box([0.12, deep + 2.6, 0.35], [x, deep / 2 - 0.8, high - 0.1], steel, home, 0).rotation.x = rad(5); } }
+    return home;
+  };
+</script>

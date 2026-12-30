@@ -1,0 +1,6 @@
+// Example of an outdoor place calculated in code. No model, no photo, no Blender: the picture is there right after build.
+
+# house
+This house starts|as *grey boxes*.
+Add _shadows_,|then _patterns_,|then a little _moss_.
+Now the *mist*,|and the pond looks back.
