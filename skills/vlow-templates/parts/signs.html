@@ -8,7 +8,7 @@
   let lens = [540, 960, 1], overlay = [];
   const onPage = ([x, y]) => [(x - lens[0]) * lens[2] + 540, (y - lens[1]) * lens[2] + 960];
   /* whoever draws the 3D picture, the signs come after it */
-  let paint3 = stage.paint; Object.defineProperty(stage, 'paint', { get: () => (t) => { paint3(t); front.clearRect(0, 0, 1080, 1920); overlay.forEach((f) => f()); }, set: (f) => { paint3 = f; } });
+  let paint3 = stage.paint; Object.defineProperty(stage, 'paint', { get: () => { const own = paint3; return (t) => { own(t); front.clearRect(0, 0, 1080, 1920); overlay.forEach((f) => f()); }; }, set: (f) => { paint3 = f; } });
   /* ---------- flat signs in front of the picture ---------- */
   const write = (s, x, y, size, c) => { front.font = `900 ${size}px ${FONT}`; front.textAlign = 'center'; front.textBaseline = 'middle'; front.fillStyle = COLORS[c] || c; const rows = String(s).split('\n'); rows.forEach((r, i) => front.fillText(r, x, y + (i - (rows.length - 1) / 2) * size * 1.12)); };
   const bubble = (content, at, { k = 1, dx = 0, dy = -70, size = 60, fill = 'white', letters = 'black' } = {}) => { if (k > 0) overlay.push(() => { const rows = String(content).split('\n'), w = Math.max(...rows.map((s) => s.length)) * size * 0.58 + 70, h = rows.length * size * 1.12 + 56, n = k < 1 ? 1 - exp(-6 * k) * cos(11 * k) : 1; front.save(); front.translate(...at); front.scale(n, n); front.fillStyle = COLORS[fill] || fill; front.beginPath(); front.roundRect(dx - w / 2, dy - h, w, h, 18); front.fill(); front.beginPath(); front.moveTo(0, 0); front.lineTo(dx - 30, dy - 4); front.lineTo(dx + 30, dy - 4); front.fill(); write(content, dx, dy - h / 2 + 4, size, letters); front.restore(); }); };

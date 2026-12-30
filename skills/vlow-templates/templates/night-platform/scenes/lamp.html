@@ -1,0 +1,6 @@
+<part name="cast">
+<sfx name="click" at="0.9"><sfx name="whoosh" at="0.95" volume="0.4">
+<script>
+  /* the lamp comes on, and its colour travels through the station: the roof first, then the floor, the far end and the train last */
+  animate((t) => { const z = 0.9, on = t < z ? 0 : t < z + 0.07 ? 0.8 : t < z + 0.15 ? 0.2 : clamp(0.5 + (t - z - 0.15) / 0.4); travel(t, 'lamp', [[DUR - 1.1, ...seen(6.1, 0.8, -0.07)]]); station(t, on, { crowd: false }); luggage(); hero.feel(t, [[0, 'calm'], [z + 0.08, 'shocked'], [z + 1.25, 'calm']]); hero.act(t, [[0, 'stand'], [z + 0.08, 'lookup'], [z + 1.5, 'stand']]); grey(1 - linear(t, z + 0.1, 1.5), [1.05, -1, 4.05], [hero]); });
+</script>

@@ -1,0 +1,231 @@
+<!-- Puppets by lamplight: flat drawn stick people with thick outlines, standing like cut paper on a painted 3D stage at night. The lamps really light the floor, the walls and the people.
+     New commands: lantern([x, y, z], { on, power, color, swing, length }) hangs a lamp that gives light; shot(from, to, lens) puts the camera anywhere; journey(t, views) moves it through several places in one flowing move; grey(k, [x, y, z], [actors]) takes the colour away and drawing3(k, [x, y, z], [actors]) turns the stage into a blue drawing; k from 1 to 0 lets the real picture come back through the space from that place, and the actors stay as they are.
+     new Actor({ world: true, at: [x, y] }) stands at a place in the world, as in put(). Also: cloth (jacket, uniform, apron, plaid, stripes, plain), and tom.mood = 'calm', 'suspicious', 'shocked', 'happy' or 'tired' for the face. Usage: DRAWING.md, "Puppets by lamplight". -->
+<style>
+  #@-grey, #@-lines { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 1; opacity: 0; pointer-events: none; }
+  #@-grey { mix-blend-mode: saturation; }
+</style>
+<part name="solid">
+<part name="surface">
+<canvas id="@-lines" width="1080" height="1920" data-layout-allow-overflow data-layout-allow-occlusion></canvas><canvas id="@-grey" width="1080" height="1920" data-layout-allow-overflow data-layout-allow-occlusion></canvas>
+<script>
+  Object.assign(COLORS, { skin: '#FBF5EA', skin2: '#C98F62', skin3: '#80513A', hair: '#0E0809', street: '#A8623C', wall: '#7A6A78', floor: '#9A5F3A', night: '#141B3C', jeans: '#2E3A5C', white: '#EFE6D6', leaf: '#3F7A50', grass: '#4B7347', wood: '#A46A3A', brown: '#74482A', brown2: '#4E2F1F', metal: '#7D8794' });
+  Object.assign(SURFACES, {
+    /* everything looks painted with a broad brush */
+    painted: ['return .6 * cloud3(p * vec3(3., 3., 9.));', 'float b = cloud3(p * vec3(2.2, 2.2, 7.) + 3.), q = cloud3(p * 1.1 + 8.); c *= .72 + .36 * b + .26 * q; c = mix(c, c * vec3(.72, .74, 1.05), smoothstep(.5, .72, q) * .45); r = .78 - .2 * b;'],
+    /* old patterned tiles, worn smooth, so lamps shine in them */
+    tiles: ['vec2 e = abs(fract(p.xy) - .5); return .12 * cloud3(p * 7.) - smoothstep(.465, .49, max(e.x, e.y));', 'vec2 n = floor(p.xy), f = fract(p.xy) - .5; float k = hash3(vec3(n, 2.)), odd = mod(n.x + n.y, 2.), g = smoothstep(.465, .49, max(abs(f.x), abs(f.y))), star = smoothstep(.03, .0, abs(abs(f.x) + abs(f.y) - .3) - .012); c *= mix(.55, 1.12, odd) * (.74 + .4 * k); c = mix(c, c * 1.7 + vec3(.04, .03, .02), star * .35 * odd); c *= .78 + .42 * cloud3(p * 2.4); c = mix(c, c * .25, g); r = mix(.3 + .3 * cloud3(p * 3.), .9, g);'],
+    /* small old tiles in many warm colours */
+    mosaic: ['vec2 e = abs(fract(p.xy) - .5); return .1 * cloud3(p * 6.) - smoothstep(.46, .49, max(e.x, e.y));', 'vec2 n = floor(p.xy), f = fract(p.xy) - .5; float k = hash3(vec3(n, 2.)), l = hash3(vec3(n, 7.)), g = smoothstep(.46, .49, max(abs(f.x), abs(f.y))); vec3 q = k < .3 ? vec3(1.7, 1.75, 1.6) : k < .55 ? vec3(.42, .32, .38) : k < .68 ? vec3(.5, .8, 1.5) : vec3(1.1, .75, .6); c *= q * (.6 + .7 * l); float o = l > .55 ? smoothstep(.035, .0, abs(length(f) - .27) - .012) + smoothstep(.03, .0, abs(abs(f.x) + abs(f.y) - .2) - .01) : 0.; c *= 1. - .45 * min(1., o); c *= .7 + .6 * cloud3(p * 2.6); c = mix(c, c * .22, g); r = mix(.24 + .4 * cloud3(p * 3.), .9, g);'],
+    bricks: ['float y = floor(p.z / .5); vec2 e = abs(vec2(fract((p.x + p.y) + y * .5), fract(p.z / .5)) - .5); return .2 * cloud3(p * 5.) - smoothstep(.44, .49, max(e.x, e.y));', 'float y = floor(p.z / .5), x = floor((p.x + p.y) + y * .5); c *= .66 + .5 * hash3(vec3(x, y, 4.)) + .3 * cloud3(p * 3.); c *= 1. + .5 * min(0., h); r = .9;'],
+  });
+  const outline3 = new THREE.MeshBasicMaterial({ color: '#0D0A12', side: THREE.BackSide });
+  outline3.onBeforeCompile = (x) => { x.vertexShader = x.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normalize(normal) * .034 / length(modelMatrix[0].xyz);'); };
+  Object.assign(STYLE, {
+    name: 'puppet', cell: 0.045, blend: 0.05, eyes: 'bead', whiskers: true, night: ['#141B3C', '#3A3A66'],
+    stuff: (name, hex) => surface(new THREE.MeshStandardMaterial({ color: hex, roughness: 0.75, metalness: name === 'metal' ? 0.35 : 0 }), 'painted', { bump: 0.012 }),
+    floor: (name, hex) => surface(new THREE.MeshStandardMaterial({ color: hex, roughness: 0.5 }), ['floor', 'street', 'metal'].includes(name) ? 'tiles' : name === 'wood' || name === 'brown' ? 'planks' : 'painted', { size: ['floor', 'street', 'metal'].includes(name) ? 0.8 : 1.4, bump: 0.014, world: true }),
+    wear: (o, name, { key }) => { if (key === 'whiskers' || key.startsWith('lampshade') || name === 'photon') return; const l = new THREE.Mesh(o.geometry, outline3); l.castShadow = false; o.add(l); },
+    light: () => mood({ ambient: 0.2, sun: 0.75, tint: '#7D92E8' }),
+  });
+  sunLight.color.set('#8FA6FF');
+
+  /* ---------- lamps ---------- */
+  let hung = 0; const LANTERNS = {};
+  const halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 12; i++) q.addColorStop(i / 12, `rgba(255,255,255,${(0.8 * (1 - i / 12) ** 3.2).toFixed(4)})`); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+  /* at: where the bulb hangs, as in put(). on: 0 dark, 1 bright. swing: degrees. length: of the wire. shade: its colour, or false for light without a lamp. The first two of a scene cast shadows */
+  const lantern = ([x, y, z], { on = 1, power = 190, color = '#FFB057', swing = 0, length = 1.6, shade = 'cream' } = {}) => {
+    const n = hung++, made = LANTERNS[n] || (LANTERNS[n] = (() => {
+      const l = lamp([0, 0, 0], { power: 1, color, size: 0.16, shadow: n < 2 }), o = pivot(), hat = pivot(null, o), bulb = new THREE.MeshBasicMaterial({ color: '#ffffff' }), glow3 = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 18, 12), bulb); hat.add(b); glow3.scale.setScalar(2.2); hat.add(glow3); shelf['lantern' + n] = { o };
+      if (shade) { const w = build('lampshade' + shade, [S.turned([[0.5, 0.02], [0.52, 0.02], [0.16, 0.3], [0.1, 0.42], [0.06, 0.42], [0.12, 0.28]], shade, { corner: 0.012 }), S.ring([0, 0, 0.02], [0.52, 0.026], 'black', { turn: [90, 0, 0] }), S.tube([[0, 0, 0.4, 0.016], [0, 0, 0.4 + length, 0.016]], 'black')], hat, { cell: 0.03 }); w.traverse((m) => { if (!m.isMesh) return; m.castShadow = false; const c = m.material.color; if (c && c.r + c.g + c.b > 0.5) { hat.userData.tin = m.material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); hat.userData.paint3 = c.clone().multiply(new THREE.Color('#FF9326')); } }); }
+      return { l, o, hat, bulb, glow3, own: lamps.find((q) => q.l === l) };
+    })()), a = rad(swing), top = z + length, p = [x - sin(a) * length, y + MIDDLE[1], top - cos(a) * length];
+    show(made.o, true); place(made.o, p); made.hat.rotation.set(0, a, 0); made.l.position.set(...p); if (made.own) { made.own.pos.set(...p); made.own.power = power * on / (4 * pi); } made.l.intensity = power * on / (4 * pi);
+    made.bulb.color.set('#3A3430').lerp(new THREE.Color(color).multiplyScalar(9), clamp(on)); made.glow3.material.opacity = 0.6 * clamp(on); if (made.hat.userData.tin) made.hat.userData.tin.color.copy(made.hat.userData.paint3).multiplyScalar(0.12 + 2.1 * clamp(on)); return p;
+  };
+  stage.before.push(() => { hung = 0; Object.values(LANTERNS).forEach((m) => { m.l.intensity = 0; if (m.own) m.own.power = 0; }); effects.grey = effects.lines = null; });
+  /* a scene that hangs no lamp gets the light of one from above, so every video can wear this look */
+  { const pose = stage.pose; stage.pose = (t) => { pose(t); if (!hung && steps.length) lantern([1.5, -2.2, 4.6], { shade: false, power: 420 }); Object.values(LANTERNS).forEach((m, i) => { m.glow3.visible = m.bulb.visible = m.hat.children.length > 2; }); }; }
+
+  /* the camera at a place, looking at a place, both as in put(). sharp: what the lens is focused on */
+  const shot = (from, to, lens = 35, focus = to) => { const at3 = ([x, y, z]) => [x, y + MIDDLE[1], z]; aim(at3(from), at3(to), lens); stage.light(at3(to)); focus3 = at3(focus); };
+  /* one flowing move through several views, without a stop in between and without going past any of them. views: [[second, from, to, sharp], ...]. speed: how fast the camera already moves at the first view and still moves at the last, in units per second, so that the next scene can take over */
+  const journey = (t, views, lens = 35, speed = [[0, 0, 0], [0, 0, 0]]) => {
+    const n = views.length - 1, all = views.map(([, from, to, sharp3 = to]) => [...from, ...to, ...sharp3]), i = Math.max(0, Math.min(n - 1, views.findIndex((v, j) => j && t < v[0]) - 1 + (t >= views[n][0] ? n + 1 : 0))), wide = (j) => Math.max(1e-3, views[j + 1][0] - views[j][0]);
+    const slope = (j, c) => (all[j + 1][c] - all[j][c]) / wide(j), bend3 = (j, c) => { if (!j || j === n) return c < 3 ? speed[j ? 1 : 0][c] : 0; const a = slope(j - 1, c), b = slope(j, c), p = wide(j - 1), q = wide(j); return a * b <= 0 ? 0 : 3 * (p + q) / ((2 * q + p) / a + (q + 2 * p) / b); };
+    const h = wide(i), u = clamp((t - views[i][0]) / h), v = all[i].map((a, c) => a * (1 + 2 * u) * (1 - u) ** 2 + h * bend3(i, c) * u * (1 - u) ** 2 + all[i + 1][c] * u * u * (3 - 2 * u) - h * bend3(i + 1, c) * u * u * (1 - u));
+    shot(v.slice(0, 3), v.slice(3, 6), lens, v.slice(6, 9));
+  };
+  /* ---------- effects laid over the picture ---------- */
+  const effects = { grey: null, lines: null }, HOLE3 = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, blending: THREE.NoBlending }), FULL3 = new THREE.MeshBasicMaterial({ color: '#fff' });
+  /* dresses every visible mesh of the stage for the length of f(). kept: actors. each(mesh, isKept) -> undo */
+  const disguise = (kept, each, f) => { const undo = [], walk = (o, mine) => { if (!o.visible) return; mine = mine || kept.some((a) => a.o === o); const u = (o.isMesh || o.isSprite) && each(o, mine); if (u) undo.push(u); [...o.children].forEach((c) => walk(c, mine)); }; walk(world, false); f(); undo.forEach((u) => u()); };
+  const swap = (o, m) => { const old = o.material; o.material = m; return () => { o.material = old; }; };
+  /* k: 1 black and white, 0 all colours. In between the colour travels through the space from the place [x, y, z], as in put(): near things first, the far end last. With [x, y] it spreads around that pixel. kept: actors that keep their colours */
+  const overlaid = (k, at3, kept, reach, grow = false) => (k > 0 ? { k, r: reach * (1 - k), at: at3, all: k >= 1, kept, grow } : null);
+  const grey = (k, at3 = [540, 760], kept = []) => { effects.grey = overlaid(k, at3, kept, 2100); };
+  /* the stage as a blue technical drawing, except for the actors in kept. k: 1 all of it; on the way to 0 the real picture is laid tile by tile from the place [x, y, z]. grow: the drawing itself spreads from there, with k from 0 to 1 */
+  const drawing3 = (k, at3 = [540, 760], kept = [], { grow = false } = {}) => { effects.lines = overlaid(k, at3, kept, 2300, grow); };
+
+  /* ---------- people ---------- */
+  const HX = 0.48, HY = 0.38, HZ = 0.44, BR = 0.37, BLOW = 0.66, BTOP = 1.3, FLAT = 0.66;
+  const MOODS = { calm: { lid: 0.52, brow: 0 }, suspicious: { lid: 0.66, brow: -11, mouth: 'flat', one: 9 }, shocked: { lid: 0, brow: 16, mouth: 'o', small: true }, happy: { lid: 0.2, brow: 6, mouth: 'grin' }, tired: { lid: 0.76, brow: 8, mouth: 'flat' }, pleading: { lid: 0, brow: 17, mouth: 'sad', sweat: true }, weary: { lid: 1, brow: 5, mouth: 'flat', sweat: true } };
+  /* the face goes where the body goes: a hand that is raised or stretched out pulls the eyes, turns the head and tips it, while the body leans the other way */
+  const heed = (p) => {
+    const f = p.side; let x = 0, z = 0; [0, 1].forEach((i) => { const a = SIDES[i] * p.spread[i] + f * p.arms[i], n = smooth(Math.min(180, abs(a)), 45, 40); x += n * sin(rad(a)); z -= n * cos(rad(a)); });
+    x = clamp(x, -1, 1); z = clamp(z, -0.6, 1); const up = Math.max(0, z), go = p.lean * f / 14;
+    return { x, z, yaw: clamp(f * p.turn * 0.75 + 0.7 * x + f * p.look[0] * 0.035, -1, 1), up: clamp(0.8 * z - p.look[1] * 0.05, -1, 1), tilt: -20 * x * up + 6 * x * (1 - up) - 3 * go, sway: -5 * x * up, lift: clamp(p.lift / 60) * 9 + up * 5 };
+  };
+  /* on the left everything is mirrored, arms too */
+  const sided = (p) => { const m = clamp((1 - p.side) / 2); if (m > 0) ['spread', 'bend', 'arms', 'fold', 'legs', 'knees'].forEach((k) => { p[k] = [mix(p[k][0], p[k][1], m), mix(p[k][1], p[k][0], m)]; }); return p; };
+  /* the face: 512 pixels wide, drawn again only when it changes */
+  const drawFace = (f, who, p, talk) => {
+    const w = (typeof who.mood === 'object' ? who.mood : MOODS[who.mood]) || {}, wide = p.mouth === 'o', lid = p.open <= 0.5 && !w.small ? 1 : w.lid ?? (wide ? 0 : p.mouth === 'grin' ? 0.25 : 0.5), brow = (w.brow ?? p.brows) + (p.head ? p.head.lift : 0), mouth = p.mouth === 'talk' ? 'talk' : w.mouth || p.mouth || 'smile', lx = clamp(p.look[0] * p.side / 12 + (p.head ? p.head.x : 0), -1, 1), ly = clamp(p.look[1] / 12 - (p.head ? 0.9 * p.head.z : 0), -1, 1);
+    const key = [lid, brow, mouth, lx, ly, talk, w.one, w.small, w.sweat].map((v) => (typeof v === 'number' ? v.toFixed(2) : v)).join(); if (key === f.key) return; f.key = key;
+    const g = f.g, ink3 = '#17121A', X = 256 + lx * 26, Y = 222 + ly * 14, line3 = (pts, width) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.lineWidth = width; g.stroke(); };
+    g.clearRect(0, 0, 512, 512); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = ink3;
+    SIDES.forEach((k) => {
+      const x = X + k * 88, r = wide || lid < 0.1 ? 50 : 44, cut = Y - r + 2 * r * lid;
+      if (lid >= 0.95) line3([[x - 36, Y + 8], [x, Y + 14], [x + 36, Y + 8]], 12);
+      else {
+        g.save(); g.beginPath(); g.rect(x - 90, cut, 180, 200); g.clip(); g.beginPath(); g.arc(x, Y, r, 0, 7); g.fillStyle = '#FFFDF6'; g.fill(); g.lineWidth = 9; g.stroke(); g.fillStyle = ink3; g.beginPath(); g.arc(x + lx * 17, Y + (lid > 0.3 ? 11 : 0) + ly * 14, w.small ? 13 : 19, 0, 7); g.fill(); g.restore();
+        if (lid > 0.1) line3([[x - 47, cut], [x + 47, cut]], 13);
+      }
+      const b = (w.one && k > 0 ? w.one : brow), up = Y - r - 30 + Math.min(0, lid * 34 - 10) - Math.max(0, b) * 0.9; line3([[x + k * 34, up + b * 1.1 - (b < 0 ? 0 : 0)], [x - k * 32, up - b * 1.1]], 12);
+      if (who.extra.includes('glasses')) { g.lineWidth = 10; g.beginPath(); g.arc(x, Y, 66, 0, 7); g.stroke(); }
+    });
+    if (who.extra.includes('glasses')) line3([[X - 24, Y - 6], [X + 24, Y - 6]], 10);
+    if (w.sweat) { g.save(); g.fillStyle = '#A9D3EE'; g.lineWidth = 6; g.beginPath(); g.moveTo(X + 158, Y - 62); g.quadraticCurveTo(X + 184, Y - 18, X + 158, Y - 10); g.quadraticCurveTo(X + 132, Y - 18, X + 158, Y - 62); g.fill(); g.stroke(); g.restore(); }
+    const m = Y + 128, bow = (a, d) => Array.from({ length: 13 }, (_, i) => { const u = i / 6 - 1; return [X + a * u, m + d * (1 - u * u) - d / 2]; });
+    if (who.extra.includes('beard')) { g.fillStyle = hexOf(who.hair); g.beginPath(); g.ellipse(X - 34, m - 30, 50, 19, -0.3, 0, 7); g.ellipse(X + 34, m - 30, 50, 19, 0.3, 0, 7); g.fill(); g.fillStyle = ink3; }
+    if (mouth === 'smile') line3(bow(36, 16), 11); else if (mouth === 'sad') line3(bow(34, -20), 11); else if (mouth === 'flat') line3(bow(28, 0), 11);
+    else { const [a, b] = mouth === 'grin' ? [52, 40] : mouth === 'o' ? [24, 34] : [30, 5 + 27 * talk]; g.save(); g.beginPath(); if (mouth === 'grin') { g.moveTo(X - a, m - 12); g.lineTo(X + a, m - 12); g.quadraticCurveTo(X + a * 0.8, m + b, X, m + b); g.quadraticCurveTo(X - a * 0.8, m + b, X - a, m - 12); } else g.ellipse(X, m, a, b, 0, 0, 7); g.fillStyle = '#3B1218'; g.fill(); g.lineWidth = 9; g.stroke(); g.clip(); g.fillStyle = '#D9604F'; g.beginPath(); g.ellipse(X, m + b, a * 0.7, b * 0.6, 0, 0, 7); g.fill(); g.restore(); }
+    f.map.needsUpdate = true;
+  };
+  /* clothes: 256×512 pixels on the front of the body */
+  const dressed = (f, who) => {
+    const g = f.g, c = new THREE.Color(hexOf(who.shirt)), tint = (n) => '#' + c.clone().multiplyScalar(n).getHexString(), dark = tint(0.32), kind = who.cloth, box3 = (x, y, w, h, r = 8) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.stroke(); }, lines = (list, w) => { g.lineWidth = w; list.forEach(([a, b, d, e]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(d, e); g.stroke(); }); };
+    g.strokeStyle = dark; g.fillStyle = dark; g.lineCap = 'round'; g.lineWidth = 6;
+    if (kind === 'jacket' || kind === 'uniform') { lines([[128, 40, 128, 372]], 5); box3(48, 170, 56, 62); box3(152, 170, 56, 62); lines([[48, 190, 104, 190], [152, 190, 208, 190], [128, 44, 92, 96], [128, 44, 164, 96]], 5); g.fillStyle = '#17121A'; g.fillRect(4, 372, 248, 30); g.fillStyle = '#D9A93C'; g.fillRect(112, 368, 32, 38); }
+    if (kind === 'uniform') [[142, 128], [142, 262], [142, 318]].forEach(([x, y]) => { g.fillStyle = '#E9BE4E'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); });
+    if (kind === 'apron') { g.fillStyle = '#EFE3CC'; g.beginPath(); g.roundRect(44, 150, 168, 330, 26); g.fill(); g.stroke(); lines([[60, 152, 84, 40], [196, 152, 172, 40], [8, 290, 44, 290], [212, 290, 248, 290]], 9); box3(88, 300, 80, 66, 12); }
+    if (kind === 'plaid') { g.globalAlpha = 0.45; for (let i = 0; i < 6; i++) lines([[22 + i * 42, 0, 22 + i * 42, 512]], 13); for (let i = 0; i < 12; i++) lines([[0, 20 + i * 42, 256, 20 + i * 42]], 13); g.globalAlpha = 1; } if (kind === 'stripes') { g.globalAlpha = 0.65; for (let i = 0; i < 8; i++) lines([[0, 60 + i * 56, 256, 60 + i * 56]], 20); g.globalAlpha = 1; }
+    if (who.extra.includes('tie')) { g.fillStyle = hexOf(who.tie || 'red'); g.beginPath(); [[112, 40], [144, 40], [138, 74], [158, 220], [128, 256], [98, 220], [118, 74]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); g.strokeStyle = '#17121A'; g.lineWidth = 6; g.stroke(); }
+    f.map.needsUpdate = true;
+  };
+  /* a person is a drawing on a flat sheet that stands on the stage: a new drawing for every pose, lit by the lamps like everything else. Sizes in units of the stage, TALL3 and WIDE3 of the sheet */
+  const WIDE3 = 3.4, TALL3 = 4.3, SOLE3 = 0.16, INK3 = 0.034, RIM3 = 0.018;
+  const sheet3 = () => cached('sheet3', () => { const q = new THREE.PlaneGeometry(WIDE3, TALL3, 12, 16).rotateX(pi / 2).translate(0, 0, TALL3 / 2 - SOLE3), a = q.attributes.position, n = q.attributes.normal, v = new THREE.Vector3(); for (let i = 0; i < a.count; i++) { v.set(a.getX(i) * 0.45, -1, 0.62 + (a.getZ(i) - 1.6) * 0.12).normalize(); n.setXYZ(i, v.x, v.y, v.z); } return q; });
+  const paper3 = (w, h) => { const c = document.createElement('canvas'); [c.width, c.height] = [w, h]; return { c, g: c.getContext('2d'), map: {}, key: '' }; };
+  /* what is worn on the head: points around its middle, x to the right and y down; the head is 88 wide and 80 high */
+  const HATS = {
+    cap: (c, f) => [[Array.from({ length: 17 }, (_, i) => [90 * cos(i * pi / 16), -32 - 90 * sin(i * pi / 16)]), c], [[[-86, -40], [0, -54], [86, -40], [100 + 10 * f, -24], [0, -34], [-100 + 10 * f, -24]], 'black']],
+    helmet: (c) => [[Array.from({ length: 17 }, (_, i) => [94 * cos(i * pi / 16), -30 - 100 * sin(i * pi / 16)]), c], [[[-108, -38], [108, -38], [108, -20], [-108, -20]], c]],
+    crown: () => [[[[-62, -66], [-74, -142], [-34, -108], [0, -154], [34, -108], [74, -142], [62, -66]], 'yellow']],
+    chef: () => [[[[-62, -110], [-100, -136], [-88, -186], [-40, -196], [0, -214], [40, -196], [88, -186], [100, -136], [62, -110]], 'white'], [[[-64, -58], [-64, -122], [64, -122], [64, -58]], 'white']],
+    party: () => [[[[-46, -72], [14, -196], [56, -70]], 'pink'], [Array.from({ length: 12 }, (_, i) => [14 + 16 * cos(i * pi / 6), -196 + 16 * sin(i * pi / 6)]), 'yellow']],
+  };
+  const drawPerson = (who, p, talk, breath) => {
+    const { g, c, P } = who.sheet, f = p.side, d = f * p.turn, slim = 1 - 0.5 * abs(p.turn), lean = rad(p.lean * f * 0.8 + (p.head ? p.head.sway : 0)), yaw = p.head ? p.head.yaw : d, nod = p.head ? p.head.up : 0, dir = ([x, z], a, n) => [x + n * sin(rad(a)), z - n * cos(rad(a))], ink3 = '#0D0A12', tone3 = (name, n = 1) => '#' + new THREE.Color(hexOf(name)).multiplyScalar(n).getHexString();
+    const thigh = [0, 1].map((i) => SIDES[i] * p.stance + f * p.legs[i]), shin = [0, 1].map((i) => thigh[i] - f * p.knees[i]), low = Math.max(...[0, 1].map((i) => 0.45 * cos(rad(thigh[i])) + 0.42 * cos(rad(shin[i])))), H = low + 0.09;
+    const hip = [0, 1].map((i) => [SIDES[i] * 0.17 * slim, H]), knee = hip.map((h, i) => dir(h, thigh[i], 0.45)), foot = knee.map((h, i) => dir(h, shin[i], 0.42)), on = ([x, z]) => [x * cos(lean) + z * sin(lean), H + z * cos(lean) - x * sin(lean)];
+    const shoulder = [0, 1].map((i) => on([SIDES[i] * 0.31 * slim, 0.8])), upper = [0, 1].map((i) => SIDES[i] * p.spread[i] + f * p.arms[i]), lower = [0, 1].map((i) => upper[i] + SIDES[i] * p.bend[i] + f * p.fold[i]), elbow = shoulder.map((h, i) => dir(h, upper[i], 0.46)), hand = elbow.map((h, i) => dir(h, lower[i], 0.46));
+    const top = on([0, 1.53]), tilt = rad(p.tilt * 1.2 + p.lean * f * 0.4 + (p.head ? p.head.tilt : 0)) + rad(1.4 * sin(breath * 0.6)), q = HX / 88, face = ([x, y]) => [top[0] + q * (x * cos(tilt) - y * sin(tilt)), top[1] - q * (x * sin(tilt) + y * cos(tilt))];
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(P, 0, 0, -P, WIDE3 / 2 * P, (TALL3 - SOLE3) * P); g.lineCap = g.lineJoin = 'round';
+    /* one thing after the other: a line with a width, or a shape */
+    const list = [], line3 = (pts, width, fill) => list.push({ pts, width, fill }), shape3 = (path, fill, after) => list.push({ path, fill, after, width: 0 }), trace = (o) => { g.beginPath(); if (o.path) o.path(); else o.pts.forEach(([x, z], i) => (i ? g.lineTo(x, z) : g.moveTo(x, z))); };
+    const poly = (pts, soft) => () => { if (!soft) { pts.forEach(([x, z], i) => (i ? g.lineTo(x, z) : g.moveTo(x, z))); g.closePath(); return; } const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; g.moveTo(...m(pts[pts.length - 1], pts[0])); pts.forEach((a, i) => g.quadraticCurveTo(...a, ...m(a, pts[(i + 1) % pts.length]))); g.closePath(); }, round3 = ([x, z], a, b, turn = 0) => () => g.ellipse(x, z, a, b, turn, 0, 7);
+    const inside = (o, paint) => { g.save(); trace(o); g.clip(); paint(); g.restore(); }, shade3 = (cx, w) => { const n = g.createLinearGradient(cx - w, 0, cx + w, 0); n.addColorStop(0, 'rgba(10,4,20,.34)'); n.addColorStop(0.3, 'rgba(10,4,20,0)'); n.addColorStop(0.72, 'rgba(255,236,200,.10)'); n.addColorStop(1, 'rgba(10,4,20,.16)'); return n; };
+    const arm = (i) => { const s = shoulder[i], h = hand[i], e = elbow[i].map((v, c) => 1.5 * v - 0.25 * (s[c] + h[c])); line3(Array.from({ length: 15 }, (_, j) => { const u = j / 14; return s.map((v, c) => v * (1 - u) ** 2 + 2 * e[c] * u * (1 - u) + h[c] * u * u); }), 0.036, tone3(who.shirt, 1.1)); shape3(round3(h, 0.052, 0.052), tone3(who.shirt, 0.8)); }, before = [0, 1].map((i) => abs(hand[i][0] - on([0, 0.6])[0]) < 0.4 && hand[i][1] < top[1] - 0.2);
+    if (who.extra.includes('cape')) shape3(poly([on([-0.24, 1.1]), on([0.24, 1.1]), [0.5 - f * 0.3 * (1 + p.turn), H - 0.25], [-0.5 - f * 0.3 * (1 + p.turn), H - 0.25]]), tone3(who.cape3 || 'red'));
+    if (who.cut === 'long') shape3(poly([[-100, -30], [-76, -100], [0, -124], [76, -100], [100, -30], [112, 80], [72, 128], [-72, 128], [-112, 80]].map(face), true), tone3(who.hair));
+    [0, 1].forEach((i) => before[i] || arm(i));
+    [0, 1].forEach((i) => { line3([hip[i], knee[i], foot[i]], 0.05, tone3(who.pants, 1.1)); const k = abs(d) > 0.3 ? f : SIDES[i]; shape3(() => { g.moveTo(foot[i][0] - k * 0.075, foot[i][1] + 0.08); g.quadraticCurveTo(foot[i][0] + k * 0.2, foot[i][1] + 0.09, foot[i][0] + k * 0.21, foot[i][1] - 0.075); g.lineTo(foot[i][0] - k * 0.08, foot[i][1] - 0.075); g.closePath(); }, tone3(who.shoe, 1.2)); });
+    { const W = BR * (1 - 0.14 * abs(p.turn)) * (1 - 0.012 * sin(breath)), a = BLOW - BR - 0.42, b = BTOP + BR * 0.94 - 0.42 + 0.014 * sin(breath), R = W * 0.86;
+      shape3(() => { g.save(); g.translate(0, H); g.rotate(-lean); g.roundRect(-W, a, 2 * W, b - a, R); g.restore(); }, tone3(who.shirt), () => { g.save(); g.translate(0, H); g.rotate(-lean); g.fillStyle = shade3(0, W); g.fillRect(-W, a, 2 * W, b - a); if (who.cloth !== 'plain' || who.extra.includes('tie')) { g.translate(d * 0.1, (a + b) / 2); g.scale(1, -1); g.drawImage(who.print.c, -W, -(b - a) / 2, 2 * W, b - a); } g.restore(); }); }
+    if (who.cut === 'bun') shape3(round3(face([-d * 30, -122]), 0.2, 0.18), tone3(who.hair)); if (who.cut === 'curly') for (let i = 0; i < 11; i++) { const a = -0.35 + i * 0.385; shape3(round3(face([92 * cos(a), -8 - 84 * sin(a)]), 0.17, 0.17), tone3(who.hair)); }
+    if (who.cut !== 'bald') shape3(round3(face([-d * 8, -8]), HX * 1.1, HZ * 1.13, -tilt), tone3(who.hair));
+    const skull = { path: round3(face([0, 4]), HX * 0.97, HZ * 0.96, -tilt) };
+    shape3(skull.path, tone3(who.skin), () => { g.save(); g.translate(...top); g.rotate(-tilt); g.scale(q, -q); const n = g.createLinearGradient(-88, 0, 88, 0); n.addColorStop(0, 'rgba(40,20,70,.20)'); n.addColorStop(0.35, 'rgba(40,20,70,0)'); g.fillStyle = n; g.fillRect(-90, -90, 180, 180); if (who.cut !== 'bald') { g.fillStyle = tone3(who.hair); g.beginPath(); (who.cut === 'short' ? [[-98, 12], [-84, -22], [-56, -46], [0, -55], [56, -46], [84, -22], [98, 12], [110, -60], [0, -124], [-110, -60]] : [[-96, 10], [-80, -26], [-36, -50], [0, -62], [36, -50], [80, -26], [96, 10], [110, -60], [0, -120], [-110, -60]]).forEach(([x, y], i) => { const a = i < 7 ? x + yaw * 16 : x, b = i < 7 ? y - yaw * x * 0.36 - nod * 7 : y; if (i) g.lineTo(a, b); else g.moveTo(a, b); }); g.closePath(); g.fill(); } { const w3 = 158 * (1 - 0.14 * abs(yaw)); g.drawImage(who.drawn.c, -w3 / 2 + yaw * 25, -72 - nod * 11, w3, 158); } g.restore(); });
+    who.extra.forEach((x) => (HATS[x] ? HATS[x](who.hat || (x === 'cap' ? 'red' : 'yellow'), d) : []).forEach(([pts, colour]) => shape3(poly(pts.map(face), x === 'chef' && pts.length > 4), tone3(colour))));
+    [0, 1].forEach((i) => before[i] && arm(i));
+    /* the light edge of the cut paper, the ink around everything, then every thing with its own ink */
+    [['#C8AE8A', INK3 + RIM3], [ink3, INK3]].forEach(([colour, w]) => { g.strokeStyle = colour; list.forEach((o) => { g.lineWidth = o.width + 2 * w; trace(o); g.stroke(); }); });
+    list.forEach((o) => { g.strokeStyle = ink3; g.lineWidth = o.width + 2 * INK3; trace(o); g.stroke(); if (o.width) { g.strokeStyle = o.fill; g.lineWidth = o.width; g.stroke(); } else { g.fillStyle = o.fill; g.fill(); if (o.after) inside(o, o.after); } });
+    who.sheet.map.needsUpdate = true; return { hand, top, H };
+  };
+  Actor = class {
+    constructor(options = {}) {
+      Object.assign(this, { at: [540, 1400], size: 1, shirt: 'accent-1', pants: 'black', skin: 'skin', hair: 'hair', shoe: 'brown2', cut: 'short', cloth: 'jacket', mood: '', extra: [], roll: 0, world: false, hands: [[0, 0], [0, 0]] }, options);
+      this.seed = Actor.made = (Actor.made || 0) + 1; this.print = paper3(256, 512); dressed(this.print, this); this.drawn = paper3(512, 512);
+      /* detail: pixels per unit of the stage. People far away need less */
+      const P = this.detail || (this.world && this.at[1] > 1.5 ? 220 : 340), s = this.sheet = { ...paper3(Math.round(WIDE3 * P), Math.round(TALL3 * P)), P }, map = s.map = new THREE.CanvasTexture(s.c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+      const m = this.mesh = new THREE.Mesh(sheet3(), new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: 0.85, side: THREE.DoubleSide })); m.castShadow = true; m.userData.flat = new THREE.MeshBasicMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide });
+      this.o = pivot(); this.o.add(m); shelf['actor' + this.seed] = { o: this.o };
+    }
+    act(t, list, k = 1) {
+      const { pose, spot } = staged(t, list, this), w = this.world ? { p: [spot[0], spot[1] + MIDDLE[1], -0.03], s: 1 } : world3(spot), s = w.s * this.size, f = pose.side;
+      if (k <= 0) return this; show(this.o, true); this.spot = spot;
+      /* a new drawing 60 times a second at most; the place on the stage follows every moment */
+      const T = Math.round(t * 60) / 60, p = sided(staged(T, list, this).pose); p.head = heed(sided(staged(T - 0.07, list, this).pose)); /* the head follows a moment later than the hand */
+      if (this.speaks) { const w = typeof this.mood === 'object' ? this.mood : MOODS[this.mood] || {}, now = WORDS.some((x) => T > x[1] - 0.02 && T < x[2] + 0.02); if (now && w.mouth !== 'o') p.mouth = 'talk'; else if (p.mouth === 'talk' || p.mouth === 'grin') p.mouth = 'smile'; }
+      const talk = p.mouth === 'talk' ? clamp(typeof loud === 'function' ? loud(T) : this.speaks ? 0.15 + 0.85 * abs(sin(T * 12)) : 0.5 + 0.5 * sin(T * 20)) : 0, key = JSON.stringify([p, this.mood, talk, T]);
+      if (key !== this.sheet.key) { this.sheet.key = key; drawFace(this.drawn, this, p, talk); this.joints = drawPerson(this, p, talk, T * 2.4 + this.seed); }
+      place(resize(this.o, s * popping(k)), [w.p[0], w.p[1], w.p[2] + (this.up || 0) + pose.lift / UNIT * s]); rotate(this.o, 0, pose.roll * f + this.roll, this.face || 0); this.o.updateMatrixWorld(true);
+      const spotOf = ([x, z]) => { const q = new THREE.Vector3(x, -0.06, z).applyMatrix4(this.o.matrixWorld).toArray(), r = toScreen(q); r.world = q; r.scale = w.s; return r; }, { hand, top, H } = this.joints; this.hands = hand.map(spotOf); this.top = spotOf([top[0], top[1] + 0.75]); this.middle = spotOf([0, H + 0.3]); return this;
+    }
+    /* the face changes with a blink in between: [[second, mood], ...] */
+    feel(t, list) {
+      const i = Math.max(0, list.filter((x) => x[0] <= t).length - 1), of = (x) => ({ lid: 0.5, brow: 0, ...MOODS[x[1]] }), b = of(list[i]), a = i ? of(list[i - 1]) : b, n = i ? smooth(t, list[i][0], 0.2) : 1;
+      this.mood = { ...(n < 0.5 ? a : b), lid: Math.max(mix(a.lid, b.lid, n), sin(pi * n)), brow: mix(a.brow, b.brow, n) }; return this;
+    }
+    mouth(name) { this.mood = { grin: 'happy', o: 'shocked', flat: 'tired' }[name] || 'calm'; }
+  };
+  setup({ direction: [42, 0, -38], range: 9 }); STYLE.light();
+  photo({ samples: 8, sky: 0.16, skyColor: '#6F86E0', opening: 0.028, focus: () => focus3 || MIDDLE, softness: 2, tone: 'photo', exposure: 1.34, contrast: 0.82, saturation: 1.45, bloom: 0.2, vignette: 0.5, grain: 0.025 });
+  /* after photo(), which sets how a picture is painted */
+  { const paint = stage.paint, over = (id) => $('#@-' + id), G = over('grey').getContext('2d'), B = over('lines').getContext('2d'), stain = (g, { r, at: [x, y], all }, colour) => { if (all) { g.fillStyle = colour; } else { const q = g.createRadialGradient(x, y, Math.max(0, r - 260), x, y, Math.max(1, r)); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, colour); g.fillStyle = q; } g.fillRect(0, 0, 1080, 1920); };
+    const hide3 = (o) => { o.visible = false; return () => { o.visible = true; }; }, thin = (o) => o.isSprite || o.material === outline3 || o.material.transparent;
+    /* a hole in an overlay, in the shape of the actors in kept */
+    const cut3 = (g, kept) => { if (!kept.length) return; const sky3 = world.background; world.background = null; disguise(kept, (o, mine) => (mine ? (o.userData.flat ? swap(o, o.userData.flat) : o.isSprite || o.material.transparent ? hide3(o) : swap(o, FULL3)) : thin(o) || o.userData.flat ? hide3(o) : swap(o, HOLE3)), () => { renderer.setRenderTarget(null); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(world, camera); }); world.background = sky3; g.globalCompositeOperation = 'destination-out'; g.drawImage(renderer.domElement, 0, 0, 1080, 1920); };
+    /* the drawing: lines where the direction, the depth or the object changes. A mesh with userData.grid gets lines every so many units, for tiles */
+    let count3 = 0, page3 = null; const draught = (o) => o.userData.draught || (o.userData.draught = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: o.userData.flat ? o.userData.flat.map : null }, flat3: { value: o.userData.flat ? 1 : 0 }, id: { value: (++count3 * 0.381) % 1 }, grid: { value: o.userData.grid || 0 } }, vertexShader: 'varying vec3 n, w; varying vec2 u; varying float d; void main() { u = uv; n = normalize(normalMatrix * normal); w = (modelMatrix * vec4(position, 1.)).xyz; vec4 q = modelViewMatrix * vec4(position, 1.); d = -q.z; gl_Position = projectionMatrix * q; }', fragmentShader: 'varying vec3 n, w; varying vec2 u; varying float d; uniform float id, grid, flat3; uniform sampler2D map; void main() { float s = 0.; if (flat3 > 0.) { vec4 c = texture2D(map, u); if (c.a < .5) discard; s = .4 * step(.1, dot(c.rgb, vec3(.33))); } vec2 k = floor(w.xy / max(grid, .01)); gl_FragColor = vec4(normalize(n).xy, grid > 0. ? id + .06 * mod(k.x + k.y, 2.) : id + s, d); }' }));
+    const GLSL3 = `varying vec2 u; uniform sampler2D map; uniform vec3 eye, place3; uniform mat3 turn; uniform vec2 open; uniform float front, mode, grow;
+      float edge3(vec2 o) { vec4 a = texture2D(map, u + o), b = texture2D(map, u - o); float near = max(.1, min(a.w, b.w)); return max(max(smoothstep(.35, .8, length(a.xy - b.xy)), smoothstep(.04, .1, abs(a.w - b.w) / near)), smoothstep(.01, .1, abs(a.z - b.z)) * .55) * mix(1., .35, smoothstep(6., 26., near)); }
+      vec3 six(vec2 p) { vec2 s = vec2(1., 1.7320508); vec4 c = floor(vec4(p, p - vec2(.5, 1.)) / s.xyxy) + .5, h = vec4(p - c.xy * s, p - (c.zw + .5) * s); vec4 r = dot(h.xy, h.xy) < dot(h.zw, h.zw) ? vec4(h.xy, c.xy) : vec4(h.zw, c.zw + .5); vec2 a = abs(r.xy); return vec3(r.zw * s, .5 - max(dot(a, s * .5), a.x)); }
+      float far3(vec3 p) { float d = length(p - place3); return d / (d + 7.); }
+      void main() {
+        vec4 a = texture2D(map, u); float d = a.w > 0. ? a.w : 45.; vec3 w = eye + turn * vec3((u * 2. - 1.) * open * d, -d);
+        if (mode > .5) { float k = smoothstep(front - .05, front + .05, far3(w)); gl_FragColor = vec4(vec3(.467) * k, k); return; }
+        /* six-sided tiles on every surface, each as far away as its middle */
+        vec3 n = a.w > 0. ? abs(turn * vec3(a.xy, sqrt(max(0., 1. - dot(a.xy, a.xy))))) : vec3(0., 1., 0.), c = w; float size = a.w > 0. ? .42 : 3., rim; vec3 h;
+        if (n.z > n.x && n.z > n.y) { h = six(w.xy / size); c.xy = h.xy * size; } else if (n.x > n.y) { h = six(w.yz / size); c.yz = h.xy * size; } else { h = six(w.xz / size); c.xz = h.xy * size; }
+        float away = far3(c) + .07 * (fract(sin(dot(h.xy, vec2(127.1, 311.7))) * 43758.5453) - .5), gone = step(away, front), drawn = grow > .5 ? gone : 1. - gone, near = exp(-abs(away - front) * 26.);
+        vec2 p = 1.3 / vec2(1080., 1920.); float l = max(max(edge3(vec2(p.x, 0.)), edge3(vec2(0., p.y))), max(edge3(p), edge3(vec2(p.x, -p.y))) * .8), v = 1. - .55 * length(u - .5); rim = smoothstep(.07, .02, h.z);
+        vec3 q = mix(vec3(.035, .115, .29) * v, vec3(.62, .84, 1.), min(1., l * 1.15)) + vec3(.3, .55, .9) * near * (.35 + .8 * rim); float k = max(drawn, near * rim * .8);
+        gl_FragColor = vec4(q * k, k);
+      }`;
+    const measure = () => {
+      if (!page3) { const from = new THREE.WebGLRenderTarget(1080, 1920, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), m = new THREE.ShaderMaterial({ depthTest: false, blending: THREE.NoBlending, uniforms: { map: { value: from.texture }, eye: { value: new THREE.Vector3() }, place3: { value: new THREE.Vector3() }, turn: { value: new THREE.Matrix3() }, open: { value: new THREE.Vector2() }, front: { value: 0 }, mode: { value: 0 }, grow: { value: 0 } }, vertexShader: 'varying vec2 u; void main() { u = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: GLSL3 }), stage3 = new THREE.Scene(); const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); q.frustumCulled = false; stage3.add(q); page3 = { from, stage3, set: m.uniforms }; }
+      const sky3 = world.background, fog3 = world.fog; world.background = null; world.fog = null;
+      disguise([], (o) => (thin(o) ? hide3(o) : swap(o, draught(o))), () => { renderer.setRenderTarget(page3.from); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(world, camera); }); world.background = sky3; world.fog = fog3;
+    };
+    /* front: how far the change has come, from 0 at its place to 1 at the horizon */
+    const sketch = (o, mode) => {
+      const q = page3.set, e = camera.projectionMatrix.elements, flat3 = o.at.length < 3, go = o.grow ? o.k : 1 - o.k; q.mode.value = mode; q.grow.value = o.grow ? 1 : 0; q.eye.value.copy(camera.position); q.turn.value.setFromMatrix4(camera.matrixWorld); q.open.value.set(1 / e[0], 1 / e[5]);
+      q.front.value = o.all || flat3 ? (o.grow ? 9 : -9) : -0.08 + 1.06 * go; if (!flat3) q.place3.value.set(o.at[0], o.at[1] + MIDDLE[1], o.at[2]);
+      renderer.setRenderTarget(null); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(page3.stage3, camera);
+    };
+    stage.paint = (t) => {
+      const { grey: e, lines: l } = effects; over('grey').style.opacity = e ? 1 : 0; over('lines').style.opacity = l ? 1 : 0;
+      const lay = (g, o, mode) => {
+        g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 1080, 1920); const pixel = !o.all && o.at.length < 3;
+        if (mode && (o.all || pixel)) stain(g, o, '#777'); else { measure(); sketch(o, mode); g.drawImage(renderer.domElement, 0, 0, 1080, 1920); if (pixel) { g.globalCompositeOperation = 'destination-in'; stain(g, o, '#000'); } }
+        cut3(g, o.kept);
+      };
+      if (l) lay(B, l, 0); if (e) lay(G, e, 1);
+      paint(t);
+    };
+  }
+</script>

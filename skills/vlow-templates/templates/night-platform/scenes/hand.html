@@ -1,0 +1,4 @@
+<part name="cast">
+<script>
+  animate((t) => { const y = -14 - 13 * t; travel(t, 'hand'); guard.mood = t < 0.5 ? 'shocked' : ''; station(t, 1, { train: y < -46 ? null : y }); luggage(); hero.feel(t, [[-1, 'shocked'], [0.12, 'weary'], [block(1) + 0.45, 'calm']]); hero.act(t, [[-1.9, 'missed left'], [0.05, 'dismiss left'], [block(1) + 0.4, 'stand']]); });
+</script>

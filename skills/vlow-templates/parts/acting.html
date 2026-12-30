@@ -34,6 +34,8 @@
     call: (u) => ({ spread: [14, 40], bend: [6, -160], tilt: 6 + 2 * sin(u * 3), mouth: 'talk' }),
     carry: (u) => { const s = sin(u * 9); return { turn: 0.6, arms: [74, 74], fold: [16, 16], spread: [0, 0], bend: [0, 0], legs: [24 * s, -24 * s], knees: [clamp(-cos(u * 9)) * 34, clamp(cos(u * 9)) * 34], lean: -6, stance: 0, mouth: 'flat' }; },
     push: (u) => { const s = sin(u * 7); return { turn: 0.85, lean: 28, arms: [84, 84], fold: [8, 8], spread: [0, 0], bend: [0, 0], legs: [-22 + 26 * s, -22 - 26 * s], knees: [16, 16], stance: 0, brows: -12, mouth: 'flat' }; },
+    stir: (u) => ({ turn: 0.35, arms: [30, 62 + 9 * sin(u * 5)], fold: [30, 24 + 14 * cos(u * 5)], spread: [10, 4 + 12 * cos(u * 5)], bend: [0, 0], look: [6, 7], tilt: 3 * sin(u * 2.5), mouth: 'smile' }),
+    sweep: (u) => { const s = sin(u * 4.2); return { turn: 0.4, lean: 9 + 4 * s, arms: [48 + 16 * s, 40 + 16 * s], fold: [26, 34], spread: [2, 2], bend: [0, 0], legs: [8, -8], look: [6, 8], mouth: 'flat' }; },
     fly: (u) => ({ turn: 0.6, lean: 58, lift: 330 + 26 * sin(u * 3), arms: [168, -20], fold: [0, 0], spread: [0, 0], bend: [0, 0], legs: [-24, -34], knees: [6, 14], stance: 0, mouth: 'grin' }),
     fall: (u) => { const n = clamp(u / 0.45); return { roll: 88 * n * n, lift: 40 * n, spread: [60 * n + 12, 60 * n + 12], bend: [20, 20], stance: 5 + 9 * n, brows: 14, mouth: u < 0.45 ? 'o' : 'flat' }; },
     sleep: (u) => ({ roll: 88, lift: 42 + 3 * sin(u * 2), open: 0.1, spread: [6, 6], mouth: 'flat' }),

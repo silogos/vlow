@@ -1,0 +1,36 @@
+<!-- The market, its people and their jobs. market(t, on): on is 0 with the lamps out, 1 with everything lit. crowd(t, busy): the people behind, busy or asleep on their feet. -->
+<part name="look">
+<style>
+  /* the words stand low, over the body and never over a face */
+  #@-subtitle { left: 192px; width: 696px; top: 1050px; height: 196px; } #@-subtitle .kb { font-size: 80px; line-height: 1.12; }
+</style>
+<script>
+  const hero = new Actor({ world: true, at: [-0.45, -0.7], shirt: 'orange', cloth: 'jacket' });
+  const cook = new Actor({ world: true, at: [2.0, 2.35], shirt: 'red', cloth: 'apron', extra: ['chef', 'beard'], skin: 'skin2' }), porter = new Actor({ world: true, at: [-0.7, 4.2], shirt: 'blue', cloth: 'uniform', extra: ['cap'], hat: 'blue' }), sweeper = new Actor({ world: true, at: [-1.75, 2.6], shirt: 'green', cloth: 'plaid', cut: 'bun', extra: ['glasses'], hair: '#8A8390' });
+  Object.assign(THINGS, {
+    broom: () => [S.tube([[0, 0, 0.3, 0.05], [0, 0, 3.6, 0.05]], 'wood'), S.plate([[-0.2, 0.75], [0.2, 0.75], [0.5, 0], [-0.5, 0]], 0.22, 'yellow', { corner: 0.03 })],
+    pot: () => [S.turned([[0, 0], [0.9, 0], [1.05, 1.1], [0.95, 1.1], [0.8, 0.12], [0, 0.12]], 'metal'), S.turned([[0, 0.85], [0.95, 0.85], [0.95, 0.92], [0, 0.92]], 'orange'), S.tube([[0.2, 0, 0.8, 0.05], [0.7, 0, 2.2, 0.05]], 'wood')],
+    crate: (o) => [...[0.22, 0.66, 1.1].flatMap((z) => [...SIDES.map((k) => S.box([0, k * 0.8, z], [2, 0.1, 0.34], o.color || 'wood', { corner: 0.02 })), ...SIDES.map((k) => S.box([k * 0.96, 0, z], [0.1, 1.6, 0.34], o.color || 'wood', { corner: 0.02 }))]), ...SIDES.flatMap((k) => SIDES.map((j) => S.box([k * 0.9, j * 0.74, 0.66], [0.16, 0.16, 1.32], 'brown', { corner: 0.02 }))), ...(o.empty ? [] : around(9, (a, i) => S.ball([(i % 3 - 1) * 0.55, (Math.floor(i / 3) - 1) * 0.45, 1.2 + 0.12 * rand(i)], 0.32, o.text || 'red', { alone: true })))],
+  });
+  /* the stall on the right, the houses behind, crates and a string of bulbs */
+  const stall = () => take('stall', () => {
+    const cloth = Array.from({ length: 13 }, (_, i) => i).flatMap((i) => [S.box([2.35, 0.1 + i * 0.6, 3.72], [2.95, 0.6, 0.07], i % 2 ? 'cream' : 'red', { turn: [0, -23.5, 0], corner: 0.01 }), S.box([0.99, 0.1 + i * 0.6, 2.98], [0.06, 0.6, 0.34], i % 2 ? 'cream' : 'red', { corner: 0.03 })]);
+    const house = (x, y, w, h, c, n) => [S.box([x, y, h / 2], [w, 2, h], c, { corner: 0.03 }), S.box([x, y - 0.05, h + 0.1], [w + 0.3, 2.3, 0.2], 'brown2', { corner: 0.03 }), ...Array.from({ length: n }, (_, i) => [x - w / 2 + (i % 2 + 0.5) * w / 2, 1.8 + 1.7 * Math.floor(i / 2)]).filter(([, z]) => z < h - 0.7).flatMap(([a, z], i) => [S.box([a, y - 1, z], [0.86, 0.14, 1.1], 'brown2', { corner: 0.02 }), S.box([a, y - 1.06, z], [0.66, 0.1, 0.9], rand(i + x * 3 + n) > 0.45 ? 'photon' : 'night', { corner: 0.01 }), S.box([a, y - 1.12, z], [0.06, 0.06, 0.9], 'brown2', { corner: 0.01 })])];
+    const o = build('stall', [...cloth, ...[0.15, 2.4, 4.7, 7].flatMap((y) => [S.tube([[1.12, y, 0, 0.09], [1.12, y, 3.0, 0.08]], 'leaf'), S.ball([1.12, y, 0.1], [0.19, 0.19, 0.12], 'leaf')]), S.box([2.1, 1.35, 0.6], [1.75, 0.8, 1.2], 'wood', { corner: 0.03 }), S.box([2.05, 1.3, 1.24], [2.0, 1.0, 0.1], 'brown', { corner: 0.03 }), ...[0, 1, 2, 3, 4].map((i) => S.box([1.42 + i * 0.35, 0.93, 0.6], [0.04, 0.03, 1.0], 'brown2', { corner: 0.01 })), S.box([2.4, 4.9, 0.6], [1.9, 1.2, 1.2], 'brown', { corner: 0.03 }),
+      ...house(-3.6, 9.4, 2.7, 5.6, 'purple', 6), ...house(-0.9, 10.4, 2.5, 4.4, 'wall', 4), ...house(1.6, 9.8, 2.4, 6.4, 'blue', 6), S.tube([[-2.45, 0.55, 0, 0.09], [-2.45, 0.55, 4.35, 0.08]], 'leaf'), S.ball([-2.45, 0.55, 0.1], [0.19, 0.19, 0.12], 'leaf'), S.tube([[-2.6, 0.55, 4.25, 0.07], [1.4, 0.55, 4.25, 0.07]], 'leaf'), S.box([-0.75, 0.55, 3.55], [1.75, 0.1, 0.66], 'night', { corner: 0.04 }), S.box([-0.75, 0.57, 3.55], [1.9, 0.06, 0.8], 'yellow', { corner: 0.04 }), ...[-1.4, -0.1].map((x) => S.tube([[x, 0.55, 3.9, 0.025], [x, 0.55, 4.25, 0.025]], 'black')), { text: 'NOODLES', at: [-0.75, 0.44, 3.54], size: 0.32, color: '#FFE9B8' }]); return { o };
+  });
+  const wire = [[-3.4, 0.4, 4.4], [-2.6, 2.2, 3.75], [-1.9, 4.2, 3.7], [-1.2, 6.4, 4.3]], bulbs = Array.from({ length: 9 }, (_, i) => { const u = i / 8 * 2.999, n = Math.floor(u); return mix(wire[n], wire[n + 1], u - n); });
+  const string3 = take('string', () => ({ o: build('string', [S.tube(wire.map((p) => [...p, 0.018]), 'black')]) })), lit3 = bulbs.map((p, i) => take('small' + i, () => ({ o: mesh(new THREE.SphereGeometry(0.075, 14, 10), new THREE.MeshBasicMaterial({ color: '#fff' })) })));
+  const market = (t, on = 1) => {
+    sky('#0E1536', '#3D3A6B'); ground(1120, 'street'); mood({ ambient: mix(0.5, 0.2, clamp(on)), sun: mix(2.6, 0.75, clamp(on)) }); place(stall().o, [0, MIDDLE[1], -0.03]); place(take('string').o, [0, MIDDLE[1], 0]);
+    bulbs.forEach((p, i) => { const b = take('small' + i).o, k = clamp(on * 9 - i); place(b, [p[0], p[1] + MIDDLE[1], p[2] - 0.08]); b.material.color.set('#2A2530').lerp(new THREE.Color('#FFC46B').multiplyScalar(2.6), k); });
+    lantern([0.8, -1.75, 3.75], { on, swing: 4 * sin(t * 1.5), power: 330 }); lantern([2.45, 1.5, 3.25], { on: clamp(on * 2 - 0.8), power: 170, length: 0.4, swing: 3 * sin(t * 1.3 + 1) }); lantern([-1.9, 4.2, 3.2], { on: clamp(on * 2 - 1), power: 120, shade: false, color: '#FF9A4A' });
+    put('pot', [1.85, 1.3, 1.3], 0.62); put('crate', [-2.0, 0.5, -0.03], 0.62, { face: 14 }); put('crate', [-2.15, 0.6, 0.85], 0.5, { face: -12, text: 'green' }); put('crate', [1.55, -0.15, -0.03], 0.55, { face: -10, text: 'orange' });
+  };
+  /* everybody has a job of their own, in a rhythm of their own */
+  const crowd = (t, busy = true) => {
+    [cook, porter, sweeper].forEach((a) => { a.mood = busy ? '' : 'tired'; });
+    cook.act(t, [[0, busy ? 'stir' : 'stand']]); porter.act(t, busy ? [[0, 'carry', 0.85, DUR + 0.3]] : [[0, 'stand']]); if (busy) thing('box', { world: mix(porter.hands[0].world, porter.hands[1].world, 0.5), scale: 1 }, 0.46);
+    sweeper.act(t, [[0, busy ? 'sweep' : 'stand']]); const h = busy ? sweeper.hands[1].world : [-1.45, 2.2 + MIDDLE[1], 1]; put('broom', [h[0] + 0.05, h[1] - MIDDLE[1] - 0.1, 0.02], 0.95, { turn: busy ? 12 + 9 * sin(t * 4.2) : 0 });
+  };
+</script>

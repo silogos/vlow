@@ -1,0 +1,22 @@
+// A question, three reasons, how it is made, and what to write below. The scenes follow the blocks between the | signs, not the words, so keep the number of blocks and change the words freely.
+# hook
+Why does|this puppet|feel alive?
+(pause 0.5)
+# lamp
+One.|The lamps|really light|the platform.
+(pause 0.4)
+# crowd
+Two.|Everyone behind|has a job.
+(pause 0.6)
+# face
+Three.|The face|follows the story.
+(pause 1.8)
+# hand
+Nobody draws|picture by picture.
+# code
+It is all|made of code.
+(pause 0.5)
+# ask
+Want|to try it?
+# comment
+Comment *TRAIN*

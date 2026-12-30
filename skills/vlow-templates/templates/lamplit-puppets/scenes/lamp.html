@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="click" at="at('lit') - 0.05"><sfx name="whoosh" at="at('lit')" volume="0.5">
+<script>
+  animate((t) => { const z = at('lit'), on = t < z ? 0 : t < z + 0.08 ? 0.8 : t < z + 0.16 ? 0.25 : clamp(0.45 + (t - z - 0.16) / 0.5); shot([-0.6, -7.2 + 0.2 * t, 2.5], [-0.05, 0, 2.3], 33, [-0.45, -0.7, 2]); market(t, on); crowd(t, t > z + 0.5); hero.mood = t < z ? 'tired' : 'shocked'; hero.act(t, [[0, 'stand'], [z, 'surprised']]); grey(1 - smooth(t, z, 0.9), toScreen([0.8, MIDDLE[1] - 1.75, 3.75])); });
+</script>

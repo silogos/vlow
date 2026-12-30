@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="pop" at="at('even')">
+<script>
+  animate((t) => { const z = at('even'), n = smooth(t, 0, z), x = keys(t, [[z - 0.5, 2.3], [DUR, -0.6]]); shot([-0.35, -7.3 + 0.5 * n, 2.4], [0, 0, 1.95], 34, [-0.45, -0.7, 2]); market(t); crowd(t); hero.mood = t < z ? 'suspicious' : 'shocked'; hero.act(t, [[0, 'think'], [z + 0.15, 'surprised']]); const c = put('cat', [x, -1.75, 0.05 * abs(sin(t * 12))], 0.6, { pose: 'stand', t, face: -80, look: [0.5, 0] }); if (c) put('fish', [x - 0.7, -1.86, 0.45], 0.36, { color: 'blue', turn: 6 * sin(t * 12) }); });
+</script>

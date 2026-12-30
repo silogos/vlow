@@ -1,0 +1,7 @@
+<part name="cast">
+<sfx name="whoosh" at="2.4" volume="0.6">
+<script>
+  /* back to the face: calm, suspicious, and shocked when the train leaves without him. The train is on its way out until the next scene */
+  animate((t) => { const go = (BLOCKS[2] || [0, DUR - 1.6])[1] + 0.05; travel(t, 'face', [[0.45, ...seen(3.6, 0.27, -0.17, 2.15, 0.06)], [go, ...seen(3.75, 0.34, -0.17, 2.15, 0.06)], [go + 0.7, ...seen(4.6, 0.6, -0.27)]]);
+    const h = DUR - go, u = clamp((t - go) / h); guard.mood = t > go + 0.5 ? 'shocked' : ''; station(t, 1, { train: 6 * (1 + 2 * u) * (1 - u) ** 2 - 14 * u * u * (3 - 2 * u) + h * 13 * u * u * (1 - u) }); luggage(); hero.feel(t, [[0, 'calm'], [block(2), 'suspicious'], [go + 0.05, 'shocked']]); hero.act(t, [[0, 'stand'], [block(1), 'present left'], [block(2) + 0.25, 'glance left'], [go + 0.1, 'missed left']]); });
+</script>

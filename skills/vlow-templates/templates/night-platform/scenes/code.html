@@ -1,0 +1,7 @@
+<part name="cast">
+<sfx name="ding" at="0.6" volume="0.6"><sfx name="whoosh" at="DUR - 0.6" volume="0.5">
+<script>
+  /* the stage turns into a drawing from the front to the back, the people in it leave one by one, and at the end the real station is laid over it again, tile by tile. Only the hero stays real. The camera goes around him, so one sees that the drawing has depth too */
+  animate((t) => { const z = block(1) - 0.05, back = DUR - 0.6; travel(t, 'code', [[z, ...seen(5.6, 0.85, -0.12)]]); station(t, 1, { train: null, crowd: (i) => (t < z + 0.45 + 0.14 * i ? 0 : null) }); luggage(); hero.mood = 'calm'; hero.act(t, [[0, 'stand'], [0.15, 'present'], [back - 0.1, 'stand']]);
+    if (t < back) drawing3(linear(t, z, 0.4), [0, -5.5, 0], [hero], { grow: true }); else drawing3(1 - linear(t, back, 1.8), [-0.9, -1.2, 0.3], [hero]); });
+</script>
