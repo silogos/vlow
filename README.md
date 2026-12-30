@@ -39,24 +39,24 @@ Then help me make a 30 second video about why coffee wakes you up.
 
 The agent asks before it installs anything. Next time, open that folder in your agent and just say what you want.
 
-## 76 ready-made videos
+## 78 ready-made videos
 
-You do not have to start from nothing. VLOW comes with 76 small finished videos.
+You do not have to start from nothing. VLOW comes with 78 small finished videos.
 Name the one you like and say what yours is about. The agent copies it and changes the words and the pictures.
 
 [![A boy dances and waves next to a cat, while the same scene changes from a stick man drawing to 3D cartoon, neon, paper, clay and more](docs/looks.gif)](https://silogos.github.io/vlow/)
 
-**[Watch all 76 of them move](https://silogos.github.io/vlow/)**
+**[Watch all 78 of them move](https://silogos.github.io/vlow/)**
 
 There are two kinds:
 
-- **30 looks** decide how it is drawn: stick man, crayon, comic, clay, neon, 3D cartoon, toy blocks, horror by lamplight and more.
-- **46 formats** decide what happens: a quiz, a chat story, breaking news, a top three, a receipt, an invitation and more.
+- **31 looks** decide how it is drawn: stick man, crayon, comic, clay, neon, 3D cartoon, toy blocks, horror by lamplight and more.
+- **47 formats** decide what happens: a quiz, a chat story, breaking news, a top three, a receipt, an invitation and more.
 
 Most of them can be combined, and the characters keep acting the same: "A quiz about planets, but in crayon." or "Do that again, but in clay."
-Only a few ghost stories stay in their own dark looks.
+Only a few, mostly ghost stories, stay in their own dark looks.
 
-![All 76 ready-made videos with their names](docs/templates.jpg)
+![All 78 ready-made videos with their names](docs/templates.jpg)
 
 **There are no stock pictures in them.** People, rooms, light and shadows are drawn by code while the video plays.
 So a face can change on a certain word, and hair, colours and places are easy to change. It looks drawn or modelled, not filmed. For real photos, give the agent yours.
@@ -104,7 +104,7 @@ A good first message says **what it is about, who it is for, how long it is and 
 ## What you can choose
 
 - **The kind of video.** Explain one thing, show a product, tell a story with pictures that fill the screen, let two people talk, or tell it as a short cartoon. Need something else? "Make a new kind of video for quotes."
-- **A ready-made video.** Start from one of [76 small finished videos](#76-ready-made-videos) and make it yours.
+- **A ready-made video.** Start from one of [78 small finished videos](#78-ready-made-videos) and make it yours.
 - **The look.** Pick a theme, or ask for your own colours and fonts.
 
   ![Eight themes: the same video in eight looks](docs/themes.jpg)

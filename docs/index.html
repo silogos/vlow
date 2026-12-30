@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VLOW – 76 ready-made videos your AI agent can change for you</title>
-<meta name="description" content="Pick one of 76 small finished videos, tell your AI agent what yours is about, and watch it in your browser before it becomes a video file. Free and open source.">
-<meta property="og:title" content="VLOW – 76 ready-made videos your AI agent can change for you">
-<meta property="og:description" content="30 looks, 46 formats, every picture drawn by code. Free and open source.">
+<title>VLOW – 78 ready-made videos your AI agent can change for you</title>
+<meta name="description" content="Pick one of 78 small finished videos, tell your AI agent what yours is about, and watch it in your browser before it becomes a video file. Free and open source.">
+<meta property="og:title" content="VLOW – 78 ready-made videos your AI agent can change for you">
+<meta property="og:description" content="31 looks, 47 formats, every picture drawn by code. Free and open source.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://silogos.github.io/vlow/">
 <meta property="og:image" content="https://silogos.github.io/vlow/share.jpg">
@@ -75,17 +75,17 @@
   <div class="hero-in">
     <div>
       <h1>Pick a video. Tell your AI agent what yours is about.</h1>
-      <p>VLOW is a video studio that an AI agent works in for you. Start from one of 76 small finished videos, and change the words, the pictures and the look just by saying so.</p>
-      <div class="go"><a class="btn main" href="#gallery">See all 76 videos</a><a class="btn" href="#start">How to start</a></div>
+      <p>VLOW is a video studio that an AI agent works in for you. Start from one of 78 small finished videos, and change the words, the pictures and the look just by saying so.</p>
+      <div class="go"><a class="btn main" href="#gallery">See all 78 videos</a><a class="btn" href="#start">How to start</a></div>
       <small>Free and open source. You need an AI agent that works with files on your computer, such as Claude Code, Codex, Cursor or Gemini CLI.</small>
     </div>
-    <div class="frame"><video id="tour" src="tour.mp4" poster="tour.jpg" controls muted loop playsinline preload="metadata" aria-label="A 29 second film about the ready-made videos. It has music and no speech; its words are on screen."></video></div>
+    <div class="frame"><video id="tour" src="tour.mp4" poster="tour.jpg" controls muted loop playsinline preload="metadata" aria-label="A 30 second film about the ready-made videos. It has music and no speech; its words are on screen."></video></div>
   </div>
 </div></header>
 <main>
 <section class="looks" id="looks"><div class="wrap looks-in">
   <div>
-    <h2>One scene, 30 looks</h2>
+    <h2>One scene, 31 looks</h2>
     <p class="lead">Characters keep acting the same when their style changes. Choose a look and watch the same moment go on in it.</p>
     <div class="chips" id="chips" role="group" aria-label="Look"></div>
   </div>
@@ -93,7 +93,7 @@
 </div></section>
 
 <section id="gallery"><div class="wrap">
-  <h2>76 ready-made videos</h2>
+  <h2>78 ready-made videos</h2>
   <p class="lead">Looks decide how it is drawn. Formats decide what happens, such as a quiz or a chat story. Most of them can be combined: “a quiz, but in crayon”.</p>
   <div class="tools"><div id="groups" role="group" aria-label="Show" style="display: contents"></div><label class="sr" for="find">Search the videos</label><input id="find" type="search" placeholder="Search: birthday, history, joke …" autocomplete="off"></div>
   <p class="sr" id="count" role="status"></p>
@@ -149,12 +149,14 @@ const VIDEOS = [
   ["quiz", "format", "One question, four answers, a countdown, then the right one lights up", "general knowledge, school, products, getting comments"],
   ["crayon", "drawn", "A child's drawing in wax crayon, scribbled in", "children, family, memories, a sweet or honest message"],
   ["breaking-news", "format", "A news desk with a red banner and a running line of text, for jokes", "funny announcements, launches, office news, school events"],
+  ["lamplit-puppets", "drawn", "Stick puppets on a painted night stage: the lamps really light everything, and everybody behind has a job", "little stories with a twist, city and market life, history, before and after, a series with one hero"],
   ["block-world", "3d", "A 3D world of toy blocks and block people, like a building game", "game stories, challenges, funny lessons, children and teenagers"],
   ["chat-story", "format", "A story told in chat messages, one bubble at a time", "suspense, jokes, love stories, customer questions"],
   ["neon", "drawn", "Glowing neon tubes on a dark wall", "night life, food and drinks, music, openings, offers"],
   ["product-spotlight", "format", "A product in 3D on a turntable, with labels pointing at its parts", "products, launches, shops, showing one object from all sides"],
   ["newspaper", "format", "A front page spins in and the camera reads the headline", "announcements, jokes, history, birthdays, launches"],
   ["paper-cutout", "drawn", "Coloured paper cut with scissors, moved by hand", "stories, nature, brands that want something warm and handmade"],
+  ["night-platform", "format", "A railway platform at night in one shot without a cut: from black and white to lamplight, a train that leaves, and a blue drawing that becomes real tile by tile", "three reasons for something, how something is made, launches, promos with a call to comment"],
   ["versus", "format", "Two rivals side by side, round by round, with a score", "comparing products, places, habits, tools, teams"],
   ["stop-motion", "3d", "Clay models with fingerprints, moved by hand twelve times a second", "funny little stories, food, growing things, brands that make things by hand"],
   ["receipt", "format", "A receipt that prints line by line, with the total at the end", "prices, budgets, what something really costs, hidden costs"],
@@ -222,7 +224,7 @@ const VIDEOS = [
   ["would-you-rather", "format", "The screen split in two choices, with a countdown to decide", "comments and discussions, games, getting to know an audience"]
 ];
 /* the same scene in every look: looks/<name>.mp4 */
-const LOOKS = ["stick", "cartoon", "neon", "paper", "blocks", "clay", "crayon", "watercolor", "flat", "comic", "sticker", "whiteboard", "chalk", "pixel", "felt", "shadow", "anime", "balloon", "plush", "lowpoly", "voxel", "stopmotion", "realistic", "retro", "statue", "hologram", "xray", "letters", "horror", "ink"];
+const LOOKS = ["stick", "cartoon", "neon", "paper", "blocks", "clay", "crayon", "watercolor", "flat", "comic", "sticker", "whiteboard", "chalk", "pixel", "felt", "shadow", "anime", "balloon", "plush", "lowpoly", "voxel", "stopmotion", "realistic", "retro", "statue", "hologram", "xray", "letters", "horror", "ink", "puppet"];
 const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nice = (n) => { const s = n.replace(/-/g, ' ').replace(/\b3d\b/, '3D').replace(/\bai\b/, 'AI').replace('x ray', 'x-ray'); return s[0].toUpperCase() + s.slice(1); };
 const play = (v) => { const p = v.play(); if (p) p.catch(() => {}); };
@@ -260,7 +262,7 @@ function look(name, button) {
   const swap = () => { if (mine !== turn) return v.remove(); const old = now; now = v; v.style.zIndex = 2; if (old) old.remove(); };
   v.onloadedmetadata = () => { v.currentTime = Math.min(now ? now.currentTime : 0.9, v.duration - 0.1); }; v.onseeked = () => { v.onseeked = null; if (!calm && onScreen) play(v); swap(); }; stage.append(v);
 }
-const CALLED = { stick: 'stick man', blocks: 'toy blocks', flat: 'flat cartoon', sticker: 'stickers', cartoon: '3D cartoon', lowpoly: 'low poly', stopmotion: 'stop motion', xray: 'x-ray', ink: 'black ink', retro: 'old console', shadow: 'shadow theatre', balloon: 'balloons', statue: 'statues' };
+const CALLED = { stick: 'stick man', blocks: 'toy blocks', flat: 'flat cartoon', sticker: 'stickers', cartoon: '3D cartoon', lowpoly: 'low poly', stopmotion: 'stop motion', xray: 'x-ray', ink: 'black ink', retro: 'old console', shadow: 'shadow theatre', balloon: 'balloons', statue: 'statues', puppet: 'puppets by lamplight' };
 let onScreen = false, started = false;
 for (const name of LOOKS) { const b = document.createElement('button'); b.className = 'chip'; b.textContent = CALLED[name] || name; b.setAttribute('aria-pressed', 'false'); b.onclick = () => look(name, b); $('#chips').append(b); }
 new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen && !started) { started = true; look(LOOKS[0], $('#chips').firstChild); } else if (now) { if (onScreen && !calm) play(now); else now.pause(); } }, { rootMargin: '200px' }).observe(stage);
