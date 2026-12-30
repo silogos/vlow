@@ -1,0 +1,9 @@
+// One lamp wakes a place up, and nobody notices what goes wrong. Change the place, the jobs behind the hero and what is stolen in the end.
+# asleep
+The night market|_was asleep._
+# lamp
+Then somebody|*lit the lamp.*
+# busy
+Now everyone|*has a job.*
+# cat
+Yes,|_even the cat._

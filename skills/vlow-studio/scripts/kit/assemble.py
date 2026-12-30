@@ -388,7 +388,7 @@ def build(project, force_script=False):
         blocks = [b for x in s["sentences"] for b in x["blocks"]]
         own = {"THEME": themes.css(s["theme"]), "COLORS": themes.js(s["theme"])} if s["theme"] else {}
         pages[sid] = fill(tpl["scene"], {
-            **look, **own, **formats.slots("subtitle", box), "FULL": full, "ID": sid, "CSS": s["css"], "BODY": body, "SCRIPT": models(s["models"], items, where, notes, project) + speech(s, r["loud"], cfg) + s["script"], "SUBTITLES": subtitles(sid, blocks, box), "DUR": s["dur"], "FIRST": js(s is scenes[0]),
+            **look, **own, **formats.slots("subtitle", box), "FULL": full, "ID": sid, "CSS": s["css"], "BODY": body, "SCRIPT": models(s["models"], items, where, notes, project) + speech(s, r["loud"], cfg) + s["script"], "SUBTITLES": subtitles(sid, blocks, box), "DUR": s["dur"], "START": s["start"], "FIRST": js(s is scenes[0]),
             "WORDS": js([[key(w["w"]), w["t0"], w["t1"]] for w in s["words"]]),
             "BLOCKS": js([[b[0]["t0"], b[-1]["t1"]] for b in blocks])})
         if s["theme"]:

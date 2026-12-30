@@ -33,7 +33,7 @@ The same commands work in every look. The 3D looks take the same numbers and can
 | moving | stand, walk, run, sneak, jump, fly, fall, dance, carry, push |
 | talking | talk, wave, point, present, call, yes, no |
 | feeling | cheer, idea, think, shrug, surprised, scared, sad, cry, angry, love, dizzy |
-| doing | sit, type, read, sleep |
+| doing | sit, type, read, sleep, stir, sweep |
 
 After `act`, `tom.hands` ([left, right]), `tom.top` (above the head) and `tom.middle` are points on the page: `thing('phone', tom.hands[1], 0.5)`.
 With a voice, `talk` moves the mouth by its loudness.
@@ -82,7 +82,7 @@ The parts share one space with your scene. Do not declare: `sin cos abs exp pi r
 
 ## The 3D looks
 
-`cartoon realistic anime lowpoly voxel stopmotion plush balloon statue hologram retro`. All draw the same models, each in its own way. The commands above work with the same pixels; new are:
+`cartoon realistic anime lowpoly voxel stopmotion plush balloon statue hologram retro puppet`. All draw the same models, each in its own way. The commands above work with the same pixels; new are:
 
 | Command | Does |
 | --- | --- |
@@ -116,6 +116,31 @@ Something that moves by itself goes into `ALIVE` with `make` and `pose`; look at
 
 Also taken in 3D: `S STYLE skin facets cubes form build THINGS ALIVE BRICKS HAIR EXTRAS SIDES UNIT PX MIDDLE BACK HIGH TILT N inks take used shelf world3 depth ray cap eye mouths around across wheels flaps px built settled popping inside flat along overlay front onPage write skies behind`, and with `surface`: `NOISE SURFACES surface fur`.
 A name that is declared twice leaves the scene empty.
+
+## Puppets by lamplight
+
+`look-puppet` has a 3D stage and lamps, but its people are flat drawings: each one is drawn anew on a sheet that stands upright and faces the front, takes the light and casts a shadow. So keep the camera in front of them. A light sky becomes evening by itself. Places are written as in `put()`: to the right, away, up.
+
+| Command | Does |
+| --- | --- |
+| `lantern([x, y, z], { on, power, color, swing, length, shade })` | a hanging lamp that lights everything around it. `on` 0 to 1 · `power` 100 to 400 · `swing` degrees · `length` of the wire · `shade` its colour, or `false` for light without a lamp. Call it in every picture, always in the same order; the first two cast shadows. Without any, one lamp shines from above |
+| `shot([x, y, z], [x, y, z], lens, sharp)` | the camera at the first place, looking at the second. `lens` in mm, larger is closer · `sharp`: the place in focus |
+| `journey(t, [[second, from, to, sharp], ...], lens, speed)` | the camera through several views in one flowing move. `speed: [[x, y, z], [x, y, z]]` is how fast it already moves at the first view and still moves at the last, so the next scene can take over without a stop |
+| `grey(k, [x, y, z], [tom])` | 1 is black and white; on the way to 0 the colour travels through the space from this place, a lamp for example: near things first, the far end last. With `[x, y]` it spreads around a pixel instead. Actors in the list keep their colours |
+| `drawing3(k, [x, y, z], [tom], { grow })` | the stage as a blue technical drawing. On the way to 0 the real stage is laid over it from this place, one six-sided tile after the other. `grow: true` with `k` from 0 to 1 lets the drawing itself spread. Actors in the list stay real. `mesh.userData.grid = 0.46` draws tiles on a floor of your own |
+| `new Actor({ world: true, at: [x, y] })` | stands at a place in the world instead of a pixel. In `act` the places are then meant in the same way |
+| `tom.up = 0.95` | stands that much higher, on a stool for example |
+| `detail: 340` | pixels per unit of a person's drawing. Raise it for somebody seen very close |
+| `cloth` | jacket, uniform, apron, plaid, stripes, plain |
+| `tom.mood = 'suspicious'` | the face: calm, suspicious, shocked, happy, tired, pleading, weary. `''` leaves it to the movement |
+| `tom.feel(t, [[0, 'calm'], [1.2, 'shocked']])` | the same, changing in time, with a blink in between. Call it in every picture, before `act` |
+| `speaks: true` | the mouth moves with the words of the script |
+
+- The face follows the body by itself: a raised or stretched hand pulls the eyes, turns and tips the head a moment later, and the body leans the other way. An action on the `left` is mirrored completely. An action of your own does the same through `spread`, `arms`, `look`, `turn` and `lean`.
+- `thing('box', { world: tom.hands[0].world, scale: 1 }, 0.5)` puts something exactly into a hand.
+- `mood({ ambient, sun })` after `sky()` sets the moonlight, for a scene in which the lamps are still out.
+
+Also taken here: `outline3 hung LANTERNS halo lantern shot journey effects overlaid HOLE3 FULL3 disguise swap grey drawing3 HX HY HZ BR BLOW BTOP FLAT MOODS heed sided drawFace dressed WIDE3 TALL3 SOLE3 INK3 RIM3 sheet3 paper3 HATS drawPerson`, and the names of `surface`.
 
 ## Horror
 

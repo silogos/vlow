@@ -1,0 +1,28 @@
+{
+  "about": "White and gold letters over a market at night.",
+  "format": "vertical",
+  "font": "Montserrat",
+  "font_code": "JetBrains Mono",
+  "radius": 20,
+  "pattern": "plain",
+  "pattern_strength": 0.1,
+  "shadow": 0.15,
+  "glow": 0,
+  "colors": {
+    "background": "#100C16",
+    "card": "#211A2B",
+    "tile": "#2A2236",
+    "code": "#30273D",
+    "line": "#463A57",
+    "text": "#FFFFFF",
+    "text-2": "#C9BFD6",
+    "on-accent-1": "#14100B",
+    "on-accent-2": "#14100B",
+    "accent-1": "#FFC24A",
+    "accent-1-text": "#FFC24A",
+    "accent-1-background": "#43321C",
+    "accent-2": "#8FC4FF",
+    "accent-2-text": "#8FC4FF",
+    "accent-2-background": "#20304A"
+  }
+}

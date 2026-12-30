@@ -1,6 +1,6 @@
 ---
 name: vlow-templates
-description: "Ready-made short videos to change into your own: 30 looks with characters (drawn: stick man, crayon, chalkboard, whiteboard, paper, shadow theatre, pixel game, neon, comic, stickers, clay, felt, watercolour, x-ray, letters, horror by lamplight, black ink, flat cartoon; in 3D: cartoon like an animated film, realistic like a photo, anime, low poly, voxels, stop motion, plush, balloons, statues, hologram, old game console, block world) and 46 formats (quiz, chat story, would you rather, top three, tier list, versus, timeline, map, bar race, iceberg, detective board, breaking news, myth or fact, before and after, pop-up book, snow globe, toy box, dollhouse, a night drive, a last message, a night camera and more). Use when the user names one of these, says Roblox, Minecraft, LEGO, 3D cartoon, horror, ghost story, doodle or template, wants to start quickly, asks what kinds of videos are possible, or wants an existing template video in another look."
+description: "Ready-made short videos to change into your own: 31 looks with characters (drawn: stick man, crayon, chalkboard, whiteboard, paper, shadow theatre, pixel game, neon, comic, stickers, clay, felt, watercolour, x-ray, letters, horror by lamplight, black ink, flat cartoon; in 3D: cartoon like an animated film, realistic like a photo, anime, low poly, voxels, stop motion, plush, balloons, statues, hologram, old game console, block world, stick puppets by lamplight) and 46 formats (quiz, chat story, would you rather, top three, tier list, versus, timeline, map, bar race, iceberg, detective board, breaking news, myth or fact, before and after, pop-up book, snow globe, toy box, dollhouse, a night drive, a last message, a night camera and more). Use when the user names one of these, says Roblox, Minecraft, LEGO, 3D cartoon, horror, ghost story, doodle or template, wants to start quickly, asks what kinds of videos are possible, or wants an existing template video in another look."
 ---
 
 # Templates
@@ -25,7 +25,7 @@ Then: `build`, `preview`, and show it to the user before changing much.
 
 - The user names a style ("a stick man video") → a look. They name a kind of video ("a quiz") → a format. Both → start from the format and draw its pictures in that look, see below.
 - They only have a topic → suggest two or three from the lists, with the picture.
-- A look carries the feeling, the script carries the video. When in doubt, choose by how the topic should feel: funny → `stick`, warm → `paper`, `clay` or `felt`, serious → `whiteboard` or `flat`, loud → `comic`, frightening → `horror` or `ink`. The user says 3D: a story → `cartoon`, a product or a pet → `realistic`, technology → `hologram` or `lowpoly`, children → `plush` or `stopmotion`.
+- A look carries the feeling, the script carries the video. When in doubt, choose by how the topic should feel: funny → `stick`, warm → `paper`, `clay` or `felt`, serious → `whiteboard` or `flat`, loud → `comic`, frightening → `horror` or `ink`. The user says 3D: a story → `cartoon`, a product or a pet → `realistic`, technology → `hologram` or `lowpoly`, children → `plush` or `stopmotion`, a stick man that should look rich and lit → `puppet`.
 - Not here? The nearest template is still a good start. A shape needed again and again can become a template of its own, see below.
 
 ## Looks
@@ -60,6 +60,8 @@ In 3D, drawn in the browser while the video plays, so no 3D program is needed:
 | Template | Look | What it is | Good for |
 | --- | --- | --- | --- |
 | `cartoon-3d` | `cartoon` | Round 3D characters with big eyes and soft light, like an animated film | family stories, children, brands with a mascot, a little adventure |
+| `lamplit-puppets` | `puppet` | Flat drawn stick puppets, like cut paper, on a painted 3D stage at night; the lamps really light the floor, the walls and the people | little stories with a twist, markets, stations and streets, history, before and after, one hero in a series |
+| `night-platform` | `puppet` | The same puppets on a railway platform at night: one shot without a cut: black and white until the lamps come on, a camera that flies past the hero to the people behind and back, a train that leaves, the whole stage as a blue drawing that becomes real tile by tile, and a typed last line | three reasons for something, how something is made, launches, a call to comment |
 | `realistic-3d` | `realistic` | Like a photograph of a miniature room: real wood, cardboard, cloth and fur, and a blurred background | pets, products, cosy stories, quiet jokes, anything that should look real |
 | `anime-3d` | `anime` | 3D figures drawn like an animation series: flat shades, dark outlines, speed lines | action, exaggeration, school and sports, fans of series |
 | `low-poly` | `lowpoly` | A world folded from flat triangles, clear and calm | travel, nature, motivation, technology, a quiet thought |
@@ -155,7 +157,7 @@ One story can go through many templates, a new one in every scene: a parody, a "
 
 ### Writing new scenes
 
-The commands for characters, movements, things, camera and countdowns are in [DRAWING.md](DRAWING.md). Read it before drawing something new: 83 things and 32 movements are ready, in 3D too. Its last part is about the 3D looks: camera, light, and building a new thing from a few round shapes.
+The commands for characters, movements, things, camera and countdowns are in [DRAWING.md](DRAWING.md). Read it before drawing something new: 83 things and 34 movements are ready, in 3D too. Its last part is about the 3D looks: camera, light, and building a new thing from a few round shapes.
 Something else is missing? Draw it with a few shapes, or use any picture, 3D model or clip as in every other video (`vlow-visuals`).
 
 ## Block world
@@ -176,6 +178,19 @@ Six templates: `horror-story` and `black-ink` tell a story, `house-rule` is a po
 - Every template with characters can wear these looks: `look=horror` or `look=ink` turns the stick man or the chalkboard lesson into a dark one. The other way round it does not work: `horror-story`, `black-ink`, `house-rule`, `night-drive` and `last-message` use close faces that exist only in `horror` and `ink`, and the studio says so when another look is asked for.
 
 Close faces, hands, doors, lamps and clocks are commands of their own, see "Horror" in [DRAWING.md](DRAWING.md).
+
+## Puppets by lamplight
+
+`lamplit-puppets` is a flat, drawn stick man on a real 3D stage: the people are 2D, the place and the light are 3D. Three things make it look alive, as advice:
+
+- **Lamps that light.** Hang one a little before the hero, so that the face is lit, and one further back. Dark first and lit later is a story of its own: `lantern(..., { on })` with `grey(k, lamp)`.
+- **Everybody behind has a job.** Stirring, sweeping, carrying: two or three people, each in their own rhythm and in a gap where the hero does not cover them.
+- **The face follows the story.** Calm at first, then `suspicious`, then `shocked`. One change per scene, and together with the body: he throws himself back when he is shocked, and looks up at what he points at.
+
+`night-platform` tells a longer story in the same look: a question, three reasons, how it is made, and what to write below. The scenes follow the blocks of the script (`|`), so it works in every language as long as the number of blocks stays. `SIGN` in `cast.html` is the text on the sign.
+The whole video is one shot. `ROUTE` in `cast.html` says where the camera is at the end of every scene, and the next scene goes on from there with the same speed. Change a view there, not in two scenes. `seen(far, x, turn)` is a view of the hero: a wide lens (`LENS`) at the height of his head, a little to the right and turned to the train, so that he stands low in the picture under a lot of roof and the platform looks deep. A long lens straight in front of him makes the same stage flat. What runs on across scenes, such as swinging lamps and steam, uses `T(t)`, the second in the whole video.
+
+The place, its people and their jobs are in `scenes/parts/cast.html`. Build your own place there: a station, a kitchen, an office at night. Every other template with characters can wear `look=puppet` too and gets one lamp by itself. The other way round it does not work, because the lamps and the camera of these templates exist only here.
 
 ## Adding a template
 

@@ -1,0 +1,16 @@
+<part name="cast">
+<style>
+  /* the words are typed here, so the ordinary subtitle stays away */
+  #comment-subtitle { display: none; }
+  #comment-typed { position: absolute; z-index: 3; left: 90px; width: 850px; top: 1325px; text-align: center; font-weight: 900; font-size: 84px; line-height: 1.1; color: #fff; white-space: nowrap; -webkit-text-stroke: 14px rgba(10,8,16,.9); paint-order: stroke fill; }
+  #comment-typed b { font-weight: 900; } #comment-typed i { font-style: normal; font-weight: 400; }
+</style>
+<div id="comment-typed" data-layout-allow-overlap><span></span><b></b><i>|</i></div>
+<sfx name="click" at="0"><sfx name="click" at="1.7"><sfx name="ding" at="1.75">
+<script>
+  /* the lamps go out, the last line is typed, and the light comes back with the word that counts */
+  const row = [...document.querySelectorAll('#comment-subtitle .w')].map((e) => e.textContent.trim()).filter(Boolean), last = row.pop(), first = row.join(' ') + ' ', all = first + last;
+  animate((t) => { const z = 1.7, on = t < z ? 0.1 * (1 - linear(t, 0, 0.1)) : t < z + 0.08 ? 0.8 : t < z + 0.15 ? 0.3 : clamp(0.6 + (t - z - 0.15) / 0.3), n = Math.round(all.length * linear(t, 0.15, 1.2)), p = $('#comment-typed').children;
+    p[0].textContent = first.slice(0, n); p[1].textContent = all.slice(first.length, Math.max(first.length, n)); p[1].style.color = t < z ? '#fff' : C.accent1; p[2].style.opacity = t < z && (n < all.length || Math.floor(t * 4) % 2) ? 1 : 0;
+    travel(t, 'comment'); station(t, on, { train: null, crowd: false }); luggage(); hero.feel(t, [[-1, 'pleading'], [0.1, 'tired'], [z + 0.05, 'shocked'], [z + 0.65, 'calm']]); hero.act(t, [[-1, 'shrug left'], [0.1, 'typing right'], [z + 0.05, 'glance right'], [z + 0.65, 'wave right']]); });
+</script>

@@ -1,0 +1,5 @@
+<part name="cast">
+<sfx name="crickets" at="0" volume="0.35">
+<script>
+  animate((t) => { shot([-0.75, -7.6 + 0.16 * t, 2.5], [-0.1, 0, 2.25], 33, [-0.45, -0.7, 2]); market(t, 0); crowd(t, false); hero.mood = 'tired'; hero.act(t, [[0, 'stand']]); grey(1); });
+</script>

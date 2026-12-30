@@ -1,4 +1,4 @@
-      const DUR = %%DUR%%, WORDS = %%WORDS%%, BLOCKS = %%BLOCKS%%, C = %%COLORS%%, SCREEN = [%%W%%, %%H%%]; /* SCREEN: [width, height] of the video */
+      const DUR = %%DUR%%, START = %%START%%, WORDS = %%WORDS%%, BLOCKS = %%BLOCKS%%, C = %%COLORS%%, SCREEN = [%%W%%, %%H%%]; /* SCREEN: [width, height] of the video. START: when this scene begins in the video, for things that run on from one scene to the next */
       let AREA = %%AREA%%; /* [width, height] of the picture area */
       /* how subtitle words enter; chosen with subtitle.motion in video.json */
       const WORD_IN = {

@@ -1,0 +1,6 @@
+<part name="cast">
+<sfx name="crickets" at="0" volume="0.3">
+<script>
+  /* black and white, and a train that comes in with its lights on. Only the hero keeps his colour. The camera walks backwards around him and makes room for the train */
+  animate((t) => { travel(t, 'hook'); station(t, 0, { train: mix(20, 6, smooth(t, 0.2, DUR - 0.3)), crowd: false }); luggage(); hero.feel(t, [[0, 'tired'], [block(2), 'calm']]); hero.act(t, [[0, 'stand'], [block(1), 'glance left'], [block(2) + 0.7, 'stand']]); grey(1, [540, 760], [hero]); });
+</script>
