@@ -29,7 +29,10 @@
   if ($('#@-full') && $('#@-full').contains(canvas)) AREA = SCREEN;
   /* one renderer draws every 3D scene of the video, and each scene copies its picture to its own canvas. A browser allows only a few renderers at a time, and each would keep its own copy of all models */
   const renderer = window.__studio3D || (window.__studio3D = new THREE.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true, alpha: true })), picture = canvas.getContext('2d');
-  [canvas.width, canvas.height] = AREA; renderer.setPixelRatio(1); renderer.shadowMap.enabled = true;
+  [canvas.width, canvas.height] = AREA;
+  /* LIGHT: set by `preview --light`. SIZE: pixels that are really drawn; positions stay in AREA */
+  const LIGHT = !!window.studioLight, SIZE = AREA.map((n) => Math.round(n * (LIGHT ? 0.5 : 1)));
+  renderer.setPixelRatio(1); renderer.shadowMap.enabled = true;
   const camera = new THREE.PerspectiveCamera(40, AREA[0] / AREA[1], 0.1, 400);
   camera.up.set(0, 0, 1);
   const sunLight = new THREE.DirectionalLight('#fff2de', 3.2), ambientLight = new THREE.HemisphereLight('#ffffff', '#c9c4bd', 2.2);
@@ -37,16 +40,16 @@
   sunLight.castShadow = true; sunLight.shadow.mapSize.set(2048, 2048); sunLight.shadow.radius = 5; sunLight.shadow.bias = -0.0004; sunLight.shadow.normalBias = 0.03;
   world.add(sunLight, sunLight.target, ambientLight);
   /* for parts built on this engine. wait: promises to finish before the first picture. before: runs before every pose. pose: puts everything where it is at second t. light: point the sun at. paint: draws one picture.
-     look: settings of the renderer for this scene only, such as toneMapping, because all scenes share it */
+     look: settings of the renderer for this scene only, such as toneMapping, because all scenes share it. sample: (i, n, spread) runs right before picture i of the n that are averaged, after the pose */
   const stage = {
-    wait: [], before: [], posing: false, look: { toneMapping: THREE.NoToneMapping, toneMappingExposure: 1 },
+    wait: [], before: [], sample: [], posing: false, look: { toneMapping: THREE.NoToneMapping, toneMappingExposure: 1 },
     use: () => {
-      const { width, height } = renderer.domElement; if (width !== AREA[0] || height !== AREA[1]) renderer.setSize(AREA[0], AREA[1], false);
+      const { width, height } = renderer.domElement; if (width !== SIZE[0] || height !== SIZE[1]) renderer.setSize(SIZE[0], SIZE[1], false);
       Object.assign(renderer, stage.look); renderer.shadowMap.type = stage.look.shadows || THREE.PCFShadowMap; renderer.setRenderTarget(null); renderer.setClearColor(0, 0);
     },
     pose: (t) => { stage.posing = true; stage.before.forEach((f) => f()); steps.forEach((f) => f(t)); stage.posing = false; },
     light: (p) => { sunLight.target.position.set(...p); sunLight.position.copy(sunDirection).multiplyScalar(45).add(sunLight.target.position); },
-    paint: () => renderer.render(world, camera),
+    paint: () => { stage.sample.forEach((f) => f(0, 1)); renderer.render(world, camera); },
   };
   /* degrees; same order as Blender (XYZ) */
   const rotate = (o, x = 0, y = 0, z = 0) => { o.rotation.set(rad(x), rad(y), rad(z), 'ZYX'); return o; };
@@ -88,13 +91,15 @@
   const followers = [], follow = (sel, target, offset = [0, 0]) => { followers.push([sel, target, offset]); };
 
   /* ---------- drawing ---------- */
-  const clock = { t: 0 }, steps = [];
+  const clock = { t: 0 }, steps = []; let drawnBefore = false;
   const render = () => {
     if (stage.wait.length) return;
     stage.use(); stage.pose(clock.t);
     followers.forEach(([sel, target, offset]) => { const p = toScreen(target); gsap.set(sel, { x: Math.round(p[0] + offset[0]), y: Math.round(p[1] + offset[1]) }); });
-    stage.paint(clock.t);
-    picture.clearRect(0, 0, AREA[0], AREA[1]); picture.drawImage(renderer.domElement, 0, 0);
+    /* the first picture also draws what is outside the view, so nothing has to be prepared, with a hitch, when it comes into view later */
+    const culled = []; if (!drawnBefore) world.traverse((o) => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
+    stage.paint(clock.t); culled.forEach((o) => { o.frustumCulled = true; }); drawnBefore = true;
+    picture.clearRect(0, 0, AREA[0], AREA[1]); picture.drawImage(renderer.domElement, 0, 0, AREA[0], AREA[1]);
   };
   tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: 'none', onUpdate: render }, 0);
   const animate = (f) => { steps.push(f); render(); };

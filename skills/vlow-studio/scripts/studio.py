@@ -397,8 +397,8 @@ def install_agents():
         print(f"  Skipped: {s} already exists and was not made by this studio.")
 
 
-def build(p, force_script=False):
-    r = assemble.build(p, force_script)
+def build(p, force_script=False, light=False):
+    r = assemble.build(p, force_script, light)
     for s in r["scenes"]:
         print(f"  {s['start']:6.2f}s  {s['id']:<14} {s['dur']:.2f}s")
     print(f"  {r['kind']['name']}, {r['total']:.1f} seconds, timing from {'the voice' if r['voiced'] else 'the script estimate'}, theme {r['theme']['name']}, {r['shape']['name']} {r['shape']['width']}x{r['shape']['height']}"
@@ -407,6 +407,8 @@ def build(p, force_script=False):
         print(f"  New scene skeleton: {f}")
     for n in r["notes"]:
         print(f"  Note: {n}")
+    if light:
+        print("  Light preview: 3D is drawn smaller, without motion blur. Not for the final video: render with studio.py render, not with the button in Studio." if any(s["libs"] for s in r["scenes"]) else "  Note: --light changes nothing here, because this video has no 3D scene.")
     return r["total"]
 
 
@@ -446,11 +448,11 @@ def show_viewer(p):
         print("\n---\nNot for the reader:\n" + "\n".join(f"- {n}" for n in notes))
 
 
-def hyperframes(p, *args, force_script=False):
+def hyperframes(p, *args, force_script=False, light=False):
     if not shutil.which("npx"):
         sys.exit("npx not found. Install Node.js 22 or newer.")
     if "--stop" not in args:
-        total = build(p, force_script)
+        total = build(p, force_script, light)
         late = [t for t in args[2].split(",") if args[0] == "snapshot" and re.fullmatch(r"[\d.]+", t) and float(t) >= total] if len(args) > 2 else []
         if late:
             print(f"  Note: second {', '.join(late)} is past the end of the video ({total:.1f} seconds), so that image is not part of it.")
@@ -458,8 +460,8 @@ def hyperframes(p, *args, force_script=False):
     return subprocess.run([shutil.which("npx"), "--yes", HYPERFRAMES, *args], cwd=p).returncode
 
 
-def preview(p, keep=False, force_script=False):
-    code = hyperframes(p, "preview", "--background", force_script=force_script)
+def preview(p, keep=False, force_script=False, light=False):
+    code = hyperframes(p, "preview", "--background", force_script=force_script, light=light)
     if code == 0 and not keep:  # only once the new one runs, so a failed start leaves the others open
         close_others(p)
     return code
@@ -544,10 +546,16 @@ def main():
     ap.add_argument("--estimate", action="store_true", help="ignore the voice, use timing estimated from the text")
     ap.add_argument("--stop", action="store_true", help="for preview: close Studio")
     ap.add_argument("--keep", action="store_true", help="for preview: leave the Studio of other videos open")
+    ap.add_argument("--light", action="store_true", help="for preview and build: 3D scenes play smoother in Studio, at lower quality")
+    ap.add_argument("--fps", help="for render: pictures per second, 1 to 240; 30 without it, 60 for fast movement")
     if len(sys.argv) == 1: return start()
     if not sys.argv[1].startswith("-") and sys.argv[1] not in COMMANDS:
         sys.exit(f"There is no command \"{sys.argv[1]}\".{closest(sys.argv[1], COMMANDS)}\n  Commands: {', '.join(COMMANDS)}")
     a = ap.parse_args()
+    if a.fps is not None:
+        if a.command != "render": sys.exit("--fps is only for render.")
+        if not re.fullmatch(r"\d+", a.fps) or not 1 <= int(a.fps) <= 240: sys.exit("--fps must be a whole number from 1 to 240, such as 60.")
+    if a.light and a.command not in ("preview", "build"): sys.exit("--light is only for preview and build, so that pictures and the final video always have full quality.")
     if paths.missing_skills(): sys.exit("These skills must be in the same folder: " + ", ".join(paths.missing_skills()))
     if a.command == "agents": return install_agents()
     if agents.install()[0]: print("Skill pointers for AI agents updated.", file=sys.stderr)
@@ -567,7 +575,7 @@ def main():
         if not a.values: sys.exit("Name the copy, such as: python3 studio.py copy " + a.project + " " + a.project + "-vertical format=vertical")
         return copy(p, a.values[0], a.values[1:], a.replace)
     if a.command == "build":
-        build(p, a.estimate)
+        build(p, a.estimate, a.light)
         return
     if a.command == "voice": return make_voice(p, a.yes)
     if a.command == "media": return make_media(p, a.yes)
@@ -582,8 +590,8 @@ def main():
         return hyperframes(p, "snapshot", "--at", ",".join(a.values), force_script=a.estimate)
     if a.command == "posting": return prepare_posting(p)
     if a.command == "thumbnail": return make_thumbnail(p)
-    if a.command == "preview": return hyperframes(p, "preview", "--stop") if a.stop else preview(p, a.keep, a.estimate)
-    return hyperframes(p, "render", force_script=a.estimate)
+    if a.command == "preview": return hyperframes(p, "preview", "--stop") if a.stop else preview(p, a.keep, a.estimate, a.light)
+    return hyperframes(p, "render", "--gpu", *(["--fps", a.fps] if a.fps else []), force_script=a.estimate)  # the video chip writes the MP4; without one HyperFrames uses the processor
 
 
 if __name__ == "__main__":

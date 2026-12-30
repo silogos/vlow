@@ -4,6 +4,7 @@ import html
 import json
 import re
 import shutil
+import subprocess
 
 from . import formats, kinds, settings, paths, media, script, templates, voice, themes, timing
 from .paths import KIT
@@ -358,7 +359,21 @@ def read(project, force_script=False):
             "theme": theme, "shape": shape, "kind": kind, "media": media.plan(project, cfg, names, set(pictures) - solid, total, theme["colors"], kind["visual"], solid)}
 
 
-def build(project, force_script=False):
+def check_code(pages):
+    """A mistake in the code of a scene, such as a name that a part already uses, would only show as an empty picture. Needs Node.js; without it nothing is checked."""
+    node = shutil.which("node")
+    if not node: return
+    code = {sid: re.findall(r"<script>(.*?)</script>", page, flags=re.S)[-1] for sid, page in pages.items() if "<script>" in page}
+    test = "const c=JSON.parse(require('fs').readFileSync(0,'utf8')),r={};for(const k in c)try{new (require('vm').Script)(c[k])}catch(e){r[k]=[e.message,(String(e.stack).split('\\n')[1]||'').trim().slice(0,160)]}console.log(JSON.stringify(r))"
+    try: wrong = json.loads(subprocess.run([node, "-e", test], input=json.dumps(code), capture_output=True, text=True, timeout=20).stdout)
+    except (OSError, ValueError, subprocess.SubprocessError): return
+    for sid, (message, line) in wrong.items():
+        taken = re.match(r"Identifier '(.+)' has already been declared", message)
+        raise AssembleError(f"scenes/{sid}.html: " + (f"the name \"{taken[1]}\" is already used by the studio or by a <part>. Give yours another name, such as my{taken[1][0].upper() + taken[1][1:]}" if taken else f"the code has a mistake: {message}") + f"\n  {line}")
+
+
+def build(project, force_script=False, light=False):
+    """light: 3D scenes draw smaller and once per picture, to play smoother in Studio. Only for watching, never for the final video."""
     r = read(project, force_script)
     cfg, scenes, total, theme, items, notes = (r[k] for k in ("cfg", "scenes", "total", "theme", "media", "notes"))
     if r["own_theme"]:
@@ -423,6 +438,7 @@ def build(project, force_script=False):
             "DUR": total, "MOUTH": js([levels[m] for m in r["mouth"]]),
             "IMAGES": "".join(f'<img class="face" id="avatar-{i}" src="{faces[n]}" alt="">' for i, n in enumerate(used))})
 
+    check_code({s["id"]: pages[s["id"]] for s in scenes})
     for old in out.glob("*.html"):  # everything in this folder is generated
         if old.stem not in pages:
             old.unlink()
@@ -465,7 +481,7 @@ def build(project, force_script=False):
         notes.append(f"No file yet for: {', '.join(sorted(absent))}. Where to save them: python3 studio.py needs {project.name}")
     if waiting:
         notes.append(f"Not placed yet: {', '.join(sorted(waiting))}. Run: python3 studio.py media {project.name}")
-    libs = []
+    libs = ['\n    <script>window.studioLight = true;</script>'] * light
     for path in dict.fromkeys(p for s in scenes for p in s["libs"]):  # copied into the project, because HyperFrames only reads files inside it
         name = f"assets/gen/{path.stem}-{hashlib.sha256(path.read_bytes()).hexdigest()[:10]}.js"
         if not (project / name).exists():

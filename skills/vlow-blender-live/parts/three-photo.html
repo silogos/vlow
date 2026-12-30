@@ -6,6 +6,7 @@
   const lamps = [], lamp = (pos, { power = 60, color = '#ffd9a0', size = 0.2, shadow = true } = {}) => {
     const l = new THREE.PointLight(COLORS[color] || color, power / (4 * pi)); place(l, pos); world.add(l);
     if (shadow) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.02; l.shadow.radius = 1 + size * 16; l.shadow.camera.near = 0.3; l.shadow.camera.far = 30; lamps.push({ l, pos: new THREE.Vector3(...pos), size, power: l.intensity }); }
+    const full = l.intensity, own = shadow && lamps[lamps.length - 1]; l.on = (k) => { l.intensity = full * k; if (own) own.power = full * k; }; /* on(0..1): brightness, inside animate */
     return l;
   };
   /* Each of the `samples` pictures is taken at a slightly other moment (motion blur), place in the lens (blurred background), place of the sun (soft shadows) and place in the pixel (smooth edges). Few while working, many for the final video.
@@ -14,7 +15,7 @@
      softness: size of the sun in degrees. sky: strength of light from the whole sky, with its own soft shadows; lower `ambient` of setup() in return. skyColor: its colour.
      tone: 'neutral' keeps theme colours, 'photo' is softer in bright places, 'none' changes nothing. exposure, contrast 0..1, saturation 1 = as is, bloom, grain, vignette: the finish */
   const photo = ({ samples = 4, shutter = 0.5, cuts = [], opening = 0, focus = null, softness = 1.2, sky = 0, skyColor = '#dbe9ff', tone = 'neutral', exposure = 1, contrast = 0, saturation = 1, bloom = 0, grain = 0, vignette = 0 } = {}) => {
-    const [W, H] = AREA, N = Math.max(1, Math.round(samples)), V = () => new THREE.Vector3(), up = new THREE.Vector3(0, 0, 1);
+    const [W, H] = SIZE, N = LIGHT ? 1 : Math.max(1, Math.round(samples)), V = () => new THREE.Vector3(), up = new THREE.Vector3(0, 0, 1);
     const precise = renderer.extensions.has('EXT_float_blend') && renderer.extensions.has('EXT_color_buffer_float') ? THREE.FloatType : THREE.HalfFloatType;
     /* large, and empty between two pictures, so all scenes of one size share them */
     const kept = window.__studioPhoto || (window.__studioPhoto = {}), edges = N < 8 ? 4 : 0, target = (k, make) => kept[k] || (kept[k] = make());
@@ -52,7 +53,7 @@
         + `\n#if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS )\nif ( directionalLightShadow.shadowRadius == ${DOME} ) { reflectedLight.directSpecular = keptShine;${coat('clearcoatSpecularDirect = keptCoat;')}}\n#endif\n` + code.slice(b + light.length);
     }
     const dome = sky > 0 && new THREE.DirectionalLight(COLORS[skyColor] || skyColor, sky);
-    if (dome) { dome.castShadow = true; dome.shadow.mapSize.set(1024, 1024); dome.shadow.bias = -0.0006; dome.shadow.normalBias = 0.04; dome.shadow.radius = DOME; world.add(dome, dome.target); }
+    if (dome) { dome.castShadow = true; dome.shadow.mapSize.set(1024, 1024); dome.shadow.bias = -0.0006; dome.shadow.normalBias = 0.04; dome.shadow.radius = DOME; world.add(dome, dome.target); stage.dome = dome; }
     if (N > 3) sunLight.shadow.radius = 1.5;
     /* numbers spread evenly over 0..1, the same in every render */
     const spread = (i, b) => { let f = 1, r = 0; for (i++; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r; };
@@ -81,10 +82,11 @@
           Object.assign(s, { left: like.left, right: like.right, top: like.top, bottom: like.bottom, near: like.near, far: like.far }); s.updateProjectionMatrix();
           dome.target.position.copy(middle); dome.position.set(flat * cos(g), flat * sin(g), h).multiplyScalar(45).add(middle);
         }
-        if (lamps.length) {
+        if (lamps.length && !LIGHT) { /* light: one sample, so all lamps shine at once */
           const mine = i % lamps.length, h = 1 - 2 * spread(i, 3), g = i * 2.399963 + 0.4, flat = Math.sqrt(1 - h * h), turns = Math.floor(N / lamps.length) + (mine < N % lamps.length ? 1 : 0);
           lamps.forEach(({ l, pos, size, power }, j) => { l.visible = j === mine; l.intensity = power * N / turns; l.position.copy(pos).add(point.set(flat * cos(g), flat * sin(g), h).multiplyScalar(N > 1 ? size * 0.8 : 0)); });
         }
+        stage.sample.forEach((f) => f(i, N, spread));
         renderer.setRenderTarget(one); renderer.clear(); renderer.render(world, camera);
         renderer.autoClear = false; renderer.setRenderTarget(sum); add.render(renderer); renderer.autoClear = true;
         camera.position.copy(home); camera.projectionMatrix.copy(lens); camera.projectionMatrixInverse.copy(lens).invert();

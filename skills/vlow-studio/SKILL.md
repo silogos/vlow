@@ -48,16 +48,21 @@ Run everything from the repo root. `<p>` is the project name.
 | `python3 studio.py viewer <p>` | only what a viewer hears and sees, without your notes (skill `vlow-first-viewer`) |
 | `python3 studio.py check <p>` | HyperFrames checks |
 | `python3 studio.py snap <p> 1,4.5` | images at those seconds |
-| `python3 studio.py preview <p>` | open Studio, and close it for the other videos here. `--keep` leaves those open, `--stop` closes this one |
+| `python3 studio.py preview <p>` | open Studio, and close it for the other videos here. `--keep` leaves those open, `--stop` closes this one, `--light` plays heavy 3D smoother |
 | `python3 studio.py voice <p>` | make the voice, then rebuild |
 | `python3 studio.py media <p>` | make missing SFX, music and visuals, then rebuild |
 | `python3 studio.py config <p>` | show or change settings (`key=value`) |
 | `python3 studio.py types` / `templates` / `tools` / `themes` / `formats` | what is available |
 | `python3 studio.py agents` | refresh the skill pointers of every agent after adding a skill or changing a `description` |
-| `python3 studio.py render <p>` | MP4, only on request |
+| `python3 studio.py render <p>` | MP4, only on request. Encoded by the GPU when there is one. `--fps 60` for fast movement; 30 without it |
 | `python3 studio.py thumbnail <p>` | draw `thumbnail.html` as `thumbnail.png`, in the video's theme and size (skill `vlow-thumbnail`) |
 | `python3 studio.py posting <p>` | write the subtitle file and check the texts in `upload/post.md` (skill `vlow-posting`); uploads nothing |
 | `python3 studio.py results @name` | read a channel that is online: its newest video, what is normal, the hits, and what to make next (skill `vlow-results`). Without a name: from `videos/results.csv`; `update` reads the known channels again |
+
+**Light preview, only when the user wants it.** A heavy 3D scene stutters in Studio, because every picture is calculated while it plays. `preview <p> --light` draws 3D at half the size, without motion blur and other effects of `photo()`; places, camera and times stay the same. Offer it when the user says Studio is slow; the normal preview has full quality.
+- While they watch the light version, rebuild with `build <p> --light`. Any other command (`build`, `check`, `snap`, `render`) puts full quality back.
+- It is for judging movement. Judge the look with `snap`, and never export with the button in Studio while it is light: `studio.py render` always has full quality.
+- Scenes without 3D do not change.
 
 `studio.py` at the repo root is a shortcut to `scripts/studio.py` in this skill. If only the skill folders were copied, run that
 `scripts/studio.py` directly. The `vlow-*` skills need each other, so copy all of them.
@@ -134,7 +139,7 @@ Available in `<script>` (times are seconds since the scene started):
 
 Outside `<script>`: `<sfx name="pop" at="at('slow')">` places a sound, and `{{visual('name')}}` places a picture or clip: `assets/visual/<name>.mp4` or `.png` from any tool, or the result of a visual tool in `video.json`. In `<script>`, `loadModel('name')` opens a 3D model, `assets/visual/<name>.glb`: skill `vlow-blender-live`. `<theme name="chalkboard">` gives this one scene other colours and fonts: skill `vlow-themes`.
 
-Drawings, styles or helpers shared by several scenes go in `scenes/parts/<name>.html` and are included with `<part name="<name>">`. Parts every video can use are in `vlow-visuals/parts/` (3D lines), `vlow-threejs/parts/` (3D in the browser) `vlow-blender-live/parts/` (3D models), `vlow-lipsync/parts/` (mouths) and `vlow-templates/parts/` (characters and things in 31 looks). A part may include other parts.
+Drawings, styles or helpers shared by several scenes go in `scenes/parts/<name>.html` and are included with `<part name="<name>">`. Parts every video can use are in `vlow-visuals/parts/` (3D lines), `vlow-threejs/parts/` (3D in the browser) `vlow-blender-live/parts/` (3D models), `vlow-realistic/parts/` (outdoor places), `vlow-lipsync/parts/` (mouths) and `vlow-templates/parts/` (characters and things in 31 looks). A part may include other parts.
 Inside them, write ids and classes with the prefix `@-` (such as `id="@-panel"`); `build` replaces it with the prefix of the scene using it.
 
 ## How a scene looks
@@ -239,5 +244,5 @@ Reading the warnings of `check`:
 - `vlow-tools` — voice, SFX, music and visuals with any tool
 - `vlow-visuals` — what to draw in a scene
 - `vlow-lipsync` — a mouth that takes the shape of every sound
-- `vlow-threejs`, `vlow-blender`, `vlow-blender-live` — 3D
+- `vlow-threejs`, `vlow-realistic`, `vlow-blender`, `vlow-blender-live` — 3D
 - `vlow-themes` — size, colours, fonts
