@@ -89,6 +89,7 @@ Use your own words, in your own language. Some examples:
 | Your own photos | "Use these photos of our bread, and put our logo at the end." |
 | Your voice | "I will record the voice myself. Tell me what to say." |
 | Another voice | "Use another voice, calm and a bit lower." |
+| An avatar that speaks | "Let my avatar tell it, with lips that match every word." |
 | 3D | "Show the engine in 3D and open it up." |
 | A change | "At second 12 the text is too small, and the ending is too fast." |
 | The next episode | "Make another one with the same characters." |
