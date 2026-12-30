@@ -125,7 +125,7 @@ Available in `<script>` (times are seconds since the scene started):
 
 - `at('word')`, `end('word')`: when the word starts and stops being spoken. `at('word', 2)` for its second appearance in that scene.
   Case and punctuation are ignored. A word that is not in the script makes `build` fail and name the file.
-- `loud(t)`, `SENTENCES`: how loud the voice is at second `t` (0 to 1), and `[[start, stop], ...]` of every sentence, for mouths and anything else that moves with the voice.
+- `loud(t)`, `SENTENCES`: how loud the voice is at second `t` (0 to 1), and `[[start, stop], ...]` of every sentence, for mouths and anything else that moves with the voice. Lips that form every sound: skill `vlow-lipsync`.
 - `DUR`: length of the scene.
 - `enter(sel, t)`, `pop(sel, t)`, `pulse(sel, t, size)`, `hide(sel, t)`
 - `count(sel, from, to, t0, t1, format)`: a running number.
@@ -134,7 +134,7 @@ Available in `<script>` (times are seconds since the scene started):
 
 Outside `<script>`: `<sfx name="pop" at="at('slow')">` places a sound, and `{{visual('name')}}` places a picture or clip: `assets/visual/<name>.mp4` or `.png` from any tool, or the result of a visual tool in `video.json`. In `<script>`, `loadModel('name')` opens a 3D model, `assets/visual/<name>.glb`: skill `vlow-blender-live`. `<theme name="chalkboard">` gives this one scene other colours and fonts: skill `vlow-themes`.
 
-Drawings, styles or helpers shared by several scenes go in `scenes/parts/<name>.html` and are included with `<part name="<name>">`. Parts every video can use are in `vlow-visuals/parts/` (3D lines), `vlow-threejs/parts/` (3D in the browser) `vlow-blender-live/parts/` (3D models) and `vlow-templates/parts/` (characters and things in 30 looks). A part may include other parts.
+Drawings, styles or helpers shared by several scenes go in `scenes/parts/<name>.html` and are included with `<part name="<name>">`. Parts every video can use are in `vlow-visuals/parts/` (3D lines), `vlow-threejs/parts/` (3D in the browser) `vlow-blender-live/parts/` (3D models), `vlow-lipsync/parts/` (mouths) and `vlow-templates/parts/` (characters and things in 30 looks). A part may include other parts.
 Inside them, write ids and classes with the prefix `@-` (such as `id="@-panel"`); `build` replaces it with the prefix of the scene using it.
 
 ## How a scene looks
@@ -238,5 +238,6 @@ Reading the warnings of `check`:
 - `vlow-config` — every setting, in one command
 - `vlow-tools` — voice, SFX, music and visuals with any tool
 - `vlow-visuals` — what to draw in a scene
+- `vlow-lipsync` — a mouth that takes the shape of every sound
 - `vlow-threejs`, `vlow-blender`, `vlow-blender-live` — 3D
 - `vlow-themes` — size, colours, fonts

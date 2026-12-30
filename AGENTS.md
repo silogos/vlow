@@ -32,6 +32,7 @@ Something missing? Say what it is for and ask before installing it. Optional, to
 | `vlow-series` | the same characters, place, voices and look in every episode |
 | `vlow-first-viewer` | is the script clear? A reader who knows nothing tells you, before voice and animation |
 | `vlow-visuals` | what a scene shows. It leads to the skills for a single visual tool |
+| `vlow-lipsync` | a mouth that takes the shape of every sound, for any avatar and any voice |
 | `vlow-tools` | voice, sounds, music and visuals with any tool |
 | `vlow-themes` | the look: size, colours, fonts |
 | `vlow-config` | seeing and changing every setting |

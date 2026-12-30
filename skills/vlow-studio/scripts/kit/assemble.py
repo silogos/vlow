@@ -297,14 +297,17 @@ def models(names, items, where, notes, project):
     return f"const MODELS = {js(files)};\n" if files else ""
 
 
-def speech(s, loud):
-    """What a scene with talking characters needs, only for scenes that use it: SENTENCES = [[start, stop], ...] and loud(t), how loud the voice is, 0..1."""
+def speech(s, loud, cfg):
+    """What a scene with talking characters needs, only for scenes that use it: SENTENCES = [[start, stop], ...] and loud(t), how loud the voice is, 0..1.
+    For lip sync also LANGUAGE and SAY, the spellings from voice.pronounce."""
     if not re.search(r"\b(loud|SENTENCES)\b", s["script"]):
         return ""
     lines = [[x["blocks"][0][0]["t0"], x["blocks"][-1][-1]["t1"]] for x in s["sentences"]]
     first = round(s["start"] * timing.FPS)
     levels = [round(x, 2) for x in loud[first:first + round(s["dur"] * timing.FPS) + 2]]
-    return (f"const SENTENCES = {js(lines)}, LOUD = {js(levels)};\n"
+    spelled = {k: v for k, v in ((cfg["voice"] or {}).get("pronounce") or {}).items() if key(k) in {key(w["w"]) for w in s["words"]}}
+    tongue = f"const LANGUAGE = {js(cfg['language'])}, SAY = {js(spelled)};\n" if re.search(r"\b(LANGUAGE|SAY)\b", s["script"]) else ""
+    return (f"{tongue}const SENTENCES = {js(lines)}, LOUD = {js(levels)};\n"
             f"const loud = (t) => {{ const x = Math.max(0, t * {timing.FPS}), i = Math.floor(x), a = LOUD[i] || 0; return a + ((LOUD[i + 1] || 0) - a) * (x - i); }};\n")
 
 
@@ -385,7 +388,7 @@ def build(project, force_script=False):
         blocks = [b for x in s["sentences"] for b in x["blocks"]]
         own = {"THEME": themes.css(s["theme"]), "COLORS": themes.js(s["theme"])} if s["theme"] else {}
         pages[sid] = fill(tpl["scene"], {
-            **look, **own, **formats.slots("subtitle", box), "FULL": full, "ID": sid, "CSS": s["css"], "BODY": body, "SCRIPT": models(s["models"], items, where, notes, project) + speech(s, r["loud"]) + s["script"], "SUBTITLES": subtitles(sid, blocks, box), "DUR": s["dur"], "FIRST": js(s is scenes[0]),
+            **look, **own, **formats.slots("subtitle", box), "FULL": full, "ID": sid, "CSS": s["css"], "BODY": body, "SCRIPT": models(s["models"], items, where, notes, project) + speech(s, r["loud"], cfg) + s["script"], "SUBTITLES": subtitles(sid, blocks, box), "DUR": s["dur"], "FIRST": js(s is scenes[0]),
             "WORDS": js([[key(w["w"]), w["t0"], w["t1"]] for w in s["words"]]),
             "BLOCKS": js([[b[0]["t0"], b[-1]["t1"]] for b in blocks])})
         if s["theme"]:

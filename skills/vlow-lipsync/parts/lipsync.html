@@ -1,0 +1,120 @@
+<!-- Lip sync. The mouth takes the shape of every sound: it closes on m, b and p, the teeth touch the lip on f and v, the lips go round on o and u.
+     It works from the words and their times, which the studio has for every voice, and from how loud the voice is. No recording is analysed and nothing is installed.
+     lips('#hook-me')              pictures: every <img data-mouth="A"> inside #hook-me, for the shapes A E I O U M F L S rest, or fewer. Optional: idle, the face in a long pause
+     drawnLips('#hook-mouth')      no pictures: a mouth drawn in <svg id="hook-mouth">
+     const mouth = lipsync()       only the numbers: mouth(t) for a drawing, a 3D face or anything else -->
+<script>
+  const lipsync = (() => {
+    /* ---------- the ten shapes as numbers, 0 to 1: how far open, how wide, how round, how much of the teeth and of the tongue shows ---------- */
+    const SHAPE = {
+      A: [1, 0.55, 0, 0.5, 0.35], E: [0.58, 0.72, 0, 0.6, 0.35], I: [0.3, 1, 0, 0.8, 0.2], O: [0.72, 0.3, 0.8, 0.2, 0.2], U: [0.32, 0.05, 1, 0.1, 0],
+      M: [0, 0.5, 0, 0, 0], F: [0.14, 0.5, 0, 1, 0], L: [0.46, 0.6, 0, 0.6, 1], S: [0.16, 0.72, 0, 1, 0], rest: [0, 0.6, 0, 0, 0],
+    };
+    const EASY = { A: 'E', O: 'U', I: 'S', E: 'S', L: 'S' };  /* the same sound said softly */
+    /* ---------- spelling -> sounds. Capitals are shapes. Small a e i o u: the short end of a double vowel, or a hint of it. "-": made in the throat (k, g, h), so the lips are already at the next vowel ---------- */
+    const WEIGHT = { A: 2, E: 1.8, I: 1.8, O: 2, U: 1.8, M: 0.9, F: 0.9, L: 0.8, S: 0.7, '-': 0.5, a: 0.9, e: 0.9, i: 0.9, o: 0.9, u: 0.7 };
+    const table = (text) => Object.fromEntries(text.trim().split(/\s*\|\s*/).map((x) => x.split(/\s+/)));
+    const follow = (word, rules) => { let out = '', i = 0; while (i < word.length) { let n = 1; for (const [r, s] of rules) { r.lastIndex = i; const m = r.exec(word); if (m) { out += s; n = Math.max(1, m[0].length); break; } } i += n; } return out; };
+    const rules = (text) => text.trim().split(/\s{3,}/).map((x) => { const [r, s = ''] = x.split(' '); return [new RegExp(r, 'y'), s]; });
+
+    /* English is not written as it is spoken: a list of common words that break the rules, then the rules, first match first, with three spaces between them */
+    const ENGLISH = table(`the LE | a E | i Ai | ai EiAi | an AS | and ASS | one UAS | once UASS | two SU | who -U | whose -US | whom -UM | you iU | your iO | yours iOS | youre iO | they LEi | theyre LE | their LE | theirs LES | there LE | theres LES | where UE | wheres UES
+      | are A | arent ASS | were UE | was UOS | wasnt UOSS | what UOS | whats UOSS | said SES | says SES | have -AF | havent -AFSS | having -AFI- | give -IF | gives -IFS | live LIF | lives LIFS | living LIFI- | love LAF | loves LAFS | above EMAF | come -AM | comes -AMS | coming -AMI- | become MI-AM | some SAM | something SAMLI- | sometimes SAMSAiMS | someone SAMUAS
+      | none SAS | done SAS | gone -OS | does SAS | doesnt SASSS | do SU | dont SOuS | wont UOuS | to SU | today SESEi | tomorrow SEMOuOu | together SE-ELE | into ISSU | onto OSSU | of OF | off OF | people MIML | know SOu | knows SOuS | known SOuS | though LOu | although OLLOu | through LuU | throughout LuUAuS | thought LOS | enough ISAF | laugh LAF | cough -OF | rough uAF | tough SAF
+      | be MI | he -I | she SI | me MI | we UI | been MIS | being MII- | eye Ai | eyes AiS | buy MAi | guy -Ai | guys -AiS | any ESI | anything ESILI- | anyone ESIUAS | many MESI | woman UUMES | women UIMES | could -US | should SUS | would UUS | couldnt -USSS | wouldnt UUSSS | friend FuESS | friends FuESSS | again E-ES | against E-ESSS | only OuSLI | very FEuI | every EFuI | everything EFuILI- | everyone EFuIUAS
+      | both MOuL | most MOuSS | almost OLMOuSS | post MOuSS | ghost -OuSS | host -OuSS | hosts -OuSSS | heart -AS | great -uEiS | break MuEi- | steak SSEi- | use iUS | used iUSS | uses iUSES | user iUSE | sure SU | sugar SU-E | ocean OuSES | iron AiES | island AiLES | listen LISES | often OFES | answer ASSE | sword SOS | tongue SA- | ready uESI | already OLuESI | head -ES | bread MuES | dead SES | death SEL | health -ELL | heavy -EFI | instead ISSSES | weather UELE | wear UE | bear ME | spread SMuES | breath MuEL | sweat SUES
+      | hour AuE | hours AuES | our AuE | ours AuES | four FO | pour MO | group -uUM | soup SUM | touch SAS | young iA- | country -ASSuI | double SAML | trouble SuAML | blood MLAS | flood FLAS | door SO | doors SOS | floor FLO | poor MO | put MUS | push MUS | pull MUL | full FUL | bush MUS | book MU- | study SASI | now SAu | how -Au | hows -AuS | cow -Au | allow ELAu | wow UAu | down SAuS | town SAuS | brown MuAuS | crowd -uAuS | power MAuE | flower FLAuE | shower SAuE | tower SAuE | video FISIOu | videos FISIOuS | idea AiSIE | ideas AiSIES | ideal AiSIL | area EuIE | real uIL | really uILI | create -uIEiS | created -uIEiSES | creative -uIEiSIF | quiet -UAiES | science SAiESS | diet SAiES | going -OuI- | doing SUI- | seeing SII-
+      | because MI-OS | before MIFO | behind MI-AiSS | begin MI-IS | between MISUIS | here -I | heres -IS | hear -I | year iI | years iIS | ear I | near SI | clear -LI | story SSOuI | stories SSOuIS | word UES | words UESS | work UE- | works UE-S | worth UEL | worse UES | worst UESS | time SAiM | child SAiLS | children SILSuES | wild UAiLS | mind MAiSS | kind -AiSS | find FAiSS | climb -LAiM | sign SAiS | design SISAiS | high -Ai | open OuMES | over OuFE | even IFES | evening IFSI- | other ALE | others ALES | another ESALE | mother MALE | brother MuALE | father FALE | money MASI | month MASL | months MASLS | front FuASS | son SAS | won UAS | london LASES | monkey MA-I | nothing SALI- | oven AFES | cover -AFE | discover SIS-AFE | color -ALE | colors -ALES | colour -ALE | company -AMMESI
+      | water UOSE | want UOSS | wants UOSSS | watch UOS | wash UOS | war UO | warm UOM | wanted UOSSES | no SOu | so SOu | go -Ou | goes -OuS | ago E-Ou | also OLSOu | hello -ELOu | photo FOuSOu | zero SIuOu | or O | for FO | more MO | ok Ou-Ei | okay Ou-Ei | eight EiS | either ILE | neither SILE | height -AiS | seven SEFES | eleven ILEFES | twelve SUELF | heaven -EFES | never SEFE | ever EFE | river uIFE | present MuESESS | second SE-ESS | seconds SE-ESSS | minute MISIS | minutes MISISS | image IMIS | images IMISIS | machine MESIS | magic MASI- | animal ASIMEL | family FAMLI | camera -AMuE | different SIFuESS | important IMMOSESS | business MISSIS | busy MISI | build MILS | built MILSS | building MILSI- | please MLIS | minus MAiSES | music MiUSI- | usually iUSUELI | usual iUSUEL | human -iUMES | beautiful MiUSIFUL | view FiU | views FiUS | few FiU | new SU | news SUS
+      | jakarta SE-ASE | casablanca -ASEMLA-E | vlow FLOu | agent EiSESS | agents EiSESSS | code -OuS | app AM | apps AMS | tunnel SASEL | horror -OuE | template SEMMLES | templates SEMMLESS | danger SEiSSE | dangerous SEiSSEuES | mine MAiS | quiz -UIS | move MUF | moves MUFS | moved MUFS | moving MUFI- | movie MUFI | remove uIMUF | removed uIMUFS | prove MuUF | lose LUS | shoe SU | whole -OuL | data SEiSA | woke UOu- | girl -EL | world UELS | third LES | thirty LESI | thirteen LESIS | hundred -ASSuES | thousand LAuSESS | million MILIES | billion MILIES | percent MESESS | point MOiSS`);
+    const ENGLISH_RULES = rules(`
+      [tsc]ion SES   tial|cial SEL   ture(?=s?$) SE   sure(?=[sd]?$) SE   ous(?=(ly)?$) ES   (?<=[aeiouy].*[td])ed$ ES   (?<=[aeiouy].*)ed$ S
+      (?<=[aeiouy].*([sxzcg]|ch|sh))es$ ES   (?<=[aeiouy].*)es$ S   (?<=[aeiouy].*)e$   (?<=[aeiouy].*)e(?=ly$|ment)   (?<=[^aeiouylr])le(?=[sd]?$) L
+      (?<=[aeiouy].*)age(?=[sd]?$) IS   gu(?=a) -U   a(?=wa) E   a(?=ste[ds]?$|nge|ngi|tion|ting$|ted$|tor|tive) Ei   i(?=[bdfgpt]les?$) Ai   a(?=rr) E
+      a(?=re[sd]?$) E   a(?=[bcdfgklmnpstvz]e(s|d|r|rs|ly|ment)?$) Ei   a(?=[bcdgkmpstvz](ing|y|or|en|le|les)$) Ei   a(?=[bdkptv](er|ers)$) Ei   i(?=ve$) I
+      [iy](?=[bcdfgklmnprstvz]e(s|d|r|rs|ly|ment)?$) Ai   i(?=(nd|ld)(s|er|ing)?$) Ai   i(?=[bdgklmnptvz](ing|al|o|us)$) Ai
+      o(?=[bcdfgklmnpstvz]e(s|d|r|rs|ly)?$) Ou   o(?=[bcdgkmnptvz](ing|en|al|us|a|y)$) Ou   o(?=ld|ll$|lt) Ou   u(?=[bcdfgklmnprstvz]e(s|d|r|rs|ly)?$) U
+      e(?=[bcdfgklmnprstvz]e(s|d|r|rs|ly)?$) I   e?igh Ai   [ao]ught OS   ough Ou   augh AF   gh   ear(?=[ltn]) E   e[ae]r I   air E   our O   oa?r|oor O
+      ar(?=r|[aeiouy]) Eu   ar A   (?<=w)or E   [eiuy]r(?=[aeiouy]) Eu   [eiuy]r E   (?<=[aeiouy].*)ies$ IS   ies$ AiS   (?<=[aeiouy].*)ied$ IS   ied$ AiS
+      ie(?=nt) AiE   ee|ea|ie|ei I   ey$ I   ey|ai|ay Ei   oi|oy Oi   oo U   oa|oe$ Ou   ou Au   ow(?=[sn]?$) Ou   ow Au   au|aw O   eau iU   ew|ue$|ui|eu U
+      al(?=k) O   all(?!y) OL   al(?=[tsw]) OL   (?<=wh?|qu)a(?=[^eiygkx]) O   o$ Ou   (?<=f|(re|ap|sup)pl)y$ Ai   (?<=[aeiouy].*)y$ I   y$ Ai   e$ I
+      u(?=[bcdfgklmnprstvz][aeiou]) U   a A   e E   i I   o O   u A   ^y|y(?=[aeou]) i   y I   ph|f+|v+ F   wh|wr|w U   ^kn|^gn|gn$ S   mb$|m+|b+|p+ M
+      tch|ch|sh|sch S   ng(?=e[sd]?$) S   th L   qu -U   ck|ng|k+|q|h|c(?=[^eiyh]|$)|cc -   g(?=e|y$|i[acno]) S   g+ -   x -S   l(?=[kmf]$)   l+ L
+      r+(?=[aeiouy]) u   r   s+|t+|d+|n+|z+|c|j S`);
+    /* written as it is spoken: Indonesian and Malay, and close enough for Spanish, Italian, Portuguese, Swahili, Turkish, German and other languages with Latin letters */
+    const AS_WRITTEN = rules(`
+      ai$ Ai   au$ Au   oi$ Oi   ng|kh|gh -   ny|sy|sh|sch S   a A   e E   i I   o O   u U   m+|b+|p+ M   f+|v+|ph F   l+ L   w u   y i   k|g|q|h -
+      [tdnsczjrx]+ S`);
+    const INDONESIAN = table('ai Ai | yang iA- | dan SAS | di SI | ke -E | video FISIO | klik -LI- | like LAi- | share SE | update AMSEiS | online OSLAiS | file FAiL | code -OS | app AM | website UEMSAiS');
+    const EN1 = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), EN10 = 'twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
+    const english = (n) => (n < 20 ? EN1[n] : n < 100 ? EN10[Math.floor(n / 10) - 2] + (n % 10 ? ' ' + EN1[n % 10] : '') : n < 1000 ? EN1[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' ' + english(n % 100) : '') : n < 1e6 ? english(Math.floor(n / 1000)) + ' thousand' + (n % 1000 ? ' ' + english(n % 1000) : '') : english(Math.floor(n / 1e6)) + ' million' + (n % 1e6 ? ' ' + english(n % 1e6) : ''));
+    const ID1 = 'nol satu dua tiga empat lima enam tujuh delapan sembilan sepuluh sebelas'.split(' ');
+    const indonesian = (n) => { const rest = (m) => (n % m ? ' ' + indonesian(n % m) : ''); return n < 12 ? ID1[n] : n < 20 ? ID1[n - 10] + ' belas' : n < 100 ? ID1[Math.floor(n / 10)] + ' puluh' + rest(10) : n < 200 ? 'seratus' + rest(100) : n < 1000 ? ID1[Math.floor(n / 100)] + ' ratus' + rest(100) : n < 2000 ? 'seribu' + rest(1000) : n < 1e6 ? indonesian(Math.floor(n / 1000)) + ' ribu' + rest(1000) : indonesian(Math.floor(n / 1e6)) + ' juta' + rest(1e6); };
+    const plain = (w) => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f']/g, '').replace(/ß/g, 'ss').replace(/ı/g, 'i');
+    /* one written word -> its sounds, such as "makes" -> "MEi-S". Empty when the letters are not Latin */
+    const sounds = (word, language = 'en') => {
+      const en = language.startsWith('en'), id = /^(id|ms)/.test(language), number = en ? english : indonesian;
+      return plain(word).replace(/\d+/g, (n) => ' ' + (en || id ? (+n < 1e9 ? number(+n) : '') : '') + ' ').split(/[^a-z]+/).filter(Boolean).map((w) => {
+        if (!en) return (id && INDONESIAN[w]) || follow(id ? w : w.replace(/c(?=[aoulrt]|$)/g, 'k').replace(/w/g, language.startsWith('de') ? 'v' : 'w'), AS_WRITTEN);
+        if (ENGLISH[w]) return ENGLISH[w]; const s = w.match(/^(.+?)(s|ed|d|ing|ly)$/); if (s && ENGLISH[s[1]] && s[1].length > 2) return ENGLISH[s[1]] + { s: 'S', ed: 'S', d: 'S', ing: 'I-', ly: 'LI' }[s[2]];
+        return follow(w, ENGLISH_RULES);
+      }).join('');
+    };
+
+    /* ---------- sounds -> time. Every word has its own time; inside it, vowels take longer than consonants ---------- */
+    const FPS = 60, clamp = (x) => Math.max(0, Math.min(1, x));
+    const make = ({ words, volume, length, language = 'en', say = {}, sentences, spans = [], lead = 0.03, soft = 0.085 } = {}) => {
+      const N = Math.ceil(length * FPS) + 2, own = sentences && sentences.map((n) => { if (!spans[n - 1]) throw new Error(`lip sync: sentence ${n} does not exist, this scene has ${spans.length}. One line of the script is one sentence`); return spans[n - 1]; }), mine = (t) => !own || own.some(([a, b]) => t >= a - 0.05 && t <= b + 0.05), level = (t) => (mine(t) ? volume(t) : 0);
+      const spelled = Object.fromEntries(Object.entries(say).map(([k, v]) => [k.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), v])), list = [];
+      words.forEach(([w, t0, t1], i) => {
+        if (!mine((t0 + t1) / 2)) return;
+        /* only the part of the word that is heard: out from its loudest moment, without the silence at its ends or the first bit of the next word */
+        const lo = Math.max(t0 - 0.03, Math.min(t0, i ? words[i - 1][2] : 0), 0), hi = Math.min(t1 + 0.06, Math.max(t1, i + 1 < words.length ? words[i + 1][1] : length)), n = Math.max(2, Math.round((hi - lo) * FPS)), at = (k) => lo + (k / n) * (hi - lo), heard = [];
+        for (let k = 0; k <= n; k++) if (level(at(k)) > 0.1) { const last = heard[heard.length - 1]; if (last && k - last[1] <= 1) last[1] = k; else heard.push([k, k]); }
+        const loudest = heard.reduce((best, h) => { let top = 0; for (let k = h[0]; k <= h[1]; k++) top += level(at(k)); return top > best[1] ? [h, top] : best; }, [[0, n], -1])[0], keep = heard.filter((h) => h[1] - h[0] >= 4 && Math.max(h[0] - loudest[1], loudest[0] - h[1]) < 0.25 * FPS).concat([loudest]);
+        const a = at(Math.min(...keep.map((h) => h[0]))) - 0.01, b = Math.max(a + 0.06, at(Math.max(...keep.map((h) => h[1]))) + 0.01);
+        const s = [...sounds(spelled[w] || w, language)]; if (!s.length) return list.push({ a, b, shape: '?' }); const sum = s.reduce((n, c) => n + WEIGHT[c], 0); let x = a;
+        s.forEach((c, i) => { const vowel = s.slice(i + 1).find((q) => 'AEIOU'.includes(q.toUpperCase())) || [...s.slice(0, i)].reverse().find((q) => 'AEIOU'.includes(q.toUpperCase())) || 'S', d = (b - a) * WEIGHT[c] / sum; list.push({ a: x, b: x + d, shape: c === '-' ? vowel.toUpperCase() : c.toUpperCase() }); x += d; });
+      });
+      /* lips need a moment to close: m, b, p, f and v get at least that long, and move to the quiet instant that a closed mouth makes in the voice */
+      list.forEach((s, i) => {
+        const least = { M: 0.075, F: 0.06 }[s.shape]; if (!least) return; const p = list[i - 1], n = list[i + 1], mid = (s.a + s.b) / 2; let best = mid, low = level(mid) - 0.04;
+        if (p && n && p.b > s.a - 0.01 && n.a < s.b + 0.01) for (let q = -3; q <= 3; q++) { const v = level(mid + q / FPS) + 0.012 * Math.abs(q); if (v < low) { low = v; best = mid + q / FPS; } }
+        const half = Math.max(least, s.b - s.a) / 2; s.a = best - half; s.b = best + half; if (p && p.b > s.a) p.b = Math.max(p.a, s.a); if (n && n.a < s.b) n.a = Math.min(n.b, s.b); if (p && p.b < s.a && s.a - p.b < 0.06) p.b = s.a; if (n && n.a > s.b && n.a - s.b < 0.06) n.a = s.b;
+      });
+      /* one picture every 1/60 s: the strongest shape, the next one, and how much of that one is mixed in */
+      const track = []; let held = 0, from = 0;
+      for (let f = 0; f < N; f++) {
+        const t = f / FPS + lead, sum = {}; held = Math.max(level(t) ** 0.62, held * 0.62); while (from < list.length && list[from].b < t - 0.4) from++;
+        for (let i = from; i < list.length && list[i].a < t + soft; i++) { const s = list[i], k = Math.min(clamp((t - s.a + soft / 2) / soft), clamp((s.b + soft / 2 - t) / soft)); if (k > 0) { const c = s.shape === '?' ? (held > 0.75 ? 'A' : held > 0.4 ? 'E' : 'S') : s.shape; sum[c] = (sum[c] || 0) + k; } }
+        const all = Object.values(sum).reduce((n, k) => n + k, 0), quiet = held < 0.07; if ((quiet && !(sum.F > 0.5)) || all < 0.05) { Object.keys(sum).forEach((k) => delete sum[k]); sum.rest = 1; } else if (all < 1) sum.rest = 1 - all;
+        const ease = (s) => (held >= 0.3 || !EASY[s] ? s : held >= 0.15 ? EASY[s] : 'S'), [[a, ka], [b, kb] = [a, 0]] = Object.entries(sum).sort((p, q) => q[1] - p[1]), mix = kb < 0.12 * ka ? 0 : kb / (ka + kb), A = ease(a), B = mix ? ease(b) : A;
+        track.push({ a: A, b: B, mix: A === B ? 0 : Math.round(mix * 1000) / 1000, loud: held });
+      }
+      const talks = own || spans, still = [...talks, [length, length]].map(([a], i) => [i ? talks[i - 1][1] + 0.12 : 0, a - 0.08]).filter(([a, b], i) => b - a > (i ? 0.4 : 0)), idle = (t) => still.some(([a, b]) => t >= a && t < b);
+      return (t) => { const m = track[Math.max(0, Math.min(N - 1, Math.round(t * FPS)))], p = SHAPE[m.a], q = SHAPE[m.b], [open, wide, round, teeth, tongue] = p.map((x, i) => x + (q[i] - x) * m.mix); return { ...m, open, wide, round, teeth, tongue, idle: idle(t) }; };
+    };
+    const here = (o = {}) => make({ words: WORDS, volume: loud, length: DUR, language: LANGUAGE, spans: SENTENCES, ...o, say: { ...SAY, ...o.say } });
+    return Object.assign(here, { make, sounds, SHAPE });
+  })();
+  /* runs fn(t) for every frame of the scene */
+  const everyFrame = (fn) => { const clock = { t: 0 }; tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: 'none', onUpdate: () => fn(clock.t) }, 0); fn(0); };
+  /* pictures of one mouth: <img data-mouth="A" ...> and so on inside sel. A missing shape is replaced by the closest one that is there. -> the numbers, for a head that moves along */
+  const lips = (sel, { blend = true, ...options } = {}) => {
+    const mouth = lipsync(options), box = $(sel), have = {}; box.querySelectorAll('[data-mouth]').forEach((el) => { have[el.dataset.mouth] = el; });
+    const CLOSE = { A: 'A open E O', E: 'E half A open I', I: 'I S half E', O: 'O open U A', U: 'U half O', M: 'M shut rest', F: 'F S shut half M', L: 'L half E S', S: 'S I half shut', rest: 'rest M shut idle' }, any = Object.keys(have)[0];
+    if (!any) throw new Error(`lips('${sel}'): there is no picture with data-mouth inside it`); const pick = Object.fromEntries(Object.entries(CLOSE).map(([k, v]) => [k, have[v.split(' ').find((n) => have[n]) || any]]));
+    everyFrame((t) => { const m = mouth(t), a = m.idle && have.idle ? have.idle : pick[m.a], b = blend && !(m.idle && have.idle) ? pick[m.b] : a; const over = 2 * m.mix * m.mix; /* two pictures at once look like a ghost, so only for a moment */ Object.values(have).forEach((el) => { const top = el === b && b !== a && over > 0.04; el.style.visibility = el === a || top ? 'inherit' : 'hidden'; el.style.opacity = top ? over : 1; el.style.zIndex = top ? 2 : 1; }); });
+    return mouth;
+  };
+  /* a mouth without pictures, drawn in an empty <svg id="..." viewBox="0 0 200 140">: over a face, on a thing, in any style */
+  const drawnLips = (sel, { lip = '#B4524A', inside = '#4A1518', teeth = '#FFFFFF', tongue = '#D9736B', line = 9, ...options } = {}) => {
+    const mouth = lipsync(options), box = $(sel), id = sel.replace(/\W/g, '') + '-in';
+    everyFrame((t) => {
+      const m = mouth(t), w = 40 + 30 * m.wide - 18 * m.round, h = 46 * m.open, up = 66 - 0.35 * h, low = 66 + h, d = `M${100 - w},66 C${100 - w * 0.55},${up - h * 0.25} ${100 + w * 0.55},${up - h * 0.25} ${100 + w},66 C${100 + w * 0.6},${low + h * 0.3 + 6 * (1 - m.open)} ${100 - w * 0.6},${low + h * 0.3 + 6 * (1 - m.open)} ${100 - w},66Z`;
+      box.innerHTML = h < 1.5 ? `<path d="M${100 - w},64 Q100,${74 + 6 * m.wide} ${100 + w},64" fill="none" stroke="${lip}" stroke-width="${line}" stroke-linecap="round"/>`
+        : `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${inside}"/><g clip-path="url(#${id})"><ellipse cx="100" cy="${low + 16 - 26 * m.tongue}" rx="${w * 0.62}" ry="20" fill="${tongue}"/><rect x="${100 - w * 0.8}" y="${up - 20}" width="${w * 1.6}" height="${20 + 13 * m.teeth}" rx="6" fill="${teeth}" opacity="${m.teeth > 0.05 ? 1 : 0}"/></g><path d="${d}" fill="none" stroke="${lip}" stroke-width="${line}" stroke-linejoin="round"/>`;
+    });
+    return mouth;
+  };
+</script>
