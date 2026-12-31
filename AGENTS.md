@@ -6,6 +6,7 @@ The user chooses the video type, the theme (video size included) and the tools, 
 This file holds only what is true for every video, every agent and every tool. Everything else is in the skills, `skills/<name>/SKILL.md`.
 Before working on a video, read `skills/vlow-studio/SKILL.md`, then the skill of the video's type, then others as needed.
 If your agent does not support skills, open those files directly.
+A skill's main page is short. It names further files in its folder: open one when its moment comes, not all at the start.
 
 Reply in the language the user writes in. The script can be in any language.
 
@@ -17,6 +18,7 @@ Check this once, before the first video:
 - Python 3.10 or newer. The studio itself needs no packages.
 - Node.js 22 or newer, for [HyperFrames](https://hyperframes.heygen.com), and FFmpeg, for voice and rendering. Writing and building work without them; looking at a video does not.
 - `python3 studio.py tools` tells whether Node.js and FFmpeg are there, and which voices, sounds and picture tools are ready. It also looks outside PATH, in the usual folders.
+- A voice worth publishing. `edge` is natural and free: when `tools` says it is not ready, offer its small install now, together with the choices for the video. `say` on macOS is only for tests.
 - Internet, because HyperFrames is downloaded by itself the first time, and GSAP is loaded from the network. Mention it, no need to ask.
 
 Something missing? Say what it is for and ask before installing it. Optional, to see that everything works: `python3 studio.py media one-text-file`, then `snap one-text-file 5`.
@@ -103,7 +105,7 @@ Files that are no longer needed at all go to the system trash, not to `tmp/`.
     Take the URL from the output of `preview`, never guess it. Stop a preview (`--stop`) only if you started it.
     `preview` closes the Studio of the other videos in this studio; add `--keep` when the user wants to compare videos side by side.
 
-Fixed are only these rules, the technical rules for scenes in the `vlow-studio` skill, and what `build` refuses.
+Fixed are only these rules, the technical rules for scenes in `skills/vlow-studio/SCENES.md`, and what `build` refuses.
 What the skills say about ideas, openings, style and motion is **advice**: what the user wants comes first, and a good reason is enough to do it differently.
 
 ## Workflow

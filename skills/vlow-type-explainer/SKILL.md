@@ -6,7 +6,7 @@ description: "The explainer video type: explains one concept, mechanism or tutor
 # Video Type: explainer
 
 One fixed card holds the picture, the avatar talks at the bottom right, and subtitles appear word by word to its left.
-The workflow and how to write scenes are in the `vlow-studio` skill. Read [STYLE.md](STYLE.md) before animating. Example: `examples/one-text-file/`.
+The workflow is in the `vlow-studio` skill, how to write scenes in its `SCENES.md`. Read [STYLE.md](STYLE.md) before animating. Example: `examples/one-text-file/`.
 
 ## Quick Start
 

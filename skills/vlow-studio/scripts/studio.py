@@ -389,6 +389,9 @@ def list_tools(as_json):
             state = "ready" if r["ready"] else "not ready: " + ", ".join(r["missing"])
             tags = ["paid"] * r["paid"] + [f"online ({r['online']})"] * bool(r["online"])
             print(f"  {r['name']:<12} {state}{' | ' + ', '.join(tags) if tags else ''}\n{'':15}{r['about']}")
+        better = next((r for r in rows if kind == "voice" and r["name"] == "edge" and not r["ready"]), None)
+        if better:
+            print(f"  For a video to publish, suggest edge: natural and free. Ask the user, then: {better['setup']}")
 
 
 def install_agents():
@@ -426,6 +429,8 @@ def make_voice(p, yes):
         sys.exit("The voice is turned off in video.json (\"voice\": false).")
     made, cached, total, again = voice.make(p, script.parse(p / "script.txt"), cfg, full["language"], yes)
     print(f"  {made} sentences made, {cached} from cache, {total:.1f} seconds")
+    if cfg.get("tool") == "say":
+        print("  Note: say is a test voice, plain and not licensed for published videos. Suggest edge to the user, natural and free: python3 studio.py config " + p.name + " voice=edge")
     if again:
         print("  Listen to these again, and make them again if you hear it too:\n" + "\n".join(f"    {x}" for x in again))
     build(p)
@@ -455,7 +460,7 @@ def show_viewer(p):
         print("\n---\nNot for the reader:\n" + "\n".join(f"- {n}" for n in notes))
 
 
-def hyperframes(p, *args, force_script=False, light=False):
+def hyperframes(p, *args, force_script=False, light=False, log=None):
     wrong = programs.node()
     if wrong:
         sys.exit(wrong)
@@ -465,7 +470,34 @@ def hyperframes(p, *args, force_script=False, light=False):
         if late:
             print(f"  Note: second {', '.join(late)} is past the end of the video ({total:.1f} seconds), so that image is not part of it.")
     sys.stdout.flush()  # otherwise the build summary lands after the output of HyperFrames when piped
-    return subprocess.run([shutil.which("npx"), "--yes", HYPERFRAMES, *args], cwd=p).returncode
+    command = [shutil.which("npx"), "--yes", HYPERFRAMES, *args]
+    return subprocess.run(command, cwd=p).returncode if log is None else brief(command, p, log)
+
+
+def brief(command, p, log):
+    """Run a command that prints a lot. The whole output goes to the file `log`; shown are each quarter done, warnings once, and the result."""
+    log.parent.mkdir(parents=True, exist_ok=True)
+    print(f"  Working. The full log: {paths.short(log)}", flush=True)
+    seen, last, quarter, result = set(), [], 0, False
+    with log.open("w", encoding="utf-8") as out, subprocess.Popen(command, cwd=p, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace") as run:
+        for line in run.stdout:  # a progress bar ends its lines with \r, which counts as a new line here
+            out.write(line)
+            out.flush()
+            text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", line).strip()
+            if not text:
+                continue
+            last = [*last, text][-30:]
+            done = re.search(r"(?<![\d.])(\d{1,3})(?:\.\d+)?%", text)
+            result = result or text.startswith("◇")  # HyperFrames marks the finished file with it
+            if result or (re.search(r"warn|error|fail|missing|⚠|✗", text, re.I) and text not in seen):
+                seen.add(text)
+                print(f"  {text}", flush=True)
+            elif done and quarter < int(done[1]) // 25 <= 4:
+                quarter = int(done[1]) // 25
+                print(f"  {quarter * 25}%", flush=True)
+    if run.returncode:
+        print("  It failed. The last lines:\n" + "\n".join(f"    {x}" for x in last))
+    return run.returncode
 
 
 def preview(p, keep=False, force_script=False, light=False):
@@ -603,7 +635,7 @@ def main():
     if a.command == "posting": return prepare_posting(p)
     if a.command == "thumbnail": return make_thumbnail(p)
     if a.command == "preview": return hyperframes(p, "preview", "--stop") if a.stop else preview(p, a.keep, a.estimate, a.light)
-    return hyperframes(p, "render", "--gpu", *(["--fps", a.fps] if a.fps else []), force_script=a.estimate)  # the video chip writes the MP4; without one HyperFrames uses the processor
+    return hyperframes(p, "render", "--gpu", *(["--fps", a.fps] if a.fps else []), force_script=a.estimate, log=None if sys.stdout.isatty() else p / "renders" / "render.log")  # the video chip writes the MP4; without one HyperFrames uses the processor
 
 
 if __name__ == "__main__":

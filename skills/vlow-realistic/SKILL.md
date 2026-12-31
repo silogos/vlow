@@ -89,9 +89,10 @@ Open the guides that the scene needs, and leave the others:
 | a certain hour, night, street lamps, rain, lightning, passing hours | [WEATHER.md](WEATHER.md) | `three-weather` |
 | a room, window light, rain on the glass, a lamp that goes on or off | [ROOMS.md](ROOMS.md) | `three-room`, `three-glass` |
 | a car or a race | [VEHICLES.md](VEHICLES.md) | `three-car`, `three-race` |
-| sound that fits the picture | the end of the same guide | `scripts/*_sound.py` |
+| a whole place to build, or a video that shows how it is made | [BUILDING.md](BUILDING.md), then the guides above | |
+| sound that fits the picture | [SOUND.md](SOUND.md), then the end of the guide above | `scripts/*_sound.py` |
 
-The scripts for sound share `scene_time.py`, see "Sound" on this page. The camera, moving and simple shapes come from the engine; what the examples use:
+The camera, moving and simple shapes come from the engine; what the examples use:
 
 | Helper | Content |
 | --- | --- |
@@ -110,77 +111,6 @@ The scripts for sound share `scene_time.py`, see "Sound" on this page. The camer
 
 Include only the parts you use, always in this order, because each one builds on those before it:
 `three`, `three-photo`, `three-world`, `three-real`, `three-tropics`, `three-weather`, `three-room`, `three-car`, `three-race`, `three-glass`.
-
-## When the user asks for a place
-
-They only have to name it: "a Toraja house by a rice field, early morning". Fill in the rest yourself, say in a few lines what you chose, and start. Ask only when the answer changes everything, such as a real building that has to be recognised.
-
-1. **Write the place down**, in metres: the main building with its parts, what it stands on, what grows there, what is far away, where the sun is, where the camera is.
-   For a real kind of building, look up its shape first: roof form, number of posts, materials. Do not mix styles, and say what you simplified.
-2. **Grey shapes first.** Build everything with `reveal({ pattern: 0, bumps: 0, age: 0 })` and `snap`. If it is not recognised in grey, no surface will save it. Compare the proportions with a picture if the user gave one.
-3. **Add one trick at a time**, in the order of "The nine tricks", and look at a full-size picture after each. Changing five things at once hides which one is wrong.
-   Nobody can look, because the browser does not start here? `build` still finds mistakes in the code. Say which seconds were never seen, and ask the user to look.
-4. **Fix what looks false**, with the table below, then show the user.
-
-## A place outdoors
-
-```html
-<part name="three">
-<part name="three-photo">
-<part name="three-world">
-<part name="three-real">
-<script>
-  realistic('morning', { range: 18 });
-
-  const ground = (x, y) => 0.3 * hills(x * 0.2, y * 0.2) - (y < -4 ? 1 : 0);
-  land([80, 60], ground, matter('ground'), [0, 15, 0]);
-  water([40, 12], [0, -9, -0.5]);
-
-  box([8, 5, 1], [0, 3, 0.4], matter('stone', { moss: 0.6 }));
-  box([6, 4, 2.6], [0, 3, 2.2], matter('wood'));
-  roof([9, 7], [5, 0.05], 2.6, [0, 3, 3.5], matter('tile', { moss: 0.4, vary: 0.8 }));
-
-  scatter(tree(), places(20, [-30, 9, 30, 30], { height: ground }));
-  scatter(tuft(), places(4000, [-16, -3, 16, 9], { height: ground, keep: (x, y) => Math.abs(x) > 4.5 || y < 0 }));
-
-  animate((t) => aim(keys(t, [[0, [-11, -13, 5]], [DUR, [-7, -15, 2.5]]]), [0, 3, 2.4], 32));
-</script>
-```
-The complete example, a house by a pond that goes from grey shapes to finished, is `examples/with-world`, described in `PLACES.md`.
-`three-photo` is optional; it comes from `vlow-blender-live` and gives soft shadows and the finish. Without it, everything else works, `realistic` too.
-
-## Sound
-
-Every guide ends with its sounds. They are calculated from the same words and functions as the picture. Write `videos/<p>/sound/make.py`, and run it again whenever the script or the voice changes:
-```python
-import sys; from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "skills/vlow-realistic/scripts"))
-from scene_time import scene, linear, smooth, rand
-import race_sound as rs, weather_sound as ws, room_sound as room
-
-s = scene("<p>")                                             # or scene("<p>", "<scene>") when there are more
-pour = lambda t: smooth(t, s.at("rain"), 1.5)                # the same line as in the scene
-rs.save(s.sfx / "rain.wav", *ws.rain(pour, s.seconds), fade=0.5)
-```
-In the scene: `<sfx name="rain" at="0" volume="0.5">`. This `volume` replaces the one in `video.json`, and a file in `assets/sfx/` is used whatever `sfx` tool is set.
-- `rs.save` makes the loudest moment of every file equally loud. A drizzle is therefore as loud as a downpour until you lower its `volume`, to about 0.3.
-- A video without a voice: `studio.py config <p> voice=false`. The estimated times are then final. Give a scene that needs more time `ending=3` in the settings, or a pause in the script.
-
-## The nine tricks behind it
-
-Each can be asked for, seen and corrected on its own, and `reveal` shows them one by one, for a video about how it is made.
-
-| # | Trick | What it does | Call |
-| --- | --- | --- | --- |
-| 1 | Procedural geometry | Real parts instead of one box: a roof of thousands of tiles | `roof`, `land`, `boulder`, `tree`, `box` |
-| 2 | Shadow mapping | What the sun does not see is dark; low sun from the side shows shape | `setup({ sun, direction, range })` |
-| 3 | Procedural texture | Stone and wood are calculated, not a photo, so they never repeat | `matter('stone')` |
-| 4 | Normal mapping | Joints and grain catch the light although the wall is flat | `matter(..., { bump })` |
-| 5 | Weathering | Moss, streaks, and every tile a slightly other colour | `matter(..., { moss, stain, vary })` |
-| 6 | Instancing | One twig, thousands of copies, almost free | `scatter`, `places` |
-| 7 | Atmospheric fog | The further, the paler; gives depth and size | `air({ mist })` |
-| 8 | Color grading | The final colours, like a film camera | `photo({ ...FILM })` |
-| + | Planar reflection | The world is drawn once more, upside down, in the water | `water` |
 
 ## What looks false, and why
 

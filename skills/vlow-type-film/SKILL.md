@@ -5,7 +5,7 @@ description: "The film video type: images or 3D animation fill the whole screen 
 
 # Video Type: film
 
-The picture tells the story. The workflow and how to write scenes are in the `vlow-studio` skill, 3D in `vlow-visuals`.
+The picture tells the story. The workflow is in the `vlow-studio` skill, how to write scenes in its `SCENES.md`, 3D in `vlow-visuals`.
 
 ## Quick Start
 

@@ -81,8 +81,19 @@ For a studio that always works in one language: `config defaults language=id`.
 `ending=3` holds the last image for 3 seconds after the last word (2 by default).
 
 ## Not a setting
-Background patterns, layout, transitions and other behaviour are changed in the code. See "Changing the code" in the `vlow-studio` skill.
+Background patterns, layout, transitions and other behaviour are changed in the code. See `skills/vlow-studio/CODE.md`.
 If the tool the user wants is not in `config`, it can still be used: `voice=recordings`, `sfx=file`, `music=file` and `visual=file` take finished files from anything. `needs <p>` lists them; the skill `vlow-tools` explains it.
+
+## Every key of `video.json`
+
+- `type`: video type. `title`: title or product name. `series`: the series this episode belongs to.
+- `language`: language of the script, such as `en`, `id` or `pt-BR`. It sets the reading pace of the estimate and the standard voice.
+- `theme`: the look, including the size. See `vlow-themes`.
+- `format` (optional): only for a video whose size should differ from its theme. See "Video size" above.
+- `ending`: how long the last image stays after the last word, 2 seconds by default.
+- `subtitle`: `motion` (`bounce`, `soft`, `instant`) and `size`.
+- Keys of one type only, such as `avatar` and `toggle` for explainer: see that type's skill.
+- `voice`, `sfx`, `music`, `visual`: see `vlow-tools`.
 
 ## Common Mistakes
 
@@ -95,4 +106,4 @@ If the tool the user wants is not in `config`, it can still be used: `voice=reco
 
 - `vlow-themes` — creating a theme
 - `vlow-tools` — tools and their options
-- `vlow-studio` — `video.json` in full
+- `vlow-studio` — the workflow

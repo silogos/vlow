@@ -46,5 +46,5 @@ This table is for the `vertical` format (1080×1920). The card's content has the
 ## Motion
 - Elements enter in 0.25–0.35 seconds: `power3.out`, or `back.out` for numbers and buttons.
 - One pulse is enough for emphasis, scale 1.03–1.14.
-- An element enters when its word is spoken, not before. The main picture of the first scene may already be there: see "The first second" in the `vlow-studio` skill.
+- An element enters when its word is spoken, not before. The main picture of the first scene may already be there: see "The first second" in `skills/vlow-studio/SCENES.md`.
 - Apart from the background grid and the avatar, nothing moves without a reason in the script.

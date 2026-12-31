@@ -71,7 +71,7 @@ Calculate the place of a car as one function of the second, and let wheels, spra
 
 Calculated from the same speed as the picture, so gear changes, spray and wind fit by themselves. Only Python is needed. Write `videos/<p>/sound/make.py`, run it, and place the files with `<sfx name="engine" at="0">`:
 ```python
-# begin with the first lines of "Sound" in SKILL.md, up to s = scene("<p>")
+# begin with the first lines in SOUND.md, up to s = scene("<p>")
 SFX, SECONDS, speed = s.sfx, s.seconds, lambda t: min(58, 15 * max(0, t - 3.5))      # metres per second, as in the scene
 rs.save(SFX / "engine.wav", rs.engine(lambda t: 1700 + 6000 * (speed(t) % 17) / 17, lambda t: 1 if t > 3.5 else 0.3, SECONDS))
 rs.save(SFX / "spray.wav", *rs.spray(speed, SECONDS))
