@@ -107,6 +107,22 @@ The camera, moving and simple shapes come from the engine; what the examples use
 | `mesh(geometry, material, pos, parent)` | Any Three.js geometry. Its cylinders lie along y: add `.rotateX(pi / 2)` to let them stand |
 | `place(o, pos)`, `rotate(o, x, y, z)`, `pivot(pos)` | Move, turn in degrees, and an empty handle to group things |
 
+**What they return.** `box`, `ball`, `cylinder`, `line`, `lathe`, `mesh`, `pivot`, and furniture such as `table`, are the object itself: give it to `place`, `rotate`, `show`, or as `parent`. Bigger things that can do something, such as `person()`, `room()` and `car()`, keep their object in `.o`. A wrong `parent` (`cup.o` for a `pivot`) gives no error: the thing lands at `[0, 0, 0]` of the world.
+**Growing and shrinking** goes along z, from the middle, so move the middle too, in every scene and also when it is empty. Coffee that rises in a mug, seen from close by:
+```js
+const mug = pivot([0, 1.2, 0.75]);
+lathe([[0, 0.002], [0.034, 0], [0.04, 0.01], [0.042, 0.09], [0.038, 0.09], [0.036, 0.012], [0, 0.01]], matter('ceramic', { color: '#E9E1D2' }), [0, 0, 0], mug);
+line([[0.041, 0, 0.075], [0.068, 0, 0.066], [0.066, 0, 0.034], [0.04, 0, 0.024]], 0.005, matter('ceramic', { color: '#E9E1D2' }), mug);
+const coffee = cylinder(0.037, 0.002, [0, 0, 0.02], matter('ceramic', { color: '#2A1509' }), mug);
+const jet = cylinder(0.0025, 1, [0, 0, 0.5], material('#DDE8EA'), mug);
+animate((t) => {
+  const full = smooth(t, at('pour'), 1.5), level = mix(0.02, 0.078, full), top = 0.3;
+  place(coffee, [0, 0, level]); show(jet, full > 0 && full < 1); jet.scale.z = top - level; place(jet, [0, 0, (top + level) / 2]);
+  aim(...framing([0, 1.2, 0.84], { show: 0.13, up: 48, turn: -15, lens: 70 }));
+});
+```
+Inside a `room()` write `inside` in place of `matter`. A drink reads best as a dark disc in an open cup; behind see-through glass it turns pale and grey.
+
 `direction` in `setup()` turns the sun away from straight above, in degrees: `[62, 0, -62]` is low and from the left, `[62, 0, 62]` from the right, a first number near 90 is sunset. With `dayTime` it no longer counts.
 
 Include only the parts you use, always in this order, because each one builds on those before it. It is the order for every skill with 3D:
@@ -137,6 +153,7 @@ Include only the parts you use, always in this order, because each one builds on
 
 - `build` says a name is already used → all parts and your scene share one scope. Give your own things longer names, such as `deskLamp` for `lamp`.
 - `Math.random()` or `Date.now()` → `rand(i)` and the `t` of `animate`, or the picture differs every time it is drawn.
+- `pop`, `enter` or `hide` inside `animate` → outside it, once: `animate` runs for every picture.
 - Creating surfaces or trees inside `animate` → create them once outside.
 - `dayTime(...)` before `photo(...)` → it reads the exposure once, so call `photo` first.
 - A moving door or cart whose pattern slides → `stick: true`.

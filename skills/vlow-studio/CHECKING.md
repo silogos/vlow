@@ -5,9 +5,11 @@ Part of the skill `vlow-studio`; read `SKILL.md` first.
 ## Warnings of `check`
 
 - `line_unread` for all closing text at once is sometimes wrong. `snap` the last seconds; if the text is there, ignore it.
-  For a subtitle in the middle, the block passes too quickly: merge it with its neighbour (remove one `|`) or lower `voice.rate`.
-- A contrast warning naming a background colour that is not behind the text is sometimes wrong too: run `check` again and look at a `snap`.
+  For a subtitle in the middle, the block passes too quickly: merge it with its neighbour (remove one `|`) or lower `voice.rate`. In a short video with quick speech some of these always stay; mind the opening and the numbers, where people really have to read.
+- A contrast warning or error is sometimes wrong too, even when it is the only reason for `Check failed`. `snap` the exact seconds it names.
+  If the text is easy to read there, it is a false alarm: leave the colours as they are, and tell the user so. If it is not, change the colour.
 - `composition_file_too_large` comes with every 3D scene, because the engine is included. It does not affect the result.
+- `film_silent` and `audio_none` only say that there is no sound yet. They go away once the voice is made.
 - `outside_safe_zone` by a few pixels while text is entering can be ignored. Limits differ per size, so check again after changing the size.
 
 ## A lighter preview

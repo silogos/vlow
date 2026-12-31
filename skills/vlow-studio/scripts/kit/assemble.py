@@ -148,6 +148,39 @@ def check_scene(sid, body, script, words, where, taken=()):
         find(words, word, int(nth or 1), where)
 
 
+def helpers():
+    """{name: part} of what the shared 3D parts offer, such as lathe: three-real"""
+    found = {}
+    for path in sorted(p for pattern in ("three*", "gnm-person", "lipsync") for p in paths.SKILLS.glob(f"*/parts/{pattern}.html")):
+        for name in re.findall(r"^  (?:const|let|function) (\w+)", path.read_text(encoding="utf-8"), re.M):
+            found.setdefault(name, path.stem)
+    return found
+
+
+def check_parts(project, source, script, where):
+    """A helper whose <part> is not included would only show as an empty picture. Only looks at code of the project itself, and only when nothing there gives the name another meaning."""
+    used = set(re.findall(r"""<part\s+name=["']([a-z0-9-]+)["']""", source))
+    if not any(u.startswith("three") for u in used):
+        return
+    own, queue, seen = source, list(used), set()
+    while queue:
+        name = queue.pop()
+        path = project / "scenes" / "parts" / f"{name}.html"
+        if name not in seen and path.exists():
+            text = path.read_text(encoding="utf-8")
+            own += text
+            queue += re.findall(r"""<part\s+name=["']([a-z0-9-]+)["']""", text)
+        seen.add(name)
+    code = "\n".join(re.findall(r"<script>(.*?)</script>", own, re.S))
+    code = re.sub(r"""/\*.*?\*/|(?<!:)//[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*\"""", " ", code, flags=re.S)
+    for name, part in helpers().items():
+        if not re.search(rf"(?:(?<![\w$.])|(?<=\.\.\.)){name}\b" + ("" if name.isupper() else r"\s*\("), code):
+            continue
+        if re.search(rf"(?<![\w$.]){name}\s*=(?!=)|\bfunction\s+{name}\b", script) or not name.isupper() and re.search(rf"(?<![\w$.]){name}\b(?!\s*\()", code):
+            continue
+        raise AssembleError(f"{where}: {name} belongs to the part \"{part}\", which this scene does not include. Add <part name=\"{part}\">; the order of the parts is in skills/vlow-realistic/SKILL.md")
+
+
 def expr(text, words, dur, where):
     """Time in an HTML attribute: at('word'), end('word', 2), DUR and numbers, joined with + or -."""
     total, sign, rest = 0.0, 1, text.strip()
@@ -341,6 +374,7 @@ def read(project, force_script=False):
         s["full"], behind = sounds(s["full"], s["words"], s["dur"], where)
         s["sfx"] += behind
         check_scene(s["id"], s["body"] + s["full"], s["script"], s["words"], where, taken)
+        check_parts(project, s["source"], s["script"], where)
         names += [n for n, _, _ in s["sfx"]]
         for n in re.findall(r"""\{\{\s*visual\(\s*["']([^"']+)["']""", s["body"] + s["full"]):
             pictures[n] = max(s["dur"], pictures.get(n, 0))

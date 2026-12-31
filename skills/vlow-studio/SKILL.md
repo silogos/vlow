@@ -15,6 +15,7 @@ A text script decides what the video says and when. The **video type** decides l
 | `interview` | two characters talking, full vertical screen, subtitles coloured per speaker | `vlow-type-interview` |
 | `short` | one tall picture that fills the screen, big words above it, one voice | `vlow-type-short` |
 
+**A 3D person or place** (`vlow-gnm`, `vlow-realistic`): `short` for a tall video, `film` for a wide one, `promo` for an ad. In `explainer` 3D fits only inside the card, and its avatar is a set of flat pictures; `interview` is for two people. Templates have looks of their own and do not take a `vlow-gnm` person: borrow the format, such as `recipe`, and start with `type=short`.
 Read the type's skill before writing a script or a scene. `python3 studio.py types` lists every type, including ones added later.
 Instead of an empty page, a video can start from a finished small one: skill `vlow-templates` (stick man, block world, quiz, chat story and many more).
 The studio does not cut or edit camera footage.
@@ -75,7 +76,7 @@ Another episode, or the same characters, place or voices as an earlier video? St
    Then let a fresh reader go through it once, with the skill `vlow-first-viewer`: a sentence costs nothing to change now.
    Wait for the user to approve the script before animating.
 2. **Motion.** Read [SCENES.md](SCENES.md), and follow the type's skill. Do one scene per turn, starting with the first, on the timing estimated from the text.
-   After each scene: `build`, `check`, `snap` at the key moments, and look at the images before reporting.
+   After each scene: `build`, `check`, `snap` at the key moments, and look at the images before reporting. Say what is really in the picture, not what the code should draw: is the thing large enough, does it have the right colour, does anything float or glare?
 3. **Voice, sounds and pictures.** Once the motion is approved, run `needs`. Make the missing files with any tool, voice first, then run `voice` and `media` as it says.
    All scenes and SFX follow the voice automatically. Follow `vlow-tools` before using an online or paid tool.
    The voice stays one file per sentence. HyperFrames puts the sentences together: each is a clip of its own on the timeline, named after its words.

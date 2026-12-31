@@ -24,6 +24,7 @@ This one waits another 1.2 seconds.
   The four seconds cover the lead-in, the gaps between sentences and the ending. This is only for a first draft: long words, commas, sentences and scenes all count, so a short script can be 3 seconds off. Run `build` right after writing, trust its number, and add or cut words by it.
   The exact length exists only after `voice`, and is usually a little shorter than the estimate, in Indonesian by up to a fifth.
   Still too long? Cut words first, then speed up the voice (`voice.rate`).
+- Read it once more before showing it: a promised number ("three tricks") is really given, and every thing the words name has a picture in its scene, noted with `// Picture:`.
 - The estimate follows `language`. English and Indonesian are tuned; other languages are rougher until `voice` has run.
 
 ## When the script changes
