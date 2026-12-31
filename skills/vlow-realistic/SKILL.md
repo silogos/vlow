@@ -109,8 +109,8 @@ The camera, moving and simple shapes come from the engine; what the examples use
 
 `direction` in `setup()` turns the sun away from straight above, in degrees: `[62, 0, -62]` is low and from the left, `[62, 0, 62]` from the right, a first number near 90 is sunset. With `dayTime` it no longer counts.
 
-Include only the parts you use, always in this order, because each one builds on those before it:
-`three`, `three-photo`, `three-world`, `three-real`, `three-tropics`, `three-weather`, `three-room`, `three-car`, `three-race`, `three-glass`.
+Include only the parts you use, always in this order, because each one builds on those before it. It is the order for every skill with 3D:
+`three`, `three-camera`, `three-model`, `three-photo`, `three-world`, `three-real`, `three-tropics`, `three-weather`, `three-room`, `three-car`, `three-race`, `three-glass`, `three-blocks`, `lipsync`, `gnm-person`.
 
 ## What looks false, and why
 

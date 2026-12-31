@@ -46,7 +46,29 @@ Then `python3 studio.py media <p>`. 10 units are 1 metre, so a person is about 1
 **Another shot, or another video type?** `vlow-camera` keeps the head clear of the words by itself: `aim(...framing(budi.top(), { show: 4 }))` inside `animate`. `top()` is the highest point of the person, hair included. The camera above fits a person of 170 cm in `short`.
 
 **In a scene in metres**, such as `room()` and everything else in `vlow-realistic`: `person(model, { scale: 0.1, at: [0.4, 1.2] })`. `at`, the camera and `range` are then in metres too, so the camera above becomes `aim([0, -2.4, 1.48], [0, 0, 1.45], 50)`. Do not shrink `person.o` yourself: the threads of the cloth would become too coarse.
-Include `three-room` and the other parts of the place before `lipsync` and `gnm-person`.
+Someone who talks in a room, complete:
+```html
+<part name="three">
+<part name="three-camera">
+<part name="three-model">
+<part name="three-photo">
+<part name="three-world">
+<part name="three-room">
+<part name="lipsync">
+<part name="gnm-person">
+<script>
+  setup({ ambient: 0.22, sun: 5, tint: '#D6E6F6', direction: [58, 0, -68], range: 6 }); air({ mist: 160 }); photo({ ...INDOOR, samples: 4 });
+  land([60, 60], () => -0.5, matter('ground'));
+  room([4, 4, 2.7], { floor: inside('tegel'), walls: inside('plaster', { color: '#C9D2C4' }), windows: [{ wall: 'left', at: 0.2, sill: 0.85, size: [1.6, 1.4] }] });
+  table([0.9, 1.2, 0]); chair([-1, 1.2, 0]);
+  const budi = person(loadModel('budi'), { at: [0, 0.5], scale: 0.1 });
+  animate((t) => {
+    budi.act(t, { pose: [[0, 'explain']], look: 'camera' });
+    aim(...framing(budi.top(), { show: 0.6, lens: 35 }));
+  });
+</script>
+```
+More about rooms: `skills/vlow-realistic/ROOMS.md`. The order of all parts is in the `SKILL.md` beside it.
 
 ## The person
 
@@ -90,7 +112,7 @@ Looking for a face? Make a row of seeds and let the user choose. Keep the JSON i
 | `mouth` | `false`: the lips keep still, for a voice from off screen |
 
 Poses: `stand`, `fold`, `open`, `explain`, `offer`, `me`, `point`, `side`, `idea`, `wave`, `think`, `hips`, `good`, `peace`, `hold`, `shrug`.
-Breathing, blinking, small shifts of weight and lip sync happen by themselves.
+Breathing, blinking, small shifts of weight and lip sync happen by themselves. `vlow-lipsync` is needed only for several speakers or odd spellings.
 
 **A pose of your own** says where the hands are, not how the joints turn, so it fits every body:
 ```js
@@ -108,7 +130,7 @@ Put it in the list instead of a name, or name it with `own: { poses: { ... } }`.
 - **Prints are for tops and the gamis only.** Trousers, jackets, hijab and shoes have one colour. Other garments, such as a blazer with lapels, a skirt or a hat: add one to `person.py`, or dress the GLB in Blender and export it with the same names of bones and shapes (`vlow-blender-live`).
 - **Room between people.** Below 60 cm (6 units) apart, sleeves of neighbours go through each other.
 - **Elbows and shoulders** lose some thickness when bent far. This version of GNM Body has no correction for that.
-- **Size.** About 14 to 18 MB and 180,000 to 260,000 triangles each, up to 23 MB and 320,000 with a jacket, and 15 to 35 seconds to make. Far away or many people: fewer `samples` in `photo()`. Playing in Studio is smoother with `preview <p> --light`. Without a graphics chip, as in many cloud sandboxes, every picture takes seconds: work with `samples: 1` and a few `snap`s, and set it back before the render.
+- **Size.** About 14 to 22 MB and 180,000 to 260,000 triangles each, a little more with a jacket. Making one takes 15 to 35 seconds on a laptop, and up to two minutes in a cloud sandbox. Far away or many people: fewer `samples` in `photo()`. Playing in Studio is smoother with `preview <p> --light`. Without a graphics chip, as in many cloud sandboxes, every picture takes seconds: work with `samples: 1` and a few `snap`s, and set it back before the render.
 - `media` makes a person again when the JSON changes. After changing `person.py` itself, change the JSON too, or delete the old file in `assets/gen/`.
 
 ## Real people

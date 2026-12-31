@@ -1,5 +1,6 @@
 import asyncio
 import json
+import ssl
 import sys
 
 import edge_tts
@@ -29,9 +30,12 @@ async def main():
     for wait in (2, 5, 10, None):  # the service sometimes closes the connection; retry after a pause
         try:
             return await speak()
-        except (edge_tts.exceptions.EdgeTTSException, OSError, asyncio.TimeoutError):
+        except (edge_tts.exceptions.EdgeTTSException, OSError, asyncio.TimeoutError) as e:
+            if isinstance(e, ssl.SSLError) or isinstance(getattr(e, "certificate_error", None), ssl.SSLError):  # trying again does not help
+                sys.exit("No safe connection to the speech service: this network puts its own certificate in between, as sandboxes and offices do.\n"
+                         "Run the command on another network, or take another voice: python3 studio.py tools. Until then the video keeps the estimated times.")
             if wait is None:
-                raise
+                sys.exit(f"The speech service did not answer after four tries ({type(e).__name__}: {e}). Is there internet here? In a sandbox, speech.platform.bing.com has to be allowed.")
             await asyncio.sleep(wait)
 
 asyncio.run(main())

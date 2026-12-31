@@ -21,7 +21,8 @@ This one waits another 1.2 seconds.
 - `*word*` uses accent colour 1, `_word_` accent 2. The type's skill says what they mean. They may span several words inside one block.
 - Lines starting with `//` are ignored. Use them for notes: `// Question:`, `// Answer:`, `// For:`, `// Source:`, `// Simplified:`, and `// Picture:` under a line that needs its picture.
 - Length in English: about 4 seconds plus 0.4 seconds per word. So 16 words for 10 seconds, 40 for 20 seconds, 140 for 1 minute. Indonesian is slower, about 0.5 to 0.6 seconds per word.
-  The four seconds cover the lead-in, the gaps between sentences and the ending. Many short sentences or scenes make it longer, so trust the number from `build`; the exact length exists only after `voice`.
+  The four seconds cover the lead-in, the gaps between sentences and the ending. This is only for a first draft: long words, commas, sentences and scenes all count, so a short script can be 3 seconds off. Run `build` right after writing, trust its number, and add or cut words by it.
+  The exact length exists only after `voice`, and is usually a little shorter than the estimate, in Indonesian by up to a fifth.
   Still too long? Cut words first, then speed up the voice (`voice.rate`).
 - The estimate follows `language`. English and Indonesian are tuned; other languages are rougher until `voice` has run.
 

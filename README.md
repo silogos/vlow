@@ -29,15 +29,16 @@ Something goes wrong or looks odd? Tell the agent what you see, in your own word
 ## Start
 
 You need an AI agent that can work with files on your computer, such as Claude Code, Codex, Cursor or Gemini CLI. An ordinary chat on a website or phone is not enough.
-Change the last line to your own subject, and send it this:
+Make a new, empty folder and open it in your agent. Change the last line to your own subject, and send it this:
 
 ```
-Download https://github.com/silogos/vlow to my computer, read its AGENTS.md, and check what is still missing.
-Tell me where the folder is, so I can open it again next time.
+Put https://github.com/silogos/vlow directly into this folder, not into a folder inside it.
+Then read its AGENTS.md, and check what is still missing.
 Then help me make a 30 second video about why coffee wakes you up.
 ```
 
-The agent asks before it installs anything. Next time, open that folder in your agent and just say what you want.
+The agent asks before it installs anything. Next time, open the same folder in your agent and just say what you want.
+Is there a folder `vlow` inside your folder after all? Then open that one from now on: your agent finds everything by itself only when it starts there.
 
 ## 78 ready-made videos
 
@@ -132,6 +133,7 @@ You are the one who works here. The person you help may never have used a termin
 
 - **What this is:** a workspace for making videos. A plain text script decides what is said and when, each scene is a small web page animated by the words, and HyperFrames turns it into a video.
 - **Start with [AGENTS.md](AGENTS.md).** It has the setup, the rules, the structure and the commands. Then read [skills/vlow-studio/SKILL.md](skills/vlow-studio/SKILL.md), and the skill in `skills/` that fits the request. The ready-made videos are in [skills/vlow-templates/SKILL.md](skills/vlow-templates/SKILL.md).
+- **Where it goes:** the folder you were opened in should become the VLOW folder itself, with `AGENTS.md` at the top. Is it empty? Clone into `.`, not into a new folder `vlow`. Are there other files in it? Leave them alone, clone into a folder of its own, and tell the user to open that one next time. Many agents find `AGENTS.md` and the skills only in the folder they start in, so suggest a new session there after the first download.
 - **You do:** run every command, write and edit every file, check facts, look at the pictures yourself, and report in the user's own language and words.
 - **The user decides:** the idea, the script, the look, what may cost money, what gets installed, and when the video file is made.
 - **Tools are free to choose.** Those included are examples. Your own voice, image, video or 3D tools are just as welcome.
