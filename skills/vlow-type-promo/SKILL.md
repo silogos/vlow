@@ -5,7 +5,7 @@ description: "The promo video type: introduces a product, feature, service or ev
 
 # Video Type: promo
 
-The sentences appear big and are the main picture. The workflow and how to write scenes are in the `vlow-studio` skill. Example: `examples/studio-promo/`.
+The sentences appear big and are the main picture. The workflow is in the `vlow-studio` skill, how to write scenes in its `SCENES.md`. Example: `examples/studio-promo/`.
 
 ## Quick Start
 

@@ -68,7 +68,7 @@ animate((t) => { const k = flicker(t, at('on')); bulb.on(k); bulbGlass.emissiveI
 
 Rain, thunder, crickets, birds and a breeze, calculated from the same functions as the picture. Write `videos/<p>/sound/make.py`, run it, and place the files with `<sfx name="rain" at="0">`:
 ```python
-# begin with the first lines of "Sound" in SKILL.md, up to s = scene("<p>")
+# begin with the first lines in SOUND.md, up to s = scene("<p>")
 SFX, SECONDS = s.sfx, s.seconds
 pour = lambda t: linear(t, s.at("rain"), 1.5)                       # 0..1, as `fall` in the scene
 rs.save(SFX / "rain.wav", *ws.rain(pour, SECONDS), fade=0.5)

@@ -120,7 +120,7 @@ animate((t) => {
 
 A clock, a lamp switch, the air of the room, and the outside as heard through a window:
 ```python
-# begin with the first lines of "Sound" in SKILL.md, up to s = scene("<p>")
+# begin with the first lines in SOUND.md, up to s = scene("<p>")
 SFX, SECONDS = s.sfx, s.seconds
 birds = ws.birds(lambda t: max(0, 1 - t / 8), SECONDS)
 rs.save(SFX / "birds.wav", *room.through(birds, SECONDS, open=0.55, side=0.2))   # side: where the window is, 0 left, 1 right

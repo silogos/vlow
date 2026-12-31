@@ -2,6 +2,33 @@
 
 Part of the skill `vlow-realistic`; read `SKILL.md` first.
 
+## A place outdoors
+
+```html
+<part name="three">
+<part name="three-photo">
+<part name="three-world">
+<part name="three-real">
+<script>
+  realistic('morning', { range: 18 });
+
+  const ground = (x, y) => 0.3 * hills(x * 0.2, y * 0.2) - (y < -4 ? 1 : 0);
+  land([80, 60], ground, matter('ground'), [0, 15, 0]);
+  water([40, 12], [0, -9, -0.5]);
+
+  box([8, 5, 1], [0, 3, 0.4], matter('stone', { moss: 0.6 }));
+  box([6, 4, 2.6], [0, 3, 2.2], matter('wood'));
+  roof([9, 7], [5, 0.05], 2.6, [0, 3, 3.5], matter('tile', { moss: 0.4, vary: 0.8 }));
+
+  scatter(tree(), places(20, [-30, 9, 30, 30], { height: ground }));
+  scatter(tuft(), places(4000, [-16, -3, 16, 9], { height: ground, keep: (x, y) => Math.abs(x) > 4.5 || y < 0 }));
+
+  animate((t) => aim(keys(t, [[0, [-11, -13, 5]], [DUR, [-7, -15, 2.5]]]), [0, 3, 2.4], 32));
+</script>
+```
+The complete example, a house by a pond that goes from grey shapes to finished, is `examples/with-world`.
+`three-photo` is optional; it comes from `vlow-blender-live` and gives soft shadows and the finish. Without it, everything else works, `realistic` too.
+
 ## The calls (`parts/three-world.html`)
 
 It builds on the engine of `vlow-threejs`: x goes right, y away from the camera, z up, and one unit is one metre. Keep real sizes, because patterns are in metres too.

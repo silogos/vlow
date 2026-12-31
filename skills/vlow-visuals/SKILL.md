@@ -21,7 +21,7 @@ Choose the simplest thing that explains the sentence:
 For adults or technical topics, line drawings (diagrams, cross-sections, charts) in SVG with the `blueprint` theme are often clearer than 3D
 and need no Blender. Put drawings used more than once in `scenes/parts/`.
 
-How to write scenes is in the `vlow-studio` skill. Look and size are in the video type's skill.
+How to write scenes is in `skills/vlow-studio/SCENES.md`. Look and size are in the video type's skill.
 
 ## Quick Start: 3D lines
 `<part name="lines3d">` adds an engine for 3D line drawings: objects as technical lines, a camera that can move around them, theme colours, visible at once.

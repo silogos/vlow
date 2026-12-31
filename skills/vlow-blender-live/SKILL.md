@@ -14,7 +14,7 @@ Blender builds the model and its animation **once** and saves it as a GLB file. 
 | Change of colour, camera or timing | render the clip again | seen after `build` | seen after `build` |
 | Can show | everything Blender can | objects, bones, shape keys, plain or picture materials | simple shapes |
 
-Choose `vlow-blender` for liquid, smoke, hair and glass that bends light. Characters that walk and talk work live too: see "Characters that talk".
+Choose `vlow-blender` for liquid, smoke, hair and glass that bends light. Characters that walk and talk work live too: see [CHARACTERS.md](CHARACTERS.md).
 
 ## Quick Start
 
@@ -49,41 +49,13 @@ The complete example, a toy steam engine on a wooden table, is `examples/with-bl
 Then look inside for the names to use: `python3 skills/vlow-blender-live/glb.py <file.glb>`. It lists objects, cameras, materials and animations, and warns about compressed files.
 Use only models whose licence allows it, and name the author where the licence asks for that.
 
-## In Blender
+## Read when needed
 
-Write `blender/<name>.py`, or save a `.blend` there. `REQUEST` and `COLORS` are the same as in `vlow-blender`, and scripts written for it usually export as they are, those with `kit/blocks.py` included.
-
-| Stays | Gets lost |
+| File | When |
 | --- | --- |
-| Position, rotation and scale of every object, keyed, by constraint or by code | A shape calculated anew in each frame → bones or shape keys |
-| Bones and shape keys | Hiding and showing → `set(name, { show })` in the scene |
-| Principled BSDF with plain values or image pictures, vertex colours | Noise, waves and other calculated patterns, and pictures placed by anything but a UV map → `merge()` or `bake()` |
-| Cameras with their animation and lens | World light and area lamps → `setup()`, `reflections()`, `lamp()`, or `bake(light=True)` |
-| Modifiers, applied as they are on the first frame | Animated modifiers, particles, hair, smoke |
-| Custom properties of the scene, as `model.info` | Changing materials → `paint()` in the scene |
-
-- **Name everything you want to touch.** The scene finds parts and materials by their Blender names.
-- **One object for many.** Model one tree or sleeper; the scene repeats it with `copies()`.
-- Large flat faces next to rounded corners look puffy without a *Weighted Normal* modifier after the bevel.
-
-The module `live` (`kit/live.py`) has optional helpers: `from live import *`
-
-| Helper | What it does |
-| --- | --- |
-| `material(name, color, rough, metal, glow, coat)` | A material every part of which survives the export |
-| `camera(name, pos, target, lens)` | A camera that keeps looking at a point or an object |
-| `key(o, "location", (0, (0, 0, 0)), (1.5, (4, 0, 0)), line=True)` | Keyframes in seconds; `line` for constant speed, such as wheels |
-| `merge(objects, name, to=None, detail=0.0)` | Joins many objects into one part, with the calculated colours kept in its points instead of in pictures. Quick and small; the first choice for a set of hundreds of objects, and for the parts of a character |
-| `bake(objects, size)` | Calculated colour, roughness and bumps become pictures, for fine printed patterns. The light stays live |
-| `bake(objects, size, light=True, samples=64)` | Colour with all of Blender's light and soft shadows in one picture, for a room or ground that never moves |
-
-`merge()` keeps every material under its own name, so `paint()` still works. Its colours are as fine as the mesh: `detail` cuts large flat faces into pieces of that length, or give a function of the place,
-such as `lambda p: max(0.12, p.length * 0.05)`, to spend points only near the camera. `to` is the empty the part turns around. Fine bumps from a Noise Texture come along by themselves and are drawn by the scene.
-Batik, stripes, tiles and carpets need sharper colours than that: plug the picture (Image Texture) straight into Base Color. `merge()` then keeps the picture and turns its coordinates, calculated ones too, into a UV map.
-
-A floor with baked light does not show the shadow of something moving over it. Put `shadowFloor(size, z)` just above it.
-
-Several animations in one file, such as walk and wave: give each action a name and set `"clips": "actions"` in `video.json`.
+| [MODELLING.md](MODELLING.md) | **before writing `blender/<name>.py`**: what survives the export, helpers, baked patterns |
+| [PHOTO.md](PHOTO.md) | every setting of `photo()`, and lamps in rooms |
+| [CHARACTERS.md](CHARACTERS.md) | a character of your own that walks, acts and talks |
 
 ## In the scene
 
@@ -101,61 +73,10 @@ Several animations in one file, such as walk and wave: give each action a name a
 | `m.copies('Tree', [[x, y, z, turn, scale], ...])` | Many copies at almost no cost. The original disappears |
 | `m.length`, `m.info`, `m.part(name)` | Length of the animation, custom properties, the Three.js object |
 | `reflections(strength, 'assets/sky.hdr')` | What metal, paint and glass mirror. Without a file: a neutral studio room, already on |
-| `lamp([x, y, z], { power, color, size, shadow })` | A lamp in a room or outdoors; part of `three-photo`. Returns the lamp, with `on(0..1)` to dim or switch it inside `animate`; setting `intensity` yourself has no effect. See "Rooms" |
+| `lamp([x, y, z], { power, color, size, shadow })` | A lamp in a room or outdoors; part of `three-photo`. Returns the lamp, with `on(0..1)` to dim or switch it inside `animate`; setting `intensity` yourself has no effect. See "Rooms" in [PHOTO.md](PHOTO.md) |
 | `shadowFloor(size, z, strength)` | Only the shadow, for a transparent background or a baked floor |
 
 `m.where`, `m.length`, `m.info` and `m.part` have an answer only inside `animate` or a function given to `follow`: before that the file is still being read.
-
-## Characters that talk
-
-A body whose arms, mouth and eyelids get a new shape in every picture does not need bones. Split it:
-
-1. **Stiff parts come from Blender.** Head with hair, trunk, hands, shoes: `merge()` each around its own hinge, at the origin. Measurements the scene needs, such as shoulder positions, thickness of the arms or colours, go along as a custom property:
-   `scene["rig"] = json.dumps({...})`, read with `JSON.parse(m.info.rig)`.
-2. **Soft parts are calculated in the scene.** Arms and legs are tubes along a curve, the mouth is a small grid lying on the face, eyelids are half spheres that turn. Write them once as a part, `scenes/parts/<name>.html`, for all characters and scenes.
-3. **Acting is a list with words as times**: pose, face, where to look, walk to, hold. Every picture calculates the whole body from `t` with that list, so a new recording moves everything along.
-
-| Ready in every scene | What it is |
-| --- | --- |
-| `loud(t)` | How loud the voice is at second `t`, 0 to 1. Use it to open the mouth. Before the voice exists it follows the estimate |
-| `SENTENCES` | `[[start, stop], ...]` for every sentence of the scene, to know who is talking: `loud(t)` belongs to the character whose sentence it is |
-| `grain(material, strength, size, true)` | Fine bumps on a material of your own. With `true` they stick to a shape that is calculated anew, which then needs an attribute `rest`: a fixed place for every point |
-
-- `m.part(name)` may be hung on a `pivot` of your own. Inside a GLB y points up; turn the part once by 90 degrees around x and all numbers from Blender fit again.
-- The rig can be read only after loading. Build the characters in the first call of `animate`, not before it.
-- A calculated shape needs `frustumCulled = false`, or it disappears when it leaves its first place.
-- Moving a character over from rendered clips? Keep the same names and numbers, and put a picture of the clip next to a `snap` of the same second. Compare poses first, light last.
-- Cloth with a pattern: give the tubes a `uv` as well, with one more column of points than sides, so the pattern closes. Take the picture from the material of the model with the same name.
-- Black hair and leaves come out differently from Cycles: more `reflections()` for the hair, a darker `paint()` for leaves that shade each other in Blender.
-
-## Like a photo: `photo()`
-
-Every picture becomes the average of several, each taken at a slightly different moment, place in the lens and place of the sun. That gives motion blur, a blurred background, soft shadows and smooth edges. It works for every scene of `vlow-threejs`, also without a model.
-
-| Setting | Meaning |
-| --- | --- |
-| `samples` | 4 to 8 while working, 24 to 32 for the final video. Change the number, then `build` |
-| `opening` | Blurred background. Start with the distance of the subject divided by 200; 0 is sharp everywhere |
-| `focus` | What stays sharp: `() => m.where('Lamp')`. Without it, the point the camera looks at |
-| `sky` | Light from the whole sky with soft shadows under things, 0.8 to 1.5. Lower `ambient` in `setup()` to about 0.35 |
-| `shutter`, `cuts` | Length of the motion blur in frames, and the seconds where the camera jumps, so nothing blurs across a cut |
-| `tone` | `neutral` for theme colours, `photo` for bright outdoor light, `none` to change nothing |
-| `exposure`, `contrast`, `saturation`, `bloom`, `grain`, `vignette`, `softness` | The finish. Small numbers |
-
-## Rooms
-
-Light indoors comes from lamps, not from the sun. `lamp()` takes the watts, place and size from Blender as they are:
-
-```js
-setup({ sky: null, sun: 0.25, ambient: 0.3 });
-lamp([0.1, 0.3, 2.5], { power: 95, color: '#ffdfad', size: 0.3 });
-lamp([0, 2.4, 1.3], { power: 16, shadow: false });    // small and far from people: no shadow, much faster
-photo({ samples: 4, sky: 0.35, exposure: 1.15 });
-reflections(0.12);
-```
-- **Export floor, walls and ceiling as their own part** and turn its shadow off: `m.part('shell').traverse((n) => { n.castShadow = false; })` inside `animate`. Otherwise the ceiling keeps the light of `sky` out.
-- **Looks like fog, and nothing stands on the floor?** `reflections()` and `ambient` light everything without shadow. Indoors a third to a half of the outdoor numbers is enough.
-- Each lamp with a shadow is drawn in its turn, one per sample. With few samples a large lamp shows separate edges on the wall; they melt together in the final video. Give at least two samples per lamp.
 
 ## Many scenes in one video
 
