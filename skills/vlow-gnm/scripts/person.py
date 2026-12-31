@@ -1482,6 +1482,9 @@ def make(given, out, keep=None):
     c = np.ones((len(T0), 3)) * [0.34, 0.09, 0.085]
     c[groups["teeth"]] = (0.78, 0.74, 0.66)
     c[component == 4] = (0.40, 0.12, 0.11)
+    # little light comes past the lips: without this the back teeth shine as bright as the front ones
+    mouth_ = np.isin(component, (3, 4))
+    c *= (1 - 0.75 * ramp(T0[mouth_, 2].max() - T0[:, 2], 0.010, 0.032))[:, None]
     part_of("Mouth", faces(3, 4), material([1, 1, 1], 0.4), c, True)
     c = np.ones((len(T0), 3)) * [0.66, 0.62, 0.58]
     for s_ in (1, -1):  # white is only bright beside the iris; the lids shade it, the corners are red
