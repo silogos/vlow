@@ -16,7 +16,7 @@ and do not answer with a command unless they ask for one. Say what you did in pl
 Check this once, before the first video:
 - Python 3.10 or newer. The studio itself needs no packages.
 - Node.js 22 or newer, for [HyperFrames](https://hyperframes.heygen.com), and FFmpeg, for voice and rendering. Writing and building work without them; looking at a video does not.
-- `python3 studio.py tools` tells whether Node.js and FFmpeg are there, and which voices, sounds and picture tools are ready. Check the versions yourself.
+- `python3 studio.py tools` tells whether Node.js and FFmpeg are there, and which voices, sounds and picture tools are ready. It also looks outside PATH, in the usual folders.
 - Internet, because HyperFrames is downloaded by itself the first time, and GSAP is loaded from the network. Mention it, no need to ask.
 
 Something missing? Say what it is for and ask before installing it. Optional, to see that everything works: `python3 studio.py media one-text-file`, then `snap one-text-file 5`.
@@ -32,6 +32,7 @@ Something missing? Say what it is for and ask before installing it. Optional, to
 | `vlow-series` | the same characters, place, voices and look in every episode |
 | `vlow-first-viewer` | is the script clear? A reader who knows nothing tells you, before voice and animation |
 | `vlow-visuals` | what a scene shows. It leads to the skills for a single visual tool |
+| `vlow-camera` | the camera of a 3D scene: nothing important behind the words, shot sizes, moves, cuts |
 | `vlow-realistic` | anything realistic in 3D, made of code, also turns a plain 3D scene into a real-looking one: objects, rooms with window light, houses, stone, plants, palms and rice fields, mist, water, cars, a wet race track, rain, night and passing hours |
 | `vlow-gnm` | realistic people made from numbers instead of a photo: any build, with clothes, hair, gestures, moods and a mouth that speaks |
 | `vlow-lipsync` | a mouth that takes the shape of every sound, for any avatar and any voice |
@@ -89,6 +90,7 @@ Files that are no longer needed at all go to the system trash, not to `tmp/`.
 2. Improvements that apply to every video go into the skill, not copied into a project. What one series shares goes into `videos/series/`.
 3. Respect the tools the user chose, also when the studio does not know them. Do not use paid tools (`--yes`, or your own paid connectors) without their approval.
 4. Do not make an MP4 (`render`) unless the user asks. They review in Studio, the page `preview` opens in a normal browser.
+   Can the user not open your Studio, as in a chat with a remote sandbox? Show `snap` images instead and offer the MP4. Someone who asked for a finished video file has asked for the render.
 5. Do not invent facts or numbers. Every number on screen needs a source.
 6. Ask before installing packages or downloading files. Exception: HyperFrames, which `npx` downloads the first time a command runs.
 7. Change skills in `skills/`, not in the pointer folders. After adding a skill or changing a `description`, run `python3 studio.py agents`.

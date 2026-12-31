@@ -1,0 +1,20 @@
+<!-- Puts a subject in the part of the picture that no words cover, for every engine built on "three". Include it after "three". Usage is in the vlow-camera skill. -->
+<script>
+  /* [left, top, right, bottom] in the picture, free of subtitles and app buttons. build fills it in from the video type and the format */
+  const clearArea = AREA === SCREEN ? %%CLEAR_SCREEN%% : %%CLEAR_PICTURE%%;
+  /* -> [position, target, lens] for aim(...framing(...)); also between two of them with mix() or keys().
+     top: the highest point of the subject. show: how much below it is to be seen, in the units of the scene. wide: how much must fit from left to right.
+     turn, up: degrees around the subject and above it. area: another clearArea */
+  const framing = (top, { show = 0.6, wide = 0, turn = 0, up = 0, lens = 50, area = clearArea } = {}) => {
+    const [w, h] = AREA, [x0, y0, x1, y1] = area, half = 18 / lens / Math.max(1, w / h);
+    const scale = Math.min((y1 - y0) / show, wide ? (x1 - x0) / wide : Infinity); /* pixels for one unit */
+    const far = h / 2 / scale / half, a = rad(turn), b = rad(up);
+    const back = [sin(a) * cos(b), -cos(a) * cos(b), sin(b)], right = [cos(a), sin(a), 0], above = [-sin(a) * sin(b), cos(a) * sin(b), cos(b)];
+    /* the point in the middle of the picture, seen from the top of the subject */
+    const dx = (w / 2 - (x0 + x1) / 2) / scale, dy = (y0 - h / 2) / scale;
+    const target = top.map((v, i) => v + right[i] * dx + above[i] * dy);
+    return [target.map((v, i) => v + back[i] * far), target, lens];
+  };
+  /* cuts without a movement: cutTo(t, [[0, wideShot], [at('word'), closeShot]]) */
+  const cutTo = (t, shots) => shots.reduce((now, s) => (t >= s[0] ? s : now), shots[0])[1];
+</script>

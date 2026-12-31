@@ -193,6 +193,7 @@ Measured on a laptop with an M1 Pro: ten scenes, 3 minutes 16 seconds, 17 files 
 
 ## See Also
 
-- `vlow-threejs` — the engine: stage, camera, timing, light
+- `vlow-threejs` — the engine: stage, timing, light
+- `vlow-camera` — people and things clear of the words, shots, moves, cuts
 - `vlow-blender` — rendered clips, the block world
 - `vlow-tools` — making files with other tools

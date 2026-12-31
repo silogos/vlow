@@ -38,7 +38,7 @@ Use `vlow-blender` for what only a real render can show. For technical line draw
 | --- | --- |
 | Stage | `setup({ sky, ambient, sun, tint, direction, range })`: sky colour, ambient strength, sun strength, ambient colour, sun direction, shadow range. Without `sky` the background is transparent |
 | Mood | `mood({ sky, ambient, sun, tint })` inside `animate`, such as day to night; `blend(colourA, colourB, n)` for a colour in between |
-| Camera | `aim(pos, target, lens, shake, t)`; lens in mm, larger is closer |
+| Camera | `aim(pos, target, lens, shake, t)`; lens in mm, larger is closer. Clear of the words, shot sizes, moves and cuts: `vlow-camera` |
 | Motion | `animate((t) => { ... })`, called for every frame |
 | Timing | `linear`, `smooth`, `spring` (pops in with a bounce), `hop` (jump), `keys(t, [[seconds, value], ...])` |
 | Objects | `box(size, pos, material, parent, corner, studs)`, `ball`, `cylinder`, `line`, `text`, `pivot` (an empty handle to group and turn things) |
@@ -96,6 +96,7 @@ A speech bubble that follows a character is in `examples/with-threejs/scenes/par
 
 ## See Also
 
+- `vlow-camera` — where the camera stands, for every scene in this engine
 - `vlow-realistic` — makes any scene in this engine realistic with `realistic()` and `makeReal()`: light, surfaces, roofs, plants, rooms, mist, water, weather, night, cars, racing
 - `vlow-blender-live` — models from a GLB file in this engine, and `photo()`
 - `vlow-blender` — rendered clips

@@ -93,6 +93,26 @@ def slots(part, box):
     return {f"{part}_{k}".upper(): v for k, v in box.items()}
 
 
+def clear(f, kind, words, full=False):
+    """[left, top, right, bottom] of the picture that no words, and on a tall phone screen no app buttons, cover. In pixels of the picture, or of the screen for <full>."""
+    w, h = f["width"], f["height"]
+    if full:
+        x, y, scale, (pw, ph) = 0, 0, 1, (w, h)
+    else:
+        pw, ph = kind["visual"]
+        part = min((p for p, n in kind["parts"].items() if n), key=lambda p: abs(kind["parts"][p][0] - pw) + abs(kind["parts"][p][1] - ph))
+        x, y, scale = f[part]["left"], f[part]["top"], f[part]["scale"]
+    tall = h / w > 1.6
+    seen = [max(x, 0), max(y, h * 0.151 if tall else 0), min(x + pw * scale, w), min(y + ph * scale, h * 0.65 if tall else h)]
+    left, top = words["left"], words["top"]
+    right, bottom = left + words["width"], top + words["height"]
+    if left < seen[2] and right > seen[0] and top < seen[3] and bottom > seen[1]:  # the largest strip beside, above or below the words
+        a, b, c, d = seen
+        seen = max(([a, b, c, top], [a, bottom, c, d], [a, b, left, d], [right, b, c, d]), key=lambda s: max(0, s[2] - s[0]) * max(0, s[3] - s[1]))
+    gap = 0.03 * ph
+    return [round(v) for v in ((seen[0] - x) / scale, (seen[1] - y) / scale + gap, (seen[2] - x) / scale, (seen[3] - y) / scale - gap)]
+
+
 def values(f, kind):
     """Values for the templates in the vlow-type-* skills and kit/index.html"""
     w, h = f["width"], f["height"]

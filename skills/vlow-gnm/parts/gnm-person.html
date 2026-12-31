@@ -54,7 +54,7 @@
       leather: { h: 'n1(p*.75)+.7*n1(p*1.7)+.3*n1(p*.2)', tone: '.05*n1(p*.08)', deep: 0.07, soft: 0.02 },
       satin: { h: 'n1(p*vec2(3.,.2))', tone: '.0', deep: 0.012, soft: 0.05 },
     };
-    const weave = (m, name) => {
+    const weave = (m, name, scale) => {
       const f = FABRICS[name]; if (!f) return; if (name === 'satin') m.roughness = 0.38;
       m.onBeforeCompile = (s) => {
         s.vertexShader = 'varying vec3 clothPlace; varying vec3 clothSide;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nclothPlace = position * 100.; clothSide = normal;');
@@ -68,26 +68,26 @@
           .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
             { vec2 p = clothFlat(), px = dFdx(clothPlace.xy), a = abs(clothSide.z) > abs(clothSide.x) ? dFdx(clothPlace.xy) : dFdx(clothPlace.zy), b = abs(clothSide.z) > abs(clothSide.x) ? dFdy(clothPlace.xy) : dFdy(clothPlace.zy);
               float near = 1. - smoothstep(.5, 1.6, length(a) + length(b));  /* threads finer than a pixel would only flicker */
-              if (near > 0.) { float h = clothHigh(p); vec3 X = dFdx(-vViewPosition) * 100., Y = dFdy(-vViewPosition) * 100., R1 = cross(Y, normal), R2 = cross(normal, X); float d = dot(X, R1);
+              if (near > 0.) { float h = clothHigh(p); vec3 X = dFdx(-vViewPosition) * ${(100 / scale).toFixed(1)}, Y = dFdy(-vViewPosition) * ${(100 / scale).toFixed(1)}, R1 = cross(Y, normal), R2 = cross(normal, X); float d = dot(X, R1);
                 vec3 g = sign(d) * ((clothHigh(p + a) - h) * R1 + (clothHigh(p + b) - h) * R2) * ${(f.deep * 2).toFixed(3)} * near;
                 g *= min(1., .7 * abs(d) / max(length(g), 1e-9));  /* steep places would sparkle */ if (abs(d) > 1e-9) normal = normalize(abs(d) * normal - g); } }`)
           .replace('#include <opaque_fragment>', `{ float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); outgoingLight += min(outgoingLight, vec3(1.)) * rim * ${(f.soft * 6).toFixed(2)}; }
             #include <opaque_fragment>`);
       };
-      m.customProgramCacheKey = () => 'cloth-' + name; m.needsUpdate = true;
+      m.customProgramCacheKey = () => 'cloth-' + name + scale; m.needsUpdate = true;
     };
 
-    /* at: [x, y] on the ground. turn: degrees, 0 faces the camera side (-y), plus turns to the person's left. sentences and say: as in lipsync. seed: other moments for blinks and small movements.
+    /* at: [x, y] on the ground. turn: degrees, 0 faces the camera side (-y), plus turns to the person's left. scale: 0.1 in a scene in metres, such as room(). sentences and say: as in lipsync. seed: other moments for blinks and small movements.
        own: arms, poses and faces of your own, { arms: {...}, poses: {...}, faces: {...} } */
-    return (model, { at: spot = [0, 0], turn = 0, seed = 1, sentences, say, language, own = {} } = {}) => {
+    return (model, { at: spot = [0, 0], turn = 0, scale = 1, seed = 1, sentences, say, language, own = {} } = {}) => {
       Object.assign(ARMS, own.arms); Object.assign(POSES, own.poses); Object.assign(FACES, own.faces);
       const mouth = lipsync({ sentences, say, language });
-      place(model.o, [spot[0], spot[1], spot[2] || 0]); model.o.rotation.z = rad(turn);
+      place(model.o, [spot[0], spot[1], spot[2] || 0]); model.o.rotation.z = rad(turn); model.o.scale.setScalar(scale);
       let rest = null; const morphs = [];
       /* the resting body, read once: every bone stands upright, so a turn is about the body's own axes. x to its left, y up, z forward */
       const read = () => {
         rest = { pos: {}, arm: {} };
-        model.o.traverse((n) => { if (n.material && n.material.userData.fabric && !n.material.userData.woven) { n.material.userData.woven = true; weave(n.material, n.material.userData.fabric); } });
+        model.o.traverse((n) => { if (n.material && n.material.userData.fabric && !n.material.userData.woven) { n.material.userData.woven = true; weave(n.material, n.material.userData.fabric, scale); } });
         const where = (n) => { const p = V3(0, 0, 0); for (let o = model.part(n); o && o.isBone; o = o.parent) p.add(o.position); return p; };
         ['right', 'left'].forEach((s) => {
           const k = s === 'left' ? 1 : -1, S = where(`${s}_arm`), E = where(`${s}_elbow`), W = where(`${s}_hand`), M = where(`${s}_hand_middle_1`), I = where(`${s}_hand_index_1`), P = where(`${s}_hand_pinky_1`), T = where(`${s}_hand_thumb_4`);
@@ -145,6 +145,8 @@
         model, o: model.o, bend,
         /* where a bone is now -> [x, y, z] in the scene, for aim() and follow() */
         where: (n = 'head', offset) => model.where(n, offset),
+        /* the highest point when standing, hair included -> [x, y, z] in the scene, for framing(). Call it inside animate, once the model is there */
+        top: () => { const { x, y, z } = model.o.position; return [x, y, z + (model.info.height || 17) * scale]; },
         /* pose, face: [[second, name or your own], ...]. look: 'camera', [x, y, z], or [[second, place], ...]. takes: seconds one pose takes to become the next. talk: 0..1, how much the body moves along with the voice.
            bones: { name: [nod, turn, tilt] } added at the end. mouth: false keeps the lips still */
         act: (t, { pose = [[0, 'stand']], face = [[0, 'calm']], look = 'camera', takes = 0.55, talk = 1, bones = {}, mouth: speaks = true } = {}) => {

@@ -20,7 +20,7 @@ python3 studio.py new <p> type=short             # from an empty page
 
 ## Picture
 - The area is 1080×1920 in every size. In a wide video it stands on the right with the words beside it.
-- Words sit at 290–580. Keep faces, text and important events between 560 and 1248, and text left of 888. Below and to the right of that the app's buttons and caption cover the picture, so put ground, tables and legs there.
+- Words sit at 290–580. Keep faces, text and important events between 560 and 1248, and text left of 888. Below and to the right of that the app's buttons and caption cover the picture, so put ground, tables and legs there. In 3D, `vlow-camera` does this by itself.
 - Does the picture itself need the top, such as a chat or a headline? Move the words of that scene: `#chat-subtitle { top: 1080px; }`, or hide them when the picture already shows every word: `#chat-subtitle { display: none; }`.
 - Text on screen: 40 px or more. It is watched on a phone.
 

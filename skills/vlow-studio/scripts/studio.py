@@ -52,7 +52,11 @@ import sys
 import time
 from pathlib import Path
 
-from kit import agents, channel, tools, formats, kinds, needs, settings, paths, media, script, assemble, posting, results, series, templates, thumbnail, viewer, voice, themes, timing
+if sys.version_info < (3, 10):
+    newer = next((p for p in map(shutil.which, ["python3.%d" % n for n in range(19, 9, -1)] + ["/opt/homebrew/bin/python3", "/usr/local/bin/python3"]) if p and p != sys.executable), None)
+    sys.exit("VLOW needs Python 3.10 or newer. This is %d.%d (%s)." % (*sys.version_info[:2], sys.executable) + ("\n  Use this one instead: " + newer + " studio.py ..." if newer else ""))
+
+from kit import agents, channel, tools, formats, kinds, needs, programs, settings, paths, media, script, assemble, posting, results, series, templates, thumbnail, viewer, voice, themes, timing
 
 ROOT = paths.WORK
 HYPERFRAMES = "hyperframes@0.10.46"
@@ -376,8 +380,9 @@ def list_tools(as_json):
                          "online": t["online"], "dir": paths.short(t["dir"]), "about": t.get("about", ""), "options": t.get("options", {}), "setup": t.get("setup", "")})
     if as_json:
         return print(json.dumps(rows, indent=2, ensure_ascii=False))
-    base = [n for n, ok in (("Node.js (npx)", shutil.which("npx")), ("FFmpeg", shutil.which("ffmpeg"))) if not ok]
-    print("base\n  " + ("not installed: " + ", ".join(base) if base else "Node.js and FFmpeg ready"))
+    wrong = programs.node()
+    print("base\n  " + (wrong or f"Node.js {'.'.join(map(str, programs.version()))} ready: {shutil.which('node')}"))
+    print("  " + (f"FFmpeg ready: {shutil.which('ffmpeg')}" if shutil.which("ffmpeg") else "FFmpeg was not found, on PATH or in the usual folders. Installed somewhere else? Add its folder to PATH."))
     for kind in tools.KINDS:
         print(kind)
         for r in (x for x in rows if x["kind"] == kind):
@@ -389,12 +394,14 @@ def list_tools(as_json):
 def install_agents():
     if paths.SKILLS != ROOT / "skills":
         sys.exit(f"These skills already live in {paths.short(paths.SKILLS)}, so no pointers are needed.")
-    changed, skipped = agents.install(everywhere=True)
+    changed, skipped, locked = agents.install(everywhere=True)
     for folder, who in agents.FOLDERS.items():
         print(f"  {folder:<16} {who}")
     print(f"  {len(agents.skills())} skills, {len(changed)} pointers changed. Other agents read AGENTS.md.")
     for s in skipped:
         print(f"  Skipped: {s} already exists and was not made by this studio.")
+    if locked:
+        sys.exit(f"  Not allowed to write: {', '.join(locked)}. Run this command once outside the sandbox: python3 studio.py agents")
 
 
 def build(p, force_script=False, light=False):
@@ -449,8 +456,9 @@ def show_viewer(p):
 
 
 def hyperframes(p, *args, force_script=False, light=False):
-    if not shutil.which("npx"):
-        sys.exit("npx not found. Install Node.js 22 or newer.")
+    wrong = programs.node()
+    if wrong:
+        sys.exit(wrong)
     if "--stop" not in args:
         total = build(p, force_script, light)
         late = [t for t in args[2].split(",") if args[0] == "snapshot" and re.fullmatch(r"[\d.]+", t) and float(t) >= total] if len(args) > 2 else []
@@ -522,8 +530,9 @@ def show_results(name, values, as_json):
 
 
 def make_thumbnail(p):
-    if not shutil.which("npx"):
-        sys.exit("npx not found. Install Node.js 22 or newer.")
+    wrong = programs.node()
+    if wrong:
+        sys.exit(wrong)
     r = thumbnail.draw(p, lambda *args: subprocess.run([shutil.which("npx"), "--yes", HYPERFRAMES, "snapshot", *args], cwd=p, capture_output=True, text=True, encoding="utf-8", errors="replace"))
     if r["new"]:
         print("  New skeleton: thumbnail.html. Give it a picture and fewer words, then run this again.")
@@ -552,13 +561,16 @@ def main():
     if not sys.argv[1].startswith("-") and sys.argv[1] not in COMMANDS:
         sys.exit(f"There is no command \"{sys.argv[1]}\".{closest(sys.argv[1], COMMANDS)}\n  Commands: {', '.join(COMMANDS)}")
     a = ap.parse_args()
+    programs.extend()
     if a.fps is not None:
         if a.command != "render": sys.exit("--fps is only for render.")
         if not re.fullmatch(r"\d+", a.fps) or not 1 <= int(a.fps) <= 240: sys.exit("--fps must be a whole number from 1 to 240, such as 60.")
     if a.light and a.command not in ("preview", "build"): sys.exit("--light is only for preview and build, so that pictures and the final video always have full quality.")
     if paths.missing_skills(): sys.exit("These skills must be in the same folder: " + ", ".join(paths.missing_skills()))
     if a.command == "agents": return install_agents()
-    if agents.install()[0]: print("Skill pointers for AI agents updated.", file=sys.stderr)
+    changed, _, locked = agents.install()
+    if changed: print("Skill pointers for AI agents updated.", file=sys.stderr)
+    if locked: print(f"Skill pointers not updated, no permission to write: {', '.join(locked)}. Everything else works. To update them: python3 studio.py agents, outside the sandbox.", file=sys.stderr)
     if a.command == "tools": return list_tools(a.json)
     if a.command == "themes": return list_themes()
     if a.command == "formats": return list_formats()

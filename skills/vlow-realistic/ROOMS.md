@@ -31,7 +31,7 @@ Contents: a room with daylight, rain on the window by day and by night, a car th
 | `soft`, `bounce`, `fill` | Light of the sky through the glass; light that comes back from the sunny spot; what is left in the darkest corner |
 | `haze`, `dust` | How well the sunbeams and the dust in them are seen. The result has `haze(0..1)` for `animate` |
 | `inside(kind, options)` | `matter` for indoors. The kinds that fit: `boards` (floor), `tegel` (tiles of 30 cm), `timber` (furniture), `cloth`, `rug` |
-| `bed`, `table`, `chair`, `shelf`, `potted` | `(pos, { turn, wood, ... })`. `pos` is the middle on the floor, so half the depth away from the wall. They face the camera; `turn: 180` lets a chair look at a desk behind it; a table with `drawer: true` is a nightstand |
+| `bed`, `table`, `chair`, `shelf`, `potted` | `(pos, { turn, wood, ... })`, as in `table([0, 1, 0], { size: [1.2, 0.6, 0.75] })`. `size` in metres: bed `[1.5, 2.05]`, table `[1.2, 0.6, 0.75]` (width, depth, height), shelf `[0.9, 0.28, 1.9]`; the seat of a chair is at 0.46. `pos` is the middle on the floor, so half the depth away from the wall. They face the camera; `turn: 180` lets a chair look at a desk behind it; a table with `drawer: true` is a nightstand |
 | `rug`, `framed`, `curtain`, `drape`, `pillow` | `drape([w, d], drop, pos, material)` is any cloth laid over something. `framed(size, pos, { draw })` takes a function that paints on a canvas |
 | `shadeLamp(pos, { height, power })` | A lamp on a table, with `on(0..1)`. Needs `three-photo` |
 
@@ -47,6 +47,7 @@ Contents: a room with daylight, rain on the window by day and by night, a car th
 - The view outside is bright and pale, as in a photo. Put a tree or a hill there; an empty horizon looks false.
 - `dayTime` works here as well, with the part `three-weather`: the spot of sun wanders over the wall when hours pass. Use `INDOOR` in place of `FILM`, and `range: 6`, or shadows become coarse.
 - Use `inside` for your own things too. Other materials do not know that they are indoors and glow in dark corners.
+- A person from `vlow-gnm` is ten times too large here: give `person()` the option `scale: 0.1`.
 - Something lived-in makes a room: a chair that is not straight, a crooked rug, books that lean.
 - Windows and lamps get softer shadows from more `samples`: 8 is good, 4 shows steps.
 

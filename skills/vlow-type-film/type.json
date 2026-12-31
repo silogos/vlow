@@ -1,5 +1,5 @@
 {
-  "about": "The picture fills the screen and tells the story, with only small subtitles below. No card, title or avatar.",
+  "about": "The picture fills the screen and tells the story, with only small subtitles below. No card, title or avatar. For wide videos: in 9:16 the picture fills only a third of the screen, so take short there.",
   "keys": [],
   "parts": {"picture": [1920, 1080], "subtitle": null},
   "visual": [1920, 1080]
