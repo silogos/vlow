@@ -99,7 +99,7 @@ Looking for a face? Make a row of seeds and let the user choose. Keep the JSON i
 
 ## Acting
 
-`person(model, { at: [x, y], turn, scale, seed, sentences, say, language, own })`. `turn` is in degrees. Give everyone in a scene another `seed`, or they blink together. `sentences: [1, 3]` are the sentences this person says, `[]` only listens, as in `vlow-lipsync`.
+`person(model, { at: [x, y], turn, scale, seed, sentences, say, language, own })`. `turn` is in degrees. Give everyone in a scene another `seed`, or they blink together. `sentences: [1, 3]` are the sentences of this scene that this person says, counted from 1; leave it out when only one person speaks, `[]` only listens, as in `vlow-lipsync`.
 
 `act(t, {...})` inside `animate`:
 

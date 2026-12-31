@@ -46,6 +46,8 @@ Contents: a room with daylight, rain on the window by day and by night, a car th
 - **One bright side.** One large window from the side with a darker far wall looks better than light everywhere. Raise `fill` only when things get lost.
 - The view outside is bright and pale, as in a photo. Put a tree or a hill there; an empty horizon looks false.
 - `dayTime` works here as well, with the part `three-weather`: the spot of sun wanders over the wall when hours pass. Use `INDOOR` in place of `FILM`, and `range: 6`, or shadows become coarse.
+- People or walls look pale and washed out: lower `exposure` in `photo()` first, to about 1.4. Judge it in the widest and in the closest scene, they differ.
+- Metal mirrors the room by itself, seen once when the scene begins.
 - Use `inside` for your own things too. Other materials do not know that they are indoors and glow in dark corners.
 - A person from `vlow-gnm` is ten times too large here: give `person()` the option `scale: 0.1`.
 - Something lived-in makes a room: a chair that is not straight, a crooked rug, books that lean.

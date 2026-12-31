@@ -64,7 +64,7 @@
     /* ---------- sounds -> time. Every word has its own time; inside it, vowels take longer than consonants ---------- */
     const FPS = 60, clamp = (x) => Math.max(0, Math.min(1, x));
     const make = ({ words, volume, length, language = 'en', say = {}, sentences, spans = [], lead = 0.03, soft = 0.085 } = {}) => {
-      const N = Math.ceil(length * FPS) + 2, own = sentences && sentences.map((n) => { if (!spans[n - 1]) throw new Error(`lip sync: sentence ${n} does not exist, this scene has ${spans.length}. One line of the script is one sentence`); return spans[n - 1]; }), mine = (t) => !own || own.some(([a, b]) => t >= a - 0.05 && t <= b + 0.05), level = (t) => (mine(t) ? volume(t) : 0);
+      const N = Math.ceil(length * FPS) + 2, own = sentences && sentences.map((n) => { if (!spans[n - 1]) throw new Error(`lip sync: sentence ${n} does not exist, this scene has ${spans.length}. One line of the script is one sentence, and the first is 1, not 0`); return spans[n - 1]; }), mine = (t) => !own || own.some(([a, b]) => t >= a - 0.05 && t <= b + 0.05), level = (t) => (mine(t) ? volume(t) : 0);
       const spelled = Object.fromEntries(Object.entries(say).map(([k, v]) => [k.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), v])), list = [];
       words.forEach(([w, t0, t1], i) => {
         if (!mine((t0 + t1) / 2)) return;
