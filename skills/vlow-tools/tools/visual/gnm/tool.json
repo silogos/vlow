@@ -1,0 +1,12 @@
+{
+  "about": "A realistic person with bones, a talking face, hair and clothes, from a small description in JSON, with Google's GNM Body. Saved as GLB and drawn live by a scene.",
+  "setup": "Read the skill vlow-gnm. It needs the GNM Body model (75 MB, one download, ask first) and numpy or Blender.",
+  "options": {
+    "source": "required, a .json file in the project folder that describes the person",
+    "format": "glb"
+  },
+  "run": [
+    "{python}",
+    "./run.py"
+  ]
+}

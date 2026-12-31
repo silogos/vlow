@@ -1,0 +1,183 @@
+<!-- Moves the people made by vlow-gnm. Include it after three, three-model and lipsync. Usage is in the vlow-gnm skill.
+     const budi = person(loadModel('budi'), { at: [0, 0], turn: 0 });   budi.act(t, { pose: [[0, 'stand'], [at('hello'), 'wave']], face: [[0, 'smile']], look: 'camera' }) inside animate() -->
+<script>
+  const person = (() => {
+    const V3 = (x, y, z) => new THREE.Vector3(x, y, z), ARM = ['to', 'elbow', 'palm', 'fingers'];
+    /* Where an arm goes, as [outward, up, forward] from the shoulder; 1 is the length of the arm. The same numbers fit both arms and every body.
+       to: the wrist. elbow: the side the elbow points to. palm: where the palm faces. fingers: where the fingers point. curl: bend of thumb, index, middle, ring and little finger, 0 straight to 1 closed */
+    const ARMS = {
+      down: { to: [0.16, -0.96, 0.10], elbow: [0.3, 0, -1], palm: [-1, 0, 0.15], fingers: [0.05, -1, 0.1], curl: [0.2, 0.18, 0.24, 0.28, 0.32] },
+      open: { to: [0.30, -0.46, 0.52], elbow: [0.5, -0.8, -0.5], palm: [-0.35, 0.9, 0.3], fingers: [0.35, 0.1, 1], curl: [0, 0.08, 0.14, 0.18, 0.2] },
+      offer: { to: [0.12, -0.34, 0.68], elbow: [0.4, -1, -0.2], palm: [-0.2, 1, 0.1], fingers: [0.1, 0.05, 1], curl: [0, 0.06, 0.1, 0.12, 0.14] },
+      chest: { to: [-0.34, -0.36, 0.42], elbow: [1, -0.7, 0], palm: [0.1, 0, -1], fingers: [-1, 0.25, 0.1], curl: [0.1, 0.12, 0.14, 0.16, 0.18] },
+      point: { to: [0.10, -0.10, 0.80], elbow: [0.6, -1, 0], palm: [-0.3, -1, 0], fingers: [0, 0.1, 1], curl: [0.6, 0, 0.9, 0.95, 0.95] },
+      side: { to: [0.80, -0.06, 0.28], elbow: [0, -1, -0.4], palm: [0, 0.2, 1], fingers: [1, 0.15, 0.1], curl: [0.1, 0, 0.1, 0.14, 0.16] },
+      up: { to: [0.16, 0.16, 0.42], elbow: [0.8, -1, 0], palm: [-0.2, 0, 1], fingers: [0, 1, 0.05], curl: [0.6, 0, 0.92, 0.95, 0.95] },
+      wave: { to: [0.42, 0.20, 0.36], elbow: [0.7, -1, 0], palm: [0, 0, 1], fingers: [0.12, 1, 0], curl: [0, 0.02, 0.04, 0.04, 0.04] },
+      think: { to: [-0.22, -0.02, 0.44], elbow: [0.4, -1, 0.1], palm: [-0.7, 0.1, -0.7], fingers: [-0.4, 0.9, -0.1], curl: [0.3, 0.25, 0.8, 0.9, 0.9] },
+      hip: { to: [0.13, -0.66, 0.06], elbow: [1, 0, -0.35], palm: [-0.6, -0.4, -0.5], fingers: [-0.6, -0.4, 0.6], curl: [0.2, 0.2, 0.25, 0.3, 0.3] },
+      thumb: { to: [0.05, -0.28, 0.55], elbow: [0.6, -1, 0], palm: [-1, 0, 0], fingers: [0, 0.05, 1], curl: [-0.3, 1, 1, 1, 1] },
+      peace: { to: [0.18, 0.08, 0.44], elbow: [0.8, -1, 0], palm: [0, 0, 1], fingers: [0, 1, 0], curl: [0.9, 0, 0, 0.95, 0.95] },
+      hold: { to: [-0.04, -0.40, 0.56], elbow: [0.8, -0.8, -0.2], palm: [-1, 0.1, 0], fingers: [0, 0.15, 1], curl: [0.35, 0.4, 0.42, 0.45, 0.45] },
+      fold: { to: [-0.15, -0.60, 0.53], elbow: [1, 0, -0.3], palm: [-0.1, -0.2, -1], fingers: [-1, -0.38, 0.12], curl: [0.15, 0.3, 0.34, 0.38, 0.4] },
+      under: { to: [-0.13, -0.66, 0.45], elbow: [1, 0, -0.3], palm: [-0.1, -0.2, -1], fingers: [-1, -0.30, 0.10], curl: [0.3, 0.3, 0.34, 0.38, 0.4] },
+    };
+    /* both arms, and what the trunk and head do: [nod, turn, tilt] in degrees */
+    const POSES = {
+      stand: {}, fold: { right: 'fold', left: 'under' }, open: { right: 'open', left: 'open' }, explain: { right: 'open', left: 'down', trunk: [0, 3, 0] }, offer: { right: 'offer', left: 'offer', trunk: [4, 0, 0] },
+      me: { right: 'chest' }, point: { right: 'point', trunk: [2, 6, 0] }, side: { right: 'side', trunk: [0, -8, 0], head: [0, -10, 0] }, idea: { right: 'up', head: [-3, 0, 3] }, wave: { right: 'wave', head: [0, 0, 4] },
+      think: { right: 'think', left: 'under', head: [4, 6, 5] }, hips: { right: 'hip', left: 'hip', trunk: [-2, 0, 0] }, good: { right: 'thumb' }, peace: { right: 'peace', head: [0, 0, 5] }, hold: { right: 'hold', left: 'hold' },
+      shrug: { right: 'open', left: 'open', shoulders: 9, head: [0, 0, 7] },
+    };
+    const FACES = {
+      calm: { smile: 0.08 }, smile: { smile: 0.75, squint: 0.15 }, laugh: { smile: 1, squint: 0.5, A: 0.25 }, surprise: { browup: 1, wide: 0.8, O: 0.25 }, sad: { browsad: 0.9, frown: 0.6 }, angry: { browdown: 1, squint: 0.4, frown: 0.35 },
+      doubt: { browdown: 0.45, squint: 0.35, frown: 0.3 }, curious: { browup: 0.6, wide: 0.25, smile: 0.12 },
+    };
+    const FINGERS = ['thumb', 'index', 'middle', 'ring', 'pinky'], find = (list, k, what) => { if (typeof k !== 'string') return k; if (list[k]) return list[k]; throw new Error(`person: there is no ${what} "${k}". Choose from: ${Object.keys(list).join(', ')}`); };
+    const armOf = (a) => { const p = find(ARMS, a || 'down', 'arm'); return { ...ARMS.down, ...p }; };
+    const poseOf = (k) => { const p = find(POSES, k, 'pose'); return { right: armOf(p.right), left: armOf(p.left), trunk: p.trunk || [0, 0, 0], head: p.head || [0, 0, 0], shoulders: p.shoulders || 0 }; };
+    /* which two entries of [[second, value], ...] are mixed at t. A change takes `takes` seconds and begins at its second */
+    const between = (t, list, takes) => { let i = 0; while (i < list.length - 1 && list[i + 1][0] <= t) i += 1; return i ? [list[i - 1][1], list[i][1], smooth(t, list[i][0], Math.max(0.05, Math.min(takes, i < list.length - 1 ? list[i + 1][0] - list[i][0] : takes)))] : [list[0][1], list[0][1], 1]; };
+    const frame = (a, n) => { const x = a.clone().normalize(), z = x.clone().cross(n).normalize(), y = z.clone().cross(x); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); };
+    const euler = ([nod = 0, turn = 0, tilt = 0]) => new THREE.Quaternion().setFromEuler(new THREE.Euler(rad(nod), rad(turn), rad(tilt), 'YXZ'));
+
+    /* The threads of a fabric, calculated in the shader: h is the height of the cloth at a place in millimetres, tone how light a thread is there. soft: the light that cloth catches at its outline */
+    const FABRICS = {
+      cotton: { h: 'sin(p.x*3.6)*sin(p.y*3.6)+.5*n1(p*vec2(.25,2.2))', tone: '.05*(n1(p*vec2(.12,1.6))+n1(p*vec2(1.6,.12)))', deep: 0.05, soft: 0.10 },
+      jersey: { h: 'abs(sin(p.x*2.1))*1.5+.35*sin(p.y*4.+abs(sin(p.x*2.1))*2.)', tone: '.04*n1(p*.35)', deep: 0.06, soft: 0.16 },
+      pique: { h: 'sin((p.x+p.y)*1.9)*sin((p.x-p.y)*1.9)*1.4', tone: '.03*n1(p*.3)', deep: 0.09, soft: 0.14 },
+      denim: { h: 'sin((p.x+p.y*1.2)*1.9)+.7*n1(p*vec2(1.8,.3))', tone: '.15*n1(p*vec2(.8,.04))+.10*n1(p*vec2(.24,.012))+.16*sin((p.x+p.y*1.2)*1.9)*near', deep: 0.10, soft: 0.04 },
+      twill: { h: 'sin((p.x+p.y*1.4)*2.9)+.3*n1(p)', tone: '.05*n1(p*vec2(1.2,.07))', deep: 0.05, soft: 0.10 },
+      crepe: { h: 'n1(p*1.6)+.6*n1(p*3.1)', tone: '.03*n1(p*.2)', deep: 0.05, soft: 0.20 },
+      linen: { h: 'sin(p.x*2.6+n1(p*vec2(.3,.04))*2.)+sin(p.y*2.6+n1(p*vec2(.04,.3))*2.)', tone: '.13*(n1(p*vec2(.9,.04))+n1(p*vec2(.04,.9)))', deep: 0.07, soft: 0.10 },
+      wool: { h: 'abs(sin(p.x*.85))*2.4+.5*sin(p.y*1.7+abs(sin(p.x*.85))*2.4)+.4*n1(p*2.)', tone: '.10*abs(sin(p.x*.85))-.06+.05*n1(p*.4)', deep: 0.12, soft: 0.26 },
+      leather: { h: 'n1(p*.75)+.7*n1(p*1.7)+.3*n1(p*.2)', tone: '.05*n1(p*.08)', deep: 0.07, soft: 0.02 },
+      satin: { h: 'n1(p*vec2(3.,.2))', tone: '.0', deep: 0.012, soft: 0.05 },
+    };
+    const weave = (m, name) => {
+      const f = FABRICS[name]; if (!f) return; if (name === 'satin') m.roughness = 0.38;
+      m.onBeforeCompile = (s) => {
+        s.vertexShader = 'varying vec3 clothPlace; varying vec3 clothSide;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nclothPlace = position * 100.; clothSide = normal;');
+        s.fragmentShader = `varying vec3 clothPlace; varying vec3 clothSide;
+          float n0(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x) * 2. - 1.; }
+          float n1(vec2 p) { p += 400.; vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return mix(mix(n0(i), n0(i + vec2(1, 0)), f.x), mix(n0(i + vec2(0, 1)), n0(i + 1.), f.x), f.y); }
+          float clothHigh(vec2 p) { return ${f.h}; }
+          vec2 clothFlat() { return abs(clothSide.z) > abs(clothSide.x) ? clothPlace.xy : clothPlace.zy; }\n` + s.fragmentShader
+          .replace('#include <color_fragment>', `#include <color_fragment>
+            { vec2 p = clothFlat(); float near = 1. - smoothstep(.5, 1.6, length(fwidth(p))); diffuseColor.rgb *= 1. + ${f.tone}; }`)
+          .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+            { vec2 p = clothFlat(), px = dFdx(clothPlace.xy), a = abs(clothSide.z) > abs(clothSide.x) ? dFdx(clothPlace.xy) : dFdx(clothPlace.zy), b = abs(clothSide.z) > abs(clothSide.x) ? dFdy(clothPlace.xy) : dFdy(clothPlace.zy);
+              float near = 1. - smoothstep(.5, 1.6, length(a) + length(b));  /* threads finer than a pixel would only flicker */
+              if (near > 0.) { float h = clothHigh(p); vec3 X = dFdx(-vViewPosition) * 100., Y = dFdy(-vViewPosition) * 100., R1 = cross(Y, normal), R2 = cross(normal, X); float d = dot(X, R1);
+                vec3 g = sign(d) * ((clothHigh(p + a) - h) * R1 + (clothHigh(p + b) - h) * R2) * ${(f.deep * 2).toFixed(3)} * near;
+                g *= min(1., .7 * abs(d) / max(length(g), 1e-9));  /* steep places would sparkle */ if (abs(d) > 1e-9) normal = normalize(abs(d) * normal - g); } }`)
+          .replace('#include <opaque_fragment>', `{ float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); outgoingLight += min(outgoingLight, vec3(1.)) * rim * ${(f.soft * 6).toFixed(2)}; }
+            #include <opaque_fragment>`);
+      };
+      m.customProgramCacheKey = () => 'cloth-' + name; m.needsUpdate = true;
+    };
+
+    /* at: [x, y] on the ground. turn: degrees, 0 faces the camera side (-y), plus turns to the person's left. sentences and say: as in lipsync. seed: other moments for blinks and small movements.
+       own: arms, poses and faces of your own, { arms: {...}, poses: {...}, faces: {...} } */
+    return (model, { at: spot = [0, 0], turn = 0, seed = 1, sentences, say, language, own = {} } = {}) => {
+      Object.assign(ARMS, own.arms); Object.assign(POSES, own.poses); Object.assign(FACES, own.faces);
+      const mouth = lipsync({ sentences, say, language });
+      place(model.o, [spot[0], spot[1], spot[2] || 0]); model.o.rotation.z = rad(turn);
+      let rest = null; const morphs = [];
+      /* the resting body, read once: every bone stands upright, so a turn is about the body's own axes. x to its left, y up, z forward */
+      const read = () => {
+        rest = { pos: {}, arm: {} };
+        model.o.traverse((n) => { if (n.material && n.material.userData.fabric && !n.material.userData.woven) { n.material.userData.woven = true; weave(n.material, n.material.userData.fabric); } });
+        const where = (n) => { const p = V3(0, 0, 0); for (let o = model.part(n); o && o.isBone; o = o.parent) p.add(o.position); return p; };
+        ['right', 'left'].forEach((s) => {
+          const k = s === 'left' ? 1 : -1, S = where(`${s}_arm`), E = where(`${s}_elbow`), W = where(`${s}_hand`), M = where(`${s}_hand_middle_1`), I = where(`${s}_hand_index_1`), P = where(`${s}_hand_pinky_1`), T = where(`${s}_hand_thumb_4`);
+          const upper = E.clone().sub(S), lower = W.clone().sub(E), fingers = M.clone().sub(W), hinge = upper.clone().cross(V3(0, 0, 1)).normalize();
+          const palm = I.clone().sub(W).cross(P.clone().sub(W)).normalize(); if (palm.dot(T.clone().sub(W)) < 0) palm.negate();
+          const axes = {};
+          FINGERS.forEach((f) => [1, 2, 3].forEach((j) => {
+            const a = where(`${s}_hand_${f}_${j}`), d = where(`${s}_hand_${f}_${j + 1}`).sub(a), to = f === 'thumb' ? where(`${s}_hand_ring_1`).addScaledVector(palm, 0.2).sub(a) : palm;
+            axes[f + j] = d.cross(to).normalize();
+          }));
+          rest.arm[s] = { k, S, a: upper.length(), b: lower.length(), upper: frame(upper, hinge).invert(), lower: frame(lower, hinge).invert(), hand: frame(fingers, palm).invert(), axes };
+        });
+        ['Face', 'Mouth', 'Brows', 'Lashes', 'Hair', 'Veil'].forEach((n) => { try { model.part(n).traverse((o) => { if (o.morphTargetInfluences) morphs.push(o); }); } catch (e) { /* made without it */ } });
+      };
+      const bone = (n, q) => { model.part(n).quaternion.copy(q); };
+      const bend = (n, turns) => bone(n, euler(turns));
+      /* the distance from a place to the clothed trunk, negative inside; far away outside the measured box */
+      const gap = (x, y, z) => {
+        const f = model.info.field; if (!f) return 9; const [nx, ny, nz] = f.many, u = (x - f.low[0]) / f.step, v = (y - f.low[1]) / f.step, w = (z - f.low[2]) / f.step;
+        if (u < 0 || v < 0 || w < 0 || u >= nx - 1 || v >= ny - 1 || w >= nz - 1) return 9;
+        const i = Math.floor(u), j = Math.floor(v), k = Math.floor(w), a = u - i, b = v - j, c = w - k; let sum = 0;
+        for (let q = 0; q < 8; q += 1) { const A = q & 1, B = (q >> 1) & 1, C = q >> 2; sum += f.d[((i + A) * ny + j + B) * nz + k + C] * (A ? a : 1 - a) * (B ? b : 1 - b) * (C ? c : 1 - c); } return sum;
+      };
+      const wayOut = (h) => { const e = 0.3, n = V3(gap(h.x + e, h.y, h.z) - gap(h.x - e, h.y, h.z), gap(h.x, h.y + e, h.z) - gap(h.x, h.y - e, h.z), gap(h.x, h.y, h.z + e) - gap(h.x, h.y, h.z - e)); if (Math.abs(n.x) + Math.abs(n.y) + Math.abs(n.z) > 4) n.set(0, 0, 1); n.y *= 0.4; return n.normalize(); };
+      const reach = (s, p, wave) => {
+        const r = rest.arm[s], L = r.a + r.b, dir = (v) => V3(v[0] * r.k, v[1], v[2]), to = dir(p.to).multiplyScalar(L);
+        let d, line, E, low, hinge;
+        const solve = () => {
+          d = clamp(to.length(), Math.abs(r.a - r.b) * 1.05, L * 0.995); line = to.clone().normalize(); const pole = dir(p.elbow); pole.addScaledVector(line, -pole.dot(line)).normalize();
+          const along = (r.a * r.a - r.b * r.b + d * d) / (2 * d), out = Math.sqrt(Math.max(0, r.a * r.a - along * along));
+          E = line.clone().multiplyScalar(along).addScaledVector(pole, out); low = line.clone().multiplyScalar(d).sub(E); hinge = pole.clone().cross(line).normalize();
+        };
+        solve();
+        /* the arm cannot enter the body: places along forearm, palm and bent fingers have a thickness, and whatever comes nearer than that moves the wrist out the shortest way.
+           [where, thickness, how much a move of the wrist moves this place] */
+        const f = dir(p.fingers).normalize(), limb = [[0.45, 0.46, 0.5], [0.65, 0.42, 0.7], [0.85, 0.36, 0.9], [1, 0.32, 1]], inner = dir(p.palm).normalize(), bent = clamp((p.curl[2] + p.curl[3]) / 2), fingers0 = [[0.45, 0, 0.24], [0.95, 0.05, 0.24], [1.3 - 0.45 * bent, 0.75 * bent, 0.24], [1.65 - 0.9 * bent, 1.0 * bent, 0.22]];
+        for (let i = 0; i < 8; i += 1) {
+          let worst = 0, way = null; const test = (h, thick, share) => { const deep = (thick - gap(h.x, h.y, h.z)) / share; if (deep > worst) { worst = deep; way = wayOut(h); } };
+          limb.forEach(([q, thick, share]) => test(low.clone().multiplyScalar(q).add(E).add(r.S), thick, share)); fingers0.forEach(([q, c, thick]) => test(f.clone().multiplyScalar(q).addScaledVector(inner, c).add(E).add(low).add(r.S), thick, 1));
+          if (worst < 0.01) break; to.copy(E).add(low).addScaledVector(way, Math.min(worst, 1.2)); solve();
+        }
+        const up = frame(E, hinge).multiply(r.upper), fingers = dir(p.fingers).normalize(); if (wave) fingers.applyAxisAngle(dir(p.palm).normalize(), wave);
+        const palm = dir(p.palm); palm.addScaledVector(fingers, -palm.dot(fingers)).normalize();
+        const hand = frame(fingers, palm).multiply(r.hand); let fore = frame(low, hinge).multiply(r.lower);
+        /* the forearm takes over most of the hand's twist, as the two bones in it do */
+        const axis = low.clone().normalize(), q = hand.clone().multiply(fore.clone().invert()); if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w);
+        const twist = 2 * Math.atan2(q.x * axis.x + q.y * axis.y + q.z * axis.z, q.w); fore = new THREE.Quaternion().setFromAxisAngle(axis, twist * 0.6).multiply(fore);
+        bone(`${s}_arm`, up); bone(`${s}_elbow`, up.clone().invert().multiply(fore)); bone(`${s}_hand`, fore.clone().invert().multiply(hand));
+        FINGERS.forEach((f, i) => [1, 2, 3].forEach((j) => bone(`${s}_hand_${f}_${j}`, new THREE.Quaternion().setFromAxisAngle(r.axes[f + j], p.curl[i] * rad(f === 'thumb' ? [18, 34, 40][j - 1] : [70, 92, 58][j - 1])))));
+      };
+      const mixArm = (a, b, n) => Object.fromEntries([...ARM, 'curl'].map((k) => [k, mix(a[k], b[k], n)]));
+      const blinkAt = (t) => { let best = 0; for (let i = 0; i < DUR / 2.4 + 2; i += 1) { const x = t - (i * 3.1 + 2.1 * rand(seed * 31 + i) - 0.6); if (x > 0 && x < 0.24) best = Math.max(best, x < 0.07 ? x / 0.07 : x < 0.11 ? 1 : 1 - (x - 0.11) / 0.13); } return best; };
+
+      return {
+        model, o: model.o, bend,
+        /* where a bone is now -> [x, y, z] in the scene, for aim() and follow() */
+        where: (n = 'head', offset) => model.where(n, offset),
+        /* pose, face: [[second, name or your own], ...]. look: 'camera', [x, y, z], or [[second, place], ...]. takes: seconds one pose takes to become the next. talk: 0..1, how much the body moves along with the voice.
+           bones: { name: [nod, turn, tilt] } added at the end. mouth: false keeps the lips still */
+        act: (t, { pose = [[0, 'stand']], face = [[0, 'calm']], look = 'camera', takes = 0.55, talk = 1, bones = {}, mouth: speaks = true } = {}) => {
+          let height; try { height = model.info.height; } catch (e) { height = 0; } if (!height) return;  /* not made yet */
+          if (!rest) read();
+          const list = typeof pose === 'string' ? [[0, pose]] : pose, moods = typeof face === 'string' ? [[0, face]] : face, m = mouth(t), loud = speaks ? m.loud * talk : 0, s = seed * 1.7;
+          const [from, to, n] = between(t, list, takes), a = poseOf(from), b = poseOf(to), late = between(t - 0.07, list, takes)[2];
+          /* breathing, small shifts of weight, and a beat with the voice */
+          const breath = sin(t * 1.7 + s), sway = sin(t * 0.63 + s) + 0.5 * sin(t * 1.07 + 2 * s), beat = loud * (0.6 + 0.4 * sin(t * 5.3 + s));
+          const trunk = mix(a.trunk, b.trunk, n), head = mix(a.head, b.head, late), raise = mix(a.shoulders, b.shoulders, n);
+          bend('hips', [0, 0.8 * sway, 0]); bend('spine_1', [trunk[0] * 0.4, trunk[1] * 0.35, 0.7 * sway]); bend('spine_2', [trunk[0] * 0.3 - 0.4 * breath, trunk[1] * 0.35, -0.4 * sway]); bend('spine_3', [trunk[0] * 0.3 - 0.5 * breath, trunk[1] * 0.3, -0.3 * sway]);
+          ['right', 'left'].forEach((side) => {
+            const p = mixArm(a[side], b[side], n), lifted = clamp((p.to[1] + 0.9) / 0.4), hands = mixArm(a[side], b[side], late); p.palm = hands.palm; p.fingers = hands.fingers; p.curl = hands.curl;
+            p.to = [p.to[0] + 0.012 * sway * lifted, p.to[1] + (0.03 * beat + 0.006 * breath) * lifted, p.to[2] + 0.02 * beat * lifted];
+            const isWave = (k) => k === 'wave' || (POSES[k] && POSES[k][side] === 'wave'), w = (isWave(from) ? 1 - n : 0) + (isWave(to) ? n : 0);
+            bend(`${side}_shoulder`, [0, 0, (side === 'left' ? 1 : -1) * (raise + 0.4 * breath)]); reach(side, p, w ? w * 0.34 * sin(t * 11) : 0);
+          });
+          /* eyes go first, the head follows with a part of the way */
+          const places = Array.isArray(look) && Array.isArray(look[0]) ? look : [[0, look]], [p0, p1, k] = between(t, places, 0.32), spotOf = (p) => (p === 'camera' ? camera.position.toArray() : p);
+          const aimAt = mix(spotOf(p0), spotOf(p1), k), eyes = V3(0, model.info.eyes, 0), local = model.o.worldToLocal(V3(...aimAt)), dx = local.x, dz = -local.y, dy = local.z - eyes.y;
+          const side = clamp(Math.atan2(dx, dz) * 180 / pi, -75, 75), above = clamp(Math.atan2(dy, Math.hypot(dx, dz)) * 180 / pi, -40, 40), wander = 1.4 * sin(t * 0.9 + 3 * s), nod = -2.6 * beat + 0.8 * sin(t * 1.3 + s);
+          const h = [head[0] - above * 0.55 - nod, head[1] + side * 0.62 + wander - trunk[1], head[2] + 1.2 * sin(t * 0.8 + s)];
+          bend('neck', h.map((v) => v * 0.4)); bend('head', h.map((v) => v * 0.6));
+          ['left_eye', 'right_eye'].forEach((e) => bend(e, [clamp(-above * 0.45 + nod - head[0], -18, 18), clamp(side * 0.38 - wander - head[1], -26, 26), 0]));
+          Object.entries(bones).forEach(([k2, v]) => { const q = model.part(k2).quaternion; q.multiply(euler(v)); });
+          /* face: the mood, the sound and the blink are added up */
+          const f = {}, add = (k2, v) => { f[k2] = (f[k2] || 0) + v; }, [f0, f1, fn] = between(t, moods, 0.35), quiet = 1 - 0.55 * clamp(m.loud * 2);
+          [[f0, 1 - fn], [f1, fn]].forEach(([k2, v]) => Object.entries(find(FACES, k2, 'face')).forEach(([q, u]) => add(q, u * v * (['smile', 'frown', 'A', 'O'].includes(q) && speaks ? quiet : 1))));
+          if (speaks) [[m.a, 1 - m.mix], [m.b, m.mix]].forEach(([k2, v]) => { if (k2 !== 'rest' && k2 !== 'idle') add(k2, v * 0.92); });
+          add('browup', 0.22 * beat); add('blink', blinkAt(t) * (1 - 0.5 * clamp(f.squint || 0)));
+          morphs.forEach((o) => { o.morphTargetInfluences.fill(0); Object.entries(f).forEach(([k2, v]) => { const i = o.morphTargetDictionary[k2]; if (i !== undefined) o.morphTargetInfluences[i] = clamp(v, 0, 1.15); }); });
+        },
+      };
+    };
+  })();
+</script>

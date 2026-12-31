@@ -33,6 +33,7 @@ Something missing? Say what it is for and ask before installing it. Optional, to
 | `vlow-first-viewer` | is the script clear? A reader who knows nothing tells you, before voice and animation |
 | `vlow-visuals` | what a scene shows. It leads to the skills for a single visual tool |
 | `vlow-realistic` | anything realistic in 3D, made of code, also turns a plain 3D scene into a real-looking one: objects, rooms with window light, houses, stone, plants, palms and rice fields, mist, water, cars, a wet race track, rain, night and passing hours |
+| `vlow-gnm` | realistic people made from numbers instead of a photo: any build, with clothes, hair, gestures, moods and a mouth that speaks |
 | `vlow-lipsync` | a mouth that takes the shape of every sound, for any avatar and any voice |
 | `vlow-tools` | voice, sounds, music and visuals with any tool |
 | `vlow-themes` | the look: size, colours, fonts |
