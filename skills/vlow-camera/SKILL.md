@@ -20,7 +20,7 @@ Include `three-camera` after `three`. Say where the top of the subject is and ho
   });
 </script>
 ```
-`build` knows where the words of this video type and size are, so the same line works in `short`, `film`, `interview`, `explainer` and `promo`, also inside `<full>`.
+`build` knows where the words of this video type and size are, so the same line works in `short`, `film`, `interview`, `explainer` and `promo`, also inside `<full>`. It leaves a small gap at the edges: in `short`, where 560 to 1248 is safe, the head begins at 638.
 
 ## `framing(top, options)`
 

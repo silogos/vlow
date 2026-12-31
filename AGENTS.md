@@ -16,7 +16,7 @@ and do not answer with a command unless they ask for one. Say what you did in pl
 ## Setup
 Check this once, before the first video:
 - Python 3.10 or newer. The studio itself needs no packages.
-- Node.js 22 or newer, for [HyperFrames](https://hyperframes.heygen.com), and FFmpeg, for voice and rendering. Writing and building work without them; looking at a video does not.
+- Node.js 22 or newer, for [HyperFrames](https://hyperframes.heygen.com), and FFmpeg, for voice and rendering. Writing and building work without them; `check`, `snap`, `preview` and `render` do not, so find out before the first scene.
 - `python3 studio.py tools` tells whether Node.js and FFmpeg are there, and which voices, sounds and picture tools are ready. It also looks outside PATH, in the usual folders.
 - A voice worth publishing. `edge` is natural and free: when `tools` says it is not ready, offer its small install now, together with the choices for the video. `say` on macOS is only for tests.
 - Internet, because HyperFrames is downloaded by itself the first time, and GSAP is loaded from the network. Mention it, no need to ask.
