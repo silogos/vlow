@@ -75,6 +75,7 @@ Working examples of the contract. They may be used as they are, changed, or copi
 | `visual` | `file` | images, videos and 3D models (`.glb`) from any tool in `assets/visual/` | – |
 | `visual` | `blender` | 3D objects and motion as a clip, free | skill `vlow-blender` |
 | `visual` | `blender-glb` | a 3D model the scene draws live, free | skill `vlow-blender-live` |
+| `visual` | `gnm` | a realistic person who talks and gestures, free | skill `vlow-gnm` |
 
 With `edge` and `elevenlabs`, word times come from the engine. With the others they are estimated from the audio and can be slightly off.
 `edge` uses Microsoft's speech service through edge-tts, which is not an official Microsoft product.
