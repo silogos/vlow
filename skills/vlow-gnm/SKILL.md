@@ -37,11 +37,16 @@ A file somewhere else: set the variable `GNM_BODY` to it. The script needs numpy
   const budi = person(loadModel('budi'), { at: [0, 0], turn: 0 });
   animate((t) => {
     budi.act(t, { pose: [[0, 'stand'], [at('hello'), 'wave'], [at('this'), 'explain']], face: [[0, 'smile']], look: 'camera' });
-    aim([0, -24, 14.5], [0, 0, 13], 50);
+    aim([0, -24, 14.8], [0, 0, 14.5], 50);
   });
 </script>
 ```
 Then `python3 studio.py media <p>`. 10 units are 1 metre, so a person is about 17 high with the eyes near 15.5. The feet stand on 0, the face looks towards -y.
+
+**Another shot, or another video type?** `vlow-camera` keeps the head clear of the words by itself: `aim(...framing(budi.top(), { show: 4 }))` inside `animate`. `top()` is the highest point of the person, hair included. The camera above fits a person of 170 cm in `short`.
+
+**In a scene in metres**, such as `room()` and everything else in `vlow-realistic`: `person(model, { scale: 0.1, at: [0.4, 1.2] })`. `at`, the camera and `range` are then in metres too, so the camera above becomes `aim([0, -2.4, 1.48], [0, 0, 1.45], 50)`. Do not shrink `person.o` yourself: the threads of the cloth would become too coarse.
+Include `three-room` and the other parts of the place before `lipsync` and `gnm-person`.
 
 ## The person
 
@@ -102,7 +107,7 @@ Looking for a face? Make a row of seeds and let the user choose. Keep the JSON i
 
 ## Acting
 
-`person(model, { at: [x, y], turn, seed, sentences, say, language, own })`. `turn` is in degrees. Give everyone in a scene another `seed`, or they blink together. `sentences: [1, 3]` are the sentences this person says, `[]` only listens, as in `vlow-lipsync`.
+`person(model, { at: [x, y], turn, scale, seed, sentences, say, language, own })`. `turn` is in degrees. Give everyone in a scene another `seed`, or they blink together. `sentences: [1, 3]` are the sentences this person says, `[]` only listens, as in `vlow-lipsync`.
 
 `act(t, {...})` inside `animate`:
 
@@ -135,7 +140,7 @@ Put it in the list instead of a name, or name it with `own: { poses: { ... } }`.
 - **Prints are for tops and the gamis only.** Trousers, jackets, hijab and shoes have one colour. Other garments, such as a blazer with lapels, a skirt or a hat: add one to `person.py`, or dress the GLB in Blender and export it with the same names of bones and shapes (`vlow-blender-live`).
 - **Room between people.** Below 60 cm (6 units) apart, sleeves of neighbours go through each other.
 - **Elbows and shoulders** lose some thickness when bent far. This version of GNM Body has no correction for that.
-- **Size.** About 14 to 18 MB and 180,000 to 260,000 triangles each, up to 23 MB and 320,000 with a jacket, and 15 to 35 seconds to make. Far away or many people: fewer `samples` in `photo()`.
+- **Size.** About 14 to 18 MB and 180,000 to 260,000 triangles each, up to 23 MB and 320,000 with a jacket, and 15 to 35 seconds to make. Far away or many people: fewer `samples` in `photo()`. Playing in Studio is smoother with `preview <p> --light`. Without a graphics chip, as in many cloud sandboxes, every picture takes seconds: work with `samples: 1` and a few `snap`s, and set it back before the render.
 - `media` makes a person again when the JSON changes. After changing `person.py` itself, change the JSON too, or delete the old file in `assets/gen/`.
 
 ## Real people

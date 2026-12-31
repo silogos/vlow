@@ -42,10 +42,10 @@ def pointer(name, front):
 
 
 def install(everywhere=False):
-    """Bring the pointers in line with skills/. Without `everywhere`, only folders that already exist. -> (changed, skipped because they are not pointers)"""
+    """Bring the pointers in line with skills/. Without `everywhere`, only folders that already exist. -> (changed, skipped because they are not pointers, locked: this program may not write there, as in a sandbox)"""
     if SKILLS != WORK / "skills":  # copied straight into an agent's folder, so no pointers are needed
-        return [], []
-    changed, skipped, known = [], [], skills()
+        return [], [], []
+    changed, skipped, locked, known = [], [], [], skills()
     for folder in FOLDERS:
         home = WORK / folder
         if not everywhere and not home.is_dir():
@@ -58,13 +58,21 @@ def install(everywhere=False):
             if old is not None and SIGN not in old:
                 skipped.append(f"{folder}/{name}")
                 continue
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8", newline="\n")
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8", newline="\n")
+            except OSError:
+                locked.append(f"{folder}/{name}")
+                continue
             changed.append(f"{folder}/{name}")
         for path in sorted(home.glob("*/SKILL.md")):  # skills that were deleted or renamed
             if path.parent.name not in known and SIGN in path.read_text(encoding="utf-8"):
-                path.unlink()
-                if not any(path.parent.iterdir()):
-                    path.parent.rmdir()
+                try:
+                    path.unlink()
+                    if not any(path.parent.iterdir()):
+                        path.parent.rmdir()
+                except OSError:
+                    locked.append(f"{folder}/{path.parent.name}")
+                    continue
                 changed.append(f"{folder}/{path.parent.name} (removed)")
-    return changed, skipped
+    return changed, skipped, locked

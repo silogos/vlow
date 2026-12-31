@@ -26,7 +26,7 @@ Until it is filled in, both speak with the same voice. For real voices, or two d
 
 ## Picture
 - The area is 1080×1920. Subtitles sit at top 1050–1240, the lower limit of the safe area of Reels, TikTok and Shorts. Keep faces and important events between 290 and 1040; below that, bodies and legs are fine.
-- Change the camera angle with the speaker: both first, then close on the one answering.
+- Change the camera angle with the speaker: both first, then close on the one answering. In a scene with `three`: `vlow-camera`.
 - Set and characters stay the same within an episode. The same two people in another episode: `vlow-series`.
 
 ## Common Mistakes

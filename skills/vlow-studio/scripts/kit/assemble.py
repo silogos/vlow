@@ -48,7 +48,8 @@ def skeleton(template, sid, words):
 
 
 def outdated(template, sid, source, words):
-    """Is this still the skeleton `build` wrote, for a word that has left the script? Only then is it written again; a scene somebody worked on never is."""
+    """Is this still the skeleton `build` wrote, for a word that has left the script? Only then is it written again; a scene somebody worked on never is.
+    words=None: is it that skeleton at all? For the skeleton of another video type, after the type was changed."""
     bits = re.split(r"%%([A-Z_]+)%%", template)
     holes = [x for x in bits[1::2] if x != "ID"]
     m = re.fullmatch("".join(re.escape(x) if i % 2 == 0 else re.escape(sid) if x == "ID" else r"([^\n]*?)" for i, x in enumerate(bits)), source)
@@ -59,7 +60,7 @@ def outdated(template, sid, source, words):
     except json.JSONDecodeError:
         return False
     same = all(m[i + 1] == {"WORD": js(word), "TEXT": html.escape(str(word))}[x] for i, x in enumerate(holes))
-    return same and key(str(word)) not in {key(w["w"]) for w in words}
+    return same and (words is None or key(str(word)) not in {key(w["w"]) for w in words})
 
 
 def reserved(kind):
@@ -323,11 +324,12 @@ def read(project, force_script=False):
     names, pictures, solid, kind = [], {}, set(), kinds.load(cfg.get("type", kinds.DEFAULT))
     taken, lost = reserved(kind), []
     blank = (kind["dir"] / "skeleton.html").read_text(encoding="utf-8")
+    others = {(kinds.load(n)["dir"] / "skeleton.html").read_text(encoding="utf-8") for n in kinds.names()} - {blank}
     for s in scenes:
         path, where = project / "scenes" / f"{s['id']}.html", f"scenes/{s['id']}.html"
         source = None if not path.exists() else path.read_text(encoding="utf-8")
         s["new"], s["write"] = source is None, False
-        if s["new"] or outdated(blank, s["id"], source, s["words"]):
+        if s["new"] or outdated(blank, s["id"], source, s["words"]) or any(outdated(o, s["id"], source, None) for o in others):
             s["write"], source = True, skeleton(blank, s["id"], s["words"])
         s["source"] = source
         source, s["libs"] = libraries(parts(project, s["id"], source, where), where)
@@ -401,6 +403,9 @@ def build(project, force_script=False, light=False):
         box = shape["subtitle-only"] if not body and "subtitle-only" in shape else shape["subtitle"]
         box = {**box, "size": round(box["size"] * zoom)}
         blocks = [b for x in s["sentences"] for b in x["blocks"]]
+        for slot, whole in (("%%CLEAR_PICTURE%%", False), ("%%CLEAR_SCREEN%%", True)):  # the part three-camera
+            if slot in s["script"]:
+                s["script"] = s["script"].replace(slot, js(formats.clear(shape, kind, box, whole)))
         own = {"THEME": themes.css(s["theme"]), "COLORS": themes.js(s["theme"])} if s["theme"] else {}
         pages[sid] = fill(tpl["scene"], {
             **look, **own, **formats.slots("subtitle", box), "FULL": full, "ID": sid, "CSS": s["css"], "BODY": body, "SCRIPT": models(s["models"], items, where, notes, project) + speech(s, r["loud"], cfg) + s["script"], "SUBTITLES": subtitles(sid, blocks, box), "DUR": s["dur"], "START": s["start"], "FIRST": js(s is scenes[0]),

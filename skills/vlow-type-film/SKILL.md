@@ -12,7 +12,7 @@ The picture tells the story. The workflow and how to write scenes are in the `vl
 ```bash
 python3 studio.py new <p> type=film format=landscape
 ```
-`landscape` suits it best. In other formats the picture stays 16:9 with the subtitle below it.
+`landscape` suits it best. In other formats the picture stays 16:9 with the subtitle below it: in 9:16 it fills only a third of the screen and the rest is background. For a tall video that fills the screen use `type=short`.
 
 ## Making it easy to follow
 - **One place.** Use one world for the whole video and move the camera through it, so viewers know which part they are looking at.

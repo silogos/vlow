@@ -216,6 +216,7 @@ Each can be asked for, seen and corrected on its own, and `reveal` shows them on
 
 ## See Also
 
-- `vlow-threejs` — the engine: stage, camera, timing, light
+- `vlow-threejs` — the engine: stage, timing, light
+- `vlow-camera` — people and things clear of the words, shots, moves, cuts
 - `vlow-blender-live` — models from a file, and every setting of `photo()`
 - `vlow-visuals` — choosing the right kind of picture
