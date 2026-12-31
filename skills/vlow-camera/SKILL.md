@@ -48,6 +48,14 @@ In a tall video less is enough, because the picture goes on under the app button
 One unit is a metre in `vlow-realistic`. People of `vlow-gnm` are 10 units a metre unless they have `scale: 0.1`, so there `show` is 4 instead of 0.4. `person.top()` gives their `top`, hair included; it works only inside `animate`.
 For others, count hair, a hat or a raised arm in `top`. Five centimetres too low are clearly visible in a close shot.
 
+## Things: a cup, a tool, a product
+
+The same `framing`, with the top of the thing. `show` is about 1.5 times its height, so a cup of 9 cm wants 0.13; with the numbers of a person it becomes a dot. In a tall video more than half of the picture lies below the thing, so look down on it: `up: 30` to `50` fills that half with the table instead of the cupboard under it, and shows what is in a cup.
+```js
+aim(...framing([0, 1.2, 0.84], { show: 0.13, up: 48, turn: -15, lens: 70 }));    // a mug on a table of 75 cm
+```
+Is it large enough? In a `snap` the thing should fill at least a third of the width.
+
 ## Moves and cuts
 
 ```js

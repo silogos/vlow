@@ -57,18 +57,20 @@ Someone who talks in a room, complete:
 <part name="lipsync">
 <part name="gnm-person">
 <script>
-  setup({ ambient: 0.22, sun: 5, tint: '#D6E6F6', direction: [58, 0, -68], range: 6 }); air({ mist: 160 }); photo({ ...INDOOR, samples: 4 });
+  setup({ ambient: 0.4, sun: 5, tint: '#FFE9CC', direction: [74, 0, -50], range: 6 }); air({ mist: 160 }); photo({ ...INDOOR, samples: 4 });
   land([60, 60], () => -0.5, matter('ground'));
-  room([4, 4, 2.7], { floor: inside('tegel'), walls: inside('plaster', { color: '#C9D2C4' }), windows: [{ wall: 'left', at: 0.2, sill: 0.85, size: [1.6, 1.4] }] });
-  table([0.9, 1.2, 0]); chair([-1, 1.2, 0]);
-  const budi = person(loadModel('budi'), { at: [0, 0.5], scale: 0.1 });
+  room([4, 4, 2.7], { floor: inside('boards', { along: 'y' }), walls: inside('plaster', { color: '#D9C9AE' }), windows: [{ wall: 'left', at: 0.2, sill: 0.85, size: [1.6, 1.4], curtain: '#B9A98C' }], bounce: 0 });
+  shelf([1.05, 1.84, 0]); framed([0.6, 0.45], [-0.75, 1.99, 1.6]); potted([-1.1, 1.5, 0]);   // [x, y, height] in metres, 0 is on the floor; the back wall is at y = 2
+  const budi = person(loadModel('budi'), { at: [0, 0.3], scale: 0.1 });
   animate((t) => {
     budi.act(t, { pose: [[0, 'explain']], look: 'camera' });
     aim(...framing(budi.top(), { show: 0.6, lens: 35 }));
   });
 </script>
 ```
-More about rooms: `skills/vlow-realistic/ROOMS.md`. The order of all parts is in the `SKILL.md` beside it.
+This is a start, not the room of every video: put in it what the words are about, so that a sentence about a lamp shows a lamp, and change the camera or the pose with it.
+Here the sun passes behind the person and lands on the wall. If you turn it or move the person, look at a `snap`: an edge of sunlight across the body looks like a fault. `bounce: 0` because light that comes back from a sunny wall behind someone shines through them, as a white line under the chin.
+More about rooms: `skills/vlow-realistic/ROOMS.md`. Your own things, such as a cup with `lathe`, also need the part `three-real`, before `three-room`. The order of all parts is in the `SKILL.md` beside it.
 
 ## The person
 
@@ -125,6 +127,7 @@ Put it in the list instead of a name, or name it with `own: { poses: { ... } }`.
 
 - **Look at full-size pictures** of every pose from the camera of the scene, from the side too.
 - **Hands stay out of the body by themselves.** The file holds the distance to the clothed trunk at every place around it; forearm, palm and fingers are pushed out the shortest way. The face, the other hand, other people and things in the scene are not part of that.
+- **Not too close.** From about `show: 0.4` (in metres) the face looks natural; closer, hair and eyes give away that it is a model. End a video on a smile or a gesture instead of a close-up.
 - **Best from the knees or the waist up.** The people stand; they do not walk or sit by themselves. Legs can be turned with `bones`, but the feet do not stay on the ground on their own.
 - **Folds are made once**, with the arms down, and then move along with the bones. Arms high above the head pull the cloth in a less natural way.
 - **Prints are for tops and the gamis only.** Trousers, jackets, hijab and shoes have one colour. Other garments, such as a blazer with lapels, a skirt or a hat: add one to `person.py`, or dress the GLB in Blender and export it with the same names of bones and shapes (`vlow-blender-live`).

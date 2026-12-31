@@ -628,10 +628,15 @@ def main():
     if a.command == "needs":
         data = needs.listing(p, a.project)
         return print(json.dumps(data, indent=2, ensure_ascii=False)) if a.json else needs.show(data)
-    if a.command == "check": return hyperframes(p, "check", force_script=a.estimate)
+    if a.command == "check":
+        code = hyperframes(p, "check", force_script=a.estimate)
+        print("  Which warnings can be ignored: skills/vlow-studio/CHECKING.md")
+        return code
     if a.command == "snap":
         if not a.values: sys.exit("Give the seconds, such as: python3 studio.py snap " + a.project + " 1,4")
-        return hyperframes(p, "snapshot", "--at", ",".join(a.values), force_script=a.estimate)
+        code = hyperframes(p, "snapshot", "--at", ",".join(a.values), force_script=a.estimate)
+        print("  A picture that is empty or lacks something? snap does not show mistakes in the code of a scene, check does.")
+        return code
     if a.command == "posting": return prepare_posting(p)
     if a.command == "thumbnail": return make_thumbnail(p)
     if a.command == "preview": return hyperframes(p, "preview", "--stop") if a.stop else preview(p, a.keep, a.estimate, a.light)

@@ -28,7 +28,7 @@ Contents: a room with daylight, rain on the window by day and by night, a car th
 | --- | --- |
 | `room([width, depth, height], options)` | Floor in the middle of `pos`. A wall is only seen from inside, so the camera may stand behind the front wall and still look in |
 | `windows` | Up to 4: `{ wall: 'left', 'right', 'back' or 'front', at, sill, size: [w, h], panes: [across, up], blinds, curtain }`. `at`: metres from the middle of the wall; `blinds`: number of slats, about 12, half open and fixed; they hang in front of the glass, so for rain on the window from nearby leave them out; `curtain`: a colour |
-| `soft`, `bounce`, `fill` | Light of the sky through the glass; light that comes back from the sunny spot; what is left in the darkest corner |
+| `soft`, `bounce`, `fill` | Light of the sky through the glass; light that comes back from the sunny spot (it has no shadow: `bounce: 0` when that spot is behind a person); what is left in the darkest corner |
 | `haze`, `dust` | How well the sunbeams and the dust in them are seen. The result has `haze(0..1)` for `animate` |
 | `inside(kind, options)` | `matter` for indoors. The kinds that fit: `boards` (floor), `tegel` (tiles of 30 cm), `timber` (furniture), `cloth`, `rug` |
 | `bed`, `table`, `chair`, `shelf`, `potted` | `(pos, { turn, wood, ... })`, as in `table([0, 1, 0], { size: [1.2, 0.6, 0.75] })`. `size` in metres: bed `[1.5, 2.05]`, table `[1.2, 0.6, 0.75]` (width, depth, height), shelf `[0.9, 0.28, 1.9]`; the seat of a chair is at 0.46. `pos` is the middle on the floor, so half the depth away from the wall. They face the camera; `turn: 180` lets a chair look at a desk behind it; a table with `drawer: true` is a nightstand |
