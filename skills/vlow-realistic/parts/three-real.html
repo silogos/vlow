@@ -45,6 +45,19 @@
     const pts = outline.map(([r, z]) => new THREE.Vector2(Math.max(r, 0.0001), z)), way = sharp ? pts : new THREE.SplineCurve(pts).getPoints(pts.length * 8).map((v) => v.setX(Math.max(v.x, 0.0001)));
     const g = new THREE.LatheGeometry(way, round).rotateX(pi / 2), o = mesh(g, mat, pos, parent); o.material.side = THREE.DoubleSide; return o;
   };
+  /* steam over something hot: soft wisps that rise from pos and dissolve. height, width in metres; amount: how thick; speed; seed: another shape. Returns the object with on(0..1), to use inside animate */
+  const steam = (pos, { height = 0.16, width = 0.09, amount = 1, speed = 1, seed = 1, parent } = {}) => {
+    const lit = { value: new THREE.Color() }, k = { value: amount }, o = attach(new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { lit, k, wClock: worldClock, look: { value: new THREE.Vector4(width, height, speed, seed * 7.3) } },
+      vertexShader: 'uniform vec4 look; varying vec2 u; void main() { u = vec2(uv.x * 2. - 1., uv.y); vec3 o = (modelMatrix * vec4(0., 0., 0., 1.)).xyz, d = cameraPosition - o, side = normalize(vec3(-d.y, d.x, 1e-5)); gl_Position = projectionMatrix * viewMatrix * vec4(o + side * position.x * look.x + vec3(0., 0., position.y * look.y), 1.); }',
+      fragmentShader: `uniform vec4 look; uniform vec3 lit; uniform float k, wClock; varying vec2 u;\n${WORLD_NOISE}
+        void main() { float t = wClock * look.z, y = u.y, tall = look.y / look.x; vec3 p = vec3(u.x * 1.1, y * tall * .8 - t * .55, look.w + t * .12);
+          float bend = (wCloud(p * .8 + 5.) - .47) * 1.5 * smoothstep(0., .7, y), x = u.x + bend, n = wCloud(vec3(x * 2.1, p.y, p.z)), strands = smoothstep(.36, .66, n);
+          float a = strands * exp(-pow(x / (.3 + .32 * y), 2.)) * smoothstep(0., .14, y) * pow(1. - y, 1.3) * smoothstep(1., .8, abs(u.x)); gl_FragColor = vec4(lit, clamp(a * k * .75, 0., 1.)); }`,
+    })), pos, parent);
+    o.frustumCulled = false; o.renderOrder = 5; stage.sample.push(() => { lit.value.copy(ambientLight.color).multiplyScalar(0.3 * ambientLight.intensity); lit.value.add(sunLight.color.clone().multiplyScalar(0.07 * sunLight.intensity)); });
+    return Object.assign(o, { on: (n) => { k.value = amount * n; o.visible = n > 0.001; } });
+  };
   /* last of all, before animate: gives every plain material below o a real surface, and leaves shapes and movement as they are.
      as: { colour or name in COLORS: kind } or a kind for everything. Without it `painted`. wear 0..1: how used it looks. calm 0..1: how much of the brightness of toy colours is taken away. still: true for things that never move: stains and moss then follow the place.
      Things that glow, are transparent or have a picture on them stay as they are. Returns how many materials were changed */

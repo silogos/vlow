@@ -635,7 +635,7 @@ def main():
     if a.command == "snap":
         if not a.values: sys.exit("Give the seconds, such as: python3 studio.py snap " + a.project + " 1,4")
         code = hyperframes(p, "snapshot", "--at", ",".join(a.values), force_script=a.estimate)
-        print("  A picture that is empty or lacks something? snap does not show mistakes in the code of a scene, check does.")
+        print("  A red box in a picture names a mistake in the code of that scene. A picture that is empty or lacks something? Run check, it sees more.")
         return code
     if a.command == "posting": return prepare_posting(p)
     if a.command == "thumbnail": return make_thumbnail(p)

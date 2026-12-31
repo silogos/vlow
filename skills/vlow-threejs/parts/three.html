@@ -102,7 +102,7 @@
     picture.clearRect(0, 0, AREA[0], AREA[1]); picture.drawImage(renderer.domElement, 0, 0, AREA[0], AREA[1]);
   };
   tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: 'none', onUpdate: render }, 0);
-  const animate = (f) => { steps.push(f); render(); };
+  const animate = (f) => { steps.push((t) => { try { f(t); } catch (e) { sceneError(e); throw e; } }); render(); };
 
   /* ---------- materials and objects ---------- */
   const COLORS = {}, materials = {};

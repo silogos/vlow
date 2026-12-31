@@ -4,8 +4,9 @@ Part of the skill `vlow-studio`; read `SKILL.md` first.
 
 ## Warnings of `check`
 
+- A red box in the picture is a mistake in the code of that scene, in its own words. It is in `snap`, `preview` and the MP4 until it is fixed.
 - `line_unread` for all closing text at once is sometimes wrong. `snap` the last seconds; if the text is there, ignore it.
-  For a subtitle in the middle, the block passes too quickly: merge it with its neighbour (remove one `|`) or lower `voice.rate`. In a short video with quick speech some of these always stay; mind the opening and the numbers, where people really have to read.
+  For a subtitle in the middle, the block passes too quickly: merge it with its neighbour (remove one `|`) or lower `voice.rate`. For the last block of a scene, `(pause 1)` under the sentence keeps it longer. In a short video with quick speech some of these always stay; mind the opening and the numbers, where people really have to read.
 - A contrast warning or error is sometimes wrong too, even when it is the only reason for `Check failed`. `snap` the exact seconds it names.
   If the text is easy to read there, it is a false alarm: leave the colours as they are, and tell the user so. If it is not, change the colour.
 - `composition_file_too_large` comes with every 3D scene, because the engine is included. It does not affect the result.

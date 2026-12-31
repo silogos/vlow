@@ -3,6 +3,13 @@
   /* a point in the beam of a window: where on the glass its light came through (-.5 .. .5 twice), and how far it has come; then how much the bars and slats let through */
   const ROOM_BEAM = `vec3 beamAt(vec3 p, vec3 o, vec3 u, vec3 n, vec4 s, vec3 way) { vec3 q = p - o; float k = dot(q, n) / max(dot(way, n), 1e-3); q -= way * k; return vec3(dot(q, u) / s.x, q.z / s.y, k); }
     float beamMask(vec2 q, vec2 panes, float slats) { vec2 e = abs(fract((q + .5) * panes) - .5); float m = smoothstep(.5, .44, max(e.x, e.y)); if (slats > 0.) m *= smoothstep(.12, .3, abs(fract((q.y + .5) * slats) - .5)); return m; }\n`;
+  /* light that a wall gives back comes from everywhere, so it has no shine: seen as one lamp it would burn a white dot into a glazed cup. The shader recognises this lamp by its decay */
+  const BOUNCED = 2.001;
+  { const chunk = THREE.ShaderChunk, code = chunk.lights_fragment_begin, a = code.indexOf('getSpotLightInfo( spotLight,'), light = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );', b = code.indexOf(light, a), coat = (s) => `\n#ifdef USE_CLEARCOAT\n${s}\n#endif\n`;
+    if (a > 0 && b > 0 && !chunk.lights_pars_begin.includes('roomShine')) {
+      chunk.lights_pars_begin = 'vec3 roomShine; vec3 roomCoat;\n' + chunk.lights_pars_begin;
+      chunk.lights_fragment_begin = code.slice(0, b) + 'roomShine = reflectedLight.directSpecular;' + coat('roomCoat = clearcoatSpecularDirect;') + light + `\nif ( spotLight.decay > 2.0005 ) { reflectedLight.directSpecular = roomShine;${coat('clearcoatSpecularDirect = roomCoat;')}}\n` + code.slice(b + light.length);
+    } }
   /* matter() for things indoors: no moss, hardly any stains, and light of a room on both sides */
   const inside = (kind, options = {}) => { const m = matter(kind, { moss: 0, stain: 0.06, vary: 0.25, along: 'x', ...(kind === 'plaster' && { bump: 0.0022 }), ...options }); m.shadowSide = THREE.DoubleSide; return m; };
   /* a finish for rooms: no light of the open sky, and a longer exposure, as a camera needs indoors. The view through the window becomes bright by itself */
@@ -41,7 +48,7 @@
 
     /* ---------- light: every window is a lamp as large as its glass; the sun makes a spot on the floor, which lights the room again; the beam between them is seen in the air ---------- */
     const level = { value: 1 }, sunColor = { value: new THREE.Color() }, way = { value: V(0, 0, -1) }, P = V(...pos), low = worldRoom[0], high = worldRoom[1], beams = [], all = holes.map((h) => {
-      const [a, b] = h.size, o = P.clone().add(h.c).addScaledVector(h.u, h.x).addScaledVector(Z, h.sill + b / 2), l = new THREE.SpotLight('#ffffff', 0, 0, rad(74), 1, 2), back = new THREE.SpotLight('#ffffff', 0, 0, rad(86), 1, 2);
+      const [a, b] = h.size, o = P.clone().add(h.c).addScaledVector(h.u, h.x).addScaledVector(Z, h.sill + b / 2), l = new THREE.SpotLight('#ffffff', 0, 0, rad(74), 1, 2), back = new THREE.SpotLight('#ffffff', 0, 0, rad(86), 1, BOUNCED);
       l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0015; l.shadow.normalBias = 0.03; l.shadow.radius = 5; l.shadow.camera.near = 0.12; world.add(l, l.target, back, back.target);
       const own = { wo: { value: o }, wu: { value: h.u }, wn: { value: h.n }, ws: { value: new THREE.Vector4(a, b, h.panes[0], h.panes[1]) }, wb: { value: h.blinds } }; beams.push(own);
       const m = new THREE.ShaderMaterial({
@@ -83,6 +90,11 @@
         const s = cam.clone().sub(o), k = s.dot(h.n) / facing, x = s.addScaledVector(w, -k), within = k > 0 && Math.abs(x.dot(h.u)) < a / 2 + 0.1 && Math.abs(x.z) < b / 2 + 0.1; beam.material.side = within ? THREE.BackSide : THREE.FrontSide; beam.material.depthTest = !within;
       });
       if (motes) motes.visible = any;
+    });
+    /* metal has no colour of its own, only what it mirrors, so without a look around the room it would be black. Once, when everything stands and the lamps are on */
+    let ready = false; stage.before.push(() => {
+      if (ready) return; ready = true; const shiny = []; world.traverse((o) => { if (o.isMesh && ['metal', 'rust'].includes(o.material.userData && o.material.userData.matter) && !o.material.envMap) shiny.push(o); }); if (!shiny.length) return;
+      world.updateMatrixWorld(true); const c = shiny.reduce((b, o) => b.expandByObject(o), new THREE.Box3()).getCenter(new THREE.Vector3()); stage.sample.forEach((f) => f(0, 1)); surroundings(c.toArray(), shiny);
     });
     /* haze(0..1): how well the beams are seen, also inside animate */
     return { o: home, haze: (k) => { hazy = k; }, fill: (k) => { low.value.w = k; }, windows: all.map(({ o }) => o.toArray()), glass: all.map(({ h, o }) => ({ at: o, u: h.u, n: h.n, size: h.size })) };

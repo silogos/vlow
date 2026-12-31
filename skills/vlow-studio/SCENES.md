@@ -54,6 +54,7 @@ It often helps to show the main picture of the first scene from the start, still
 ## Common Mistakes
 
 - `pop('#hook-number', 2.4)` → `pop('#hook-number', at('slow'))`: seconds drift as soon as the voice is made. Tie motion to words.
+- A long movement on the last word of a scene → the scene ends about half a second after it, so the movement is cut off or has to rush. Give the action a sentence that goes on after its word, a scene of its own, or `(pause 1)` under the sentence.
 - `at(word)` with a variable → `at('slow')` as plain text, so `build` can check that the word exists.
 - `color: #EB5A2C` → `color: var(--accent-1)`: with colour codes the video cannot change theme.
 - `id="number"` → `id="hook-number"`: ids and classes start with `<scene id>-`, except the class `clip`. `build` rejects the rest.

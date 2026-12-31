@@ -105,7 +105,7 @@ The camera, moving and simple shapes come from the engine; what the examples use
 | `cylinder(radius, height, pos, material, parent)`, `ball(radius, pos, material, parent)` | A cylinder stands upright; `pos` is its middle |
 | `line([[x, y, z], ...], thickness, material, parent)` | A bent rod, wire or rope |
 | `mesh(geometry, material, pos, parent)` | Any Three.js geometry. Its cylinders lie along y: add `.rotateX(pi / 2)` to let them stand |
-| `place(o, pos)`, `rotate(o, x, y, z)`, `pivot(pos)` | Move, turn in degrees, and an empty handle to group things |
+| `place(o, pos)`, `rotate(o, x, y, z)`, `pivot(pos)` | Move, turn in degrees, and an empty handle to group things. `place` sets the place itself, it does not add to it: to lift a thing, write where it stood plus the height |
 
 **What they return.** `box`, `ball`, `cylinder`, `line`, `lathe`, `mesh`, `pivot`, and furniture such as `table`, are the object itself: give it to `place`, `rotate`, `show`, or as `parent`. Bigger things that can do something, such as `person()`, `room()` and `car()`, keep their object in `.o`. A wrong `parent` (`cup.o` for a `pivot`) gives no error: the thing lands at `[0, 0, 0]` of the world.
 **Growing and shrinking** goes along z, from the middle, so move the middle too, in every scene and also when it is empty. Coffee that rises in a mug, seen from close by:
@@ -121,6 +121,7 @@ animate((t) => {
   aim(...framing([0, 1.2, 0.84], { show: 0.13, up: 48, turn: -15, lens: 70 }));
 });
 ```
+**Steam** over something hot is one line, not a row of balls: `const hot = steam([0, 0, 0.078], { parent: mug, height: 0.17 })`, before `animate`. `width`, `amount` (how thick), `speed` and `seed` are options, and `hot.on(0..1)` in `animate` lets it begin with a word.
 Inside a `room()` write `inside` in place of `matter`. A drink reads best as a dark disc in an open cup; behind see-through glass it turns pale and grey.
 
 `direction` in `setup()` turns the sun away from straight above, in degrees: `[62, 0, -62]` is low and from the left, `[62, 0, 62]` from the right, a first number near 90 is sunset. With `dayTime` it no longer counts.

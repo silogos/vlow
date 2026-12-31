@@ -15,7 +15,7 @@ This one waits another 1.2 seconds.
 ```
 
 - `# name` starts a scene. Its picture lives in `scenes/name.html`.
-- `(pause 1.2)` on its own line adds silence before the next sentence or scene, to give something on screen time to land. After the last sentence, use `ending` in `video.json`.
+- `(pause 1.2)` on its own line adds silence before the next sentence or scene, to give something on screen time to land. Before a new scene the picture and the last subtitle stay that much longer too. After the last sentence, use `ending` in `video.json`.
 - `(pause between scenes 0.3)` above the first scene sets the silence between scenes for the whole video; without it that is 0.75 seconds. Useful for many quick scenes. `(pause 1.2)` still comes on top of it.
 - One line is one sentence. `|` splits the subtitle, ideally 2–5 words per block.
 - `*word*` uses accent colour 1, `_word_` accent 2. The type's skill says what they mean. They may span several words inside one block.

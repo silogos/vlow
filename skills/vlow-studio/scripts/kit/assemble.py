@@ -160,8 +160,6 @@ def helpers():
 def check_parts(project, source, script, where):
     """A helper whose <part> is not included would only show as an empty picture. Only looks at code of the project itself, and only when nothing there gives the name another meaning."""
     used = set(re.findall(r"""<part\s+name=["']([a-z0-9-]+)["']""", source))
-    if not any(u.startswith("three") for u in used):
-        return
     own, queue, seen = source, list(used), set()
     while queue:
         name = queue.pop()
@@ -172,7 +170,7 @@ def check_parts(project, source, script, where):
             queue += re.findall(r"""<part\s+name=["']([a-z0-9-]+)["']""", text)
         seen.add(name)
     code = "\n".join(re.findall(r"<script>(.*?)</script>", own, re.S))
-    code = re.sub(r"""/\*.*?\*/|(?<!:)//[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*\"""", " ", code, flags=re.S)
+    code = re.sub(r"""/\*.*?\*/|(?<!:)//[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`""", " ", code, flags=re.S)
     for name, part in helpers().items():
         if not re.search(rf"(?:(?<![\w$.])|(?<=\.\.\.)){name}\b" + ("" if name.isupper() else r"\s*\("), code):
             continue
@@ -395,6 +393,21 @@ def read(project, force_script=False):
             "theme": theme, "shape": shape, "kind": kind, "media": media.plan(project, cfg, names, set(pictures) - solid, total, theme["colors"], kind["visual"], solid)}
 
 
+def telling(page, sid):
+    """A scene whose code stops halfway shows why, in the picture itself, because snap says nothing about it. The error still goes on, so check reports it too."""
+    start, end = "<script>\n    (function () {\n", "\n    })();\n  </script>"
+    if page.count(start) != 1 or page.count(end) != 1:
+        return page
+    show = f"""      const sceneError = (e) => {{
+        const root = document.querySelector('[data-composition-id="{sid}"]'); if (!root || root.querySelector('[data-scene-error]')) return;
+        const p = document.createElement('div'); p.dataset.sceneError = ''; p.textContent = 'scenes/{sid}.html: ' + (e && e.message || e);
+        p.style.cssText = 'position:absolute;left:6%;right:6%;top:38%;z-index:99;padding:40px;background:#B00020;color:#fff;font:700 40px/1.35 sans-serif;overflow-wrap:anywhere'; root.appendChild(p);
+      }};
+      try {{
+"""
+    return page.replace(start, start + show).replace(end, "\n      } catch (e) { sceneError(e); throw e; }" + end)
+
+
 def check_code(pages):
     """A mistake in the code of a scene, such as a name that a part already uses, would only show as an empty picture. Needs Node.js; without it nothing is checked."""
     node = shutil.which("node")
@@ -445,6 +458,7 @@ def build(project, force_script=False, light=False):
             **look, **own, **formats.slots("subtitle", box), "FULL": full, "ID": sid, "CSS": s["css"], "BODY": body, "SCRIPT": models(s["models"], items, where, notes, project) + speech(s, r["loud"], cfg) + s["script"], "SUBTITLES": subtitles(sid, blocks, box), "DUR": s["dur"], "START": s["start"], "FIRST": js(s is scenes[0]),
             "WORDS": js([[key(w["w"]), w["t0"], w["t1"]] for w in s["words"]]),
             "BLOCKS": js([[b[0]["t0"], b[-1]["t1"]] for b in blocks])})
+        pages[sid] = telling(pages[sid], sid)
         if s["theme"]:
             pages[sid] = backdrop(pages[sid], sid, s["theme"], look)
         for name, t, volume in s["sfx"]:
