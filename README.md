@@ -44,6 +44,7 @@ Is there a folder `vlow` inside your folder after all? Then open that one from n
 
 You do not have to start from nothing. VLOW comes with 78 small finished videos.
 Name the one you like and say what yours is about. The agent copies it and changes the words and the pictures.
+They are only suggestions: if you do not choose one, the agent makes new scenes for your video.
 
 [![A boy dances and waves next to a cat, while the same scene changes from a stick man drawing to 3D cartoon, neon, paper, clay and more](docs/looks.gif)](https://silogos.github.io/vlow/)
 
@@ -73,6 +74,22 @@ So a face can change on a certain word, and hair, colours and places are easy to
 | `template.json` | What it is good for, so the agent knows when to suggest it |
 
 You never have to open these files. The agent does.
+
+## People who are not real
+
+Need somebody in your video, but nobody to film? Describe a person, and the agent makes one in 3D.
+
+![A man and a woman made with VLOW, in six different outfits](docs/people.jpg)
+*Two people, six outfits.*
+
+- **You choose who it is:** tall or short, thin or stout, man or woman, skin, hair or hijab, glasses. The face belongs to nobody.
+- **You choose the clothes:** 18 outfits to start from, such as a shirt with jeans, batik, a gamis or a leather jacket. Mix them and change the colours.
+- **They can move right away.** The skeleton is already inside (3D makers call this *rigged*), down to the fingers. They talk with matching lips, wave, point, look around, laugh or get angry on the word you choose.
+
+Say it like this: "Make a stout man in a batik shirt. Let him wave, then look angry."
+
+The bodies come from GNM Body, a free model by Google. It is one download of 75 MB, and the agent asks you first.
+Good to know: they are adults who stand and use their hands. They do not walk or sit by themselves, and very close up you can see that they are not real.
 
 ## What to say
 
@@ -140,4 +157,4 @@ You are the one who works here. The person you help may never have used a termin
 
 ## License
 
-[MIT](LICENSE). The included Three.js is MIT too ([its license](skills/vlow-threejs/lib/LICENSE)). HyperFrames, voices and other tools have licenses of their own.
+[MIT](LICENSE). The included Three.js is MIT too ([its license](skills/vlow-threejs/lib/LICENSE)). GNM Body is not included; it is Apache-2.0. HyperFrames, voices and other tools have licenses of their own.
